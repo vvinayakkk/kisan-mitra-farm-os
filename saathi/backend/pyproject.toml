@@ -1,0 +1,51 @@
+[project]
+name = "kisan-mitra-saathi"
+version = "1.0.0"
+description = "Voice-first farm assistant for Indian farmers"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx[http2]>=0.27",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "aiosqlite>=0.20",
+    "pyjwt[crypto]>=2.9",
+    "python-multipart>=0.0.9",
+    "orjson>=3.10",
+    "pillow>=11,<13",
+]
+
+[project.optional-dependencies]
+gcp = ["google-cloud-firestore>=2.16"]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.24", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+"app.domain" = ["*.json", "*.tsv"]
+"app.data" = ["*.db"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/agent/*.py" = ["E501"]
+"app/services/doctor.py" = ["E501"]
+"app/services/forms.py" = ["E501"]
+"scripts/*.py" = ["E501"]
+"tests/*.py" = ["E501"]

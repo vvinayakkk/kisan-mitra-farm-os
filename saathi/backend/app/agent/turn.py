@@ -1,0 +1,553 @@
+"""One spoken turn: hear, decide, do the work, speak. Events go out as soon as each part is ready."""
+
+import asyncio
+import base64
+import json
+import re
+import time
+import unicodedata
+from collections.abc import AsyncIterator
+from contextlib import suppress
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from app.agent import instant, prompt, spoken, tools, touch, words
+from app.agent.lexicon import has
+from app.agent.splitter import ReplySplitter
+from app.core.clock import now
+from app.core.ids import new_id
+from app.providers.errors import ProviderNotConfigured, ProviderUnavailable
+from app.services import farm, weather
+from app.services.container import Container
+from app.store import Doc
+from app.voice.languages import resolve
+from app.voice.sentences import SentenceBuffer
+
+Event = dict[str, object]
+MAX_ACTIONS = 14
+HISTORY = 8
+WAITING_SECONDS = 900
+JUNK = re.compile(r"\\n|[*#`]|\{.*|\[\s*\{.*|\"?actions\"?\s*:.*", re.S)
+REPEATABLE = {"open_screen", "whatsapp", "undo", "show_visual"} | tools.LOOKUPS
+SAVES = {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
+TOLD = {
+    "whatsapp", "post_listing", "remove", "change_task", "make_offer", "answer_offer", "call", "show_paper", "download",
+    "open_camera", "use_screen", "open_screen",
+}  # fmt: skip
+FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact"}
+BARE = {"type": "update_profile"}
+WORK_WORDS = ("remove", "whatsapp", "listing", "press", "move")
+FORCED = {
+    "start_crop",
+    "show_price",
+    "sell_advice",
+    "find_scheme",
+    "show_weather",
+    "spray_time",
+    "water_need",
+    "what_to_grow",
+}
+EXPLAIN = re.compile(
+    r"explain|what (?:is|does|are) (?:this|these)|tell me about this|this page|यह क्या|ये क्या|इसके बारे|इसका मतलब|समझाओ|समझा दो|हे काय|"
+    r"এটা কী|இது என்ன|ఇది ఏమి|ಇದು ಏನು|ഇത് എന്ത|આ શું|ਇਹ ਕੀ|ଏହା କଣ",
+    re.I,
+)
+LOST = re.compile(
+    r"(?:not|n't|unable to|cannot) (?:quite )?(?:understand|catch|get that|hear)|"
+    r"did ?n.t (?:get|catch)|repeat that|say (?:it|that) again|समझ (?:नहीं|में नहीं|पाय)|फिर से (?:बोल|कह|बता)|समजल[ें]* नाही|পুনরায় বল|"
+    r"বুঝতে পার(?:ি|লাম|ছি)|புரியவில்லை|అర్థం కాలేదు|ಅರ್ಥವಾಗ(?:ಲಿಲ್ಲ|ಿಲ್ಲ)|മനസ്സിലായില്ല|સમજાયું નહીં|ਸਮਝ ਨਹੀਂ|ବୁଝି ?ପାରି",
+    re.I,
+)
+
+
+WORDING_PATIENCE = 0.7
+WORDING_LIMIT = 4.0
+
+
+def numbers(text: str) -> set[float]:
+    """Figures in any Indian script; commas and small counts do not matter."""
+    plain = "".join(str(unicodedata.digit(c)) if c.isdigit() else c for c in text)
+    return {float(found.replace(",", "")) for found in re.findall(r"\d[\d,]*(?:\.\d+)?", plain)}
+
+
+def true_to(line: str, known: set[float]) -> bool:
+    """False when a spoken figure of 100 or more is not in the facts."""
+    return all(any(abs(value - fact) <= 0.51 for fact in known) for value in numbers(line) if value >= 100)
+
+
+@dataclass
+class TurnInput:
+    user: Doc
+    language: str
+    text: str | None = None
+    audio: bytes | None = None
+    mime: str = "audio/webm"
+    speak: bool = True
+    screen: str = "home"
+    form: str = ""
+    crop: str = ""
+    seen: str = ""
+    page: str = ""
+    controls: list[Doc] = field(default_factory=list)
+    step: int = 0
+    before: str = ""
+
+
+class Turn:
+    def __init__(self, container: Container, data: TurnInput) -> None:
+        self.c = container
+        self.data = data
+        self.user = data.user
+        self.language = resolve(data.language).code
+        self.began = time.perf_counter()
+        self.marks: dict[str, int] = {}
+        self.spoken: list[str] = []
+        self.voices: list[asyncio.Task[bytes | None]] = []
+        self.sent = 0
+        self.pictured = False
+        self.did: list[list[str]] = []
+        self.done_before: list[list[str]] = []
+
+    def _mark(self, name: str) -> None:
+        self.marks.setdefault(name, round((time.perf_counter() - self.began) * 1000))
+
+    async def run(self) -> AsyncIterator[Event]:
+        store, uid = self.c.store, self.user["id"]
+        kept = asyncio.create_task(farm.snapshot(store, self.user))
+        recent = asyncio.create_task(store.find("messages", user_id=uid, limit=HISTORY + 12))
+        cards = asyncio.create_task(store.find("cards", user_id=uid, status="waiting", limit=3))
+        sky = asyncio.create_task(self._sky())
+        jobs: list[asyncio.Task] = [kept, recent, cards, sky]
+        try:
+            text = await self._hear()
+            if text is None:
+                yield {"type": "error", "code": "stt_failed"}
+                return
+            yield {"type": "transcript", "text": text}
+            if not text:
+                yield {"type": "error", "code": "empty"}
+                return
+            ctx = tools.Context(
+                self.c, self.user, await kept, self.language, self.data.screen, text, self.data.crop, self.data.seen,
+                self.data.page, self.data.controls, self.data.step, self.data.before,
+            )  # fmt: skip
+            waiting = self._fresh(await cards)
+            found = self._quick(ctx, bool(waiting))
+            if found:
+                async for event in self._instant(ctx, found, waiting):
+                    yield event
+            else:
+                async for event in self._think(ctx, self._latest(await recent), waiting, sky):
+                    yield event
+            if not self.spoken and not self.pictured and not self.data.step:
+                async for event in self._say([spoken.say(self.language, "help")]):
+                    yield event
+            if not self.pictured and not self.data.step and self.spoken and words.answer(text) not in (True, False):
+                yield await self._picture(ctx)
+            async for event in self._drain():
+                yield event
+            self._mark("done")
+            yield {"type": "done", "timings": self.marks}
+            await self._keep(text, self._latest(await recent))
+        finally:
+            for job in (*jobs, *self.voices):
+                if not job.done():
+                    job.cancel()
+            await asyncio.gather(*jobs, *self.voices, return_exceptions=True)
+
+    @staticmethod
+    def _quick(ctx: tools.Context, waiting: bool) -> instant.Match | None:
+        """Work that needs no model to decide. Page steps in progress and page fields always do."""
+        if ctx.step:
+            return None
+        pressed = touch.direct(ctx.said, ctx.controls)
+        if pressed:
+            return instant.Match("work", [pressed])
+        return None if ctx.controls and has("press", ctx.said) else instant.match(ctx.said, waiting)
+
+    async def _hear(self) -> str | None:
+        if self.data.text is not None:
+            return self.data.text.strip()[:1500]
+        try:
+            result = await self.c.stt.transcribe(self.data.audio or b"", self.data.mime, self.language)
+        except (ProviderUnavailable, ProviderNotConfigured):
+            return None
+        finally:
+            self._mark("stt")
+        return result.text.strip()
+
+    async def _sky(self) -> Doc | None:
+        if not self.user.get("lat"):
+            return None
+        return await weather.forecast(self.user["lat"], self.user["lon"])
+
+    @staticmethod
+    def _latest(rows: list[Doc]) -> list[Doc]:
+        return sorted(rows, key=lambda row: -row.get("ts", 0))
+
+    @staticmethod
+    def _fresh(cards: list[Doc]) -> Doc | None:
+        for card in cards:
+            with suppress(ValueError, KeyError):
+                if (now() - datetime.fromisoformat(card["ts"])).total_seconds() < WAITING_SECONDS:
+                    return card
+        return None
+
+    # ---- without the model
+
+    async def _instant(self, ctx: tools.Context, found: instant.Match, waiting: Doc | None) -> AsyncIterator[Event]:
+        if found.kind in ("yes", "no") and waiting:
+            if found.kind == "yes":
+                card = await tools.confirm(self.c, self.user, waiting)
+            else:
+                card = await self.c.store.put("cards", {**waiting, "status": "dismissed"})
+            yield {"type": "card", "card": card}
+            line = spoken.say(self.language, found.kind)
+            async for event in self._after(ctx, [f"{card['kind']} {card['status']}: {card['data']}"], [line]):
+                yield event
+            return
+        if found.kind == "welcome":
+            self.pictured = True
+            line = spoken.say(self.language, "welcome")
+            async for event in self._after(ctx, ["The farmer thanked you; answer warmly in a few words"], [line]):
+                yield event
+            return
+        results = await asyncio.gather(*(tools.run(ctx, action) for action in found.actions))
+        for result in results:
+            for event in self._shown(result):
+                yield event
+        self._mark("tools")
+        async for event in self._report(ctx, list(results)):
+            yield event
+
+    async def _report(self, ctx: tools.Context, results: list[tools.Result]) -> AsyncIterator[Event]:
+        """The model words every reply afresh; the plain lines keep it exact and stand in when it is slow or wrong."""
+        if any(result.ui and result.ui.get("more") for result in results):
+            return
+        worked = [r for r in results if not r.fact.startswith("show_visual not done: ")]
+        results = worked or results
+        lines = spoken.answer(results, self.language) or []
+        facts = [r.fact for r in results if r.fact]
+        telling = all(r.card["kind"] in FROM_FACTS if r.card else r.ui for r in results)
+        async for event in self._after(ctx, facts if facts and telling else lines or facts, lines):
+            yield event
+
+    # ---- with the model
+
+    async def _think(
+        self, ctx: tools.Context, recent: list[Doc], waiting: Doc | None, sky: asyncio.Task[Doc | None]
+    ) -> AsyncIterator[Event]:
+        with suppress(TimeoutError):
+            await asyncio.wait_for(asyncio.shield(sky), 0.6)
+        form = await self.c.store.get("forms", f"frm_{self.user['id']}_{self.data.form}") if self.data.form else None
+        self.done_before = [did for row in recent[:HISTORY] for did in map(json.loads, row.get("did") or [])]
+        facts, known = prompt.context(ctx, sky.result() if sky.done() else None, waiting, form)
+        history = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
+        if self.data.seen and EXPLAIN.search(ctx.said):
+            history = []
+        model = self.c.settings.llm_model
+        payload = {
+            "model": model, "messages": prompt.messages(ctx, facts, history), "temperature": 0.2,
+            "max_completion_tokens": 1200, **prompt.model_options(model),
+        }  # fmt: skip
+        splitter, buffer = ReplySplitter(), SentenceBuffer()
+        work: list[asyncio.Task[tools.Result]] = []
+        shown = 0
+        speak_after = down = started = False
+        try:
+            async for delta in self.c.groq.quick(payload):
+                self._mark("model")
+                chunk = splitter.feed(delta)
+                if (chunk or splitter.has_actions) and not started and self._empty(ctx, splitter):
+                    break
+                if splitter.has_actions and not started:
+                    started = True
+                    work, speak_after = self._start(ctx, splitter, known)
+                    self._mark("actions")
+                    if speak_after:
+                        break
+                if chunk and not speak_after:
+                    async for event in self._say(buffer.feed(chunk)):
+                        yield event
+                while shown < len(work) and work[shown].done():
+                    for event in self._shown(work[shown].result()):
+                        yield event
+                    shown += 1
+        except ProviderUnavailable:
+            pass
+        if not splitter.text.strip():
+            try:
+                splitter.feed(await self.c.groq.complete({**payload, "model": self.c.settings.llm_fallback_model}))
+            except ProviderUnavailable:
+                down = True
+        if not work and not self.spoken and self._empty(ctx, splitter):
+            splitter = await self._second_try(payload) or splitter
+            down = down or self._empty(ctx, splitter) and not has("ask", ctx.said)
+            if down:
+                splitter = ReplySplitter()
+        if not work and not self.spoken:
+            tail = splitter.finish()
+            work, speak_after = self._start(ctx, splitter, known)
+            if tail and not speak_after:
+                async for event in self._say(buffer.feed(tail)):
+                    yield event
+        if not speak_after:
+            async for event in self._say(buffer.flush()):
+                yield event
+        if not work:
+            missed = [a for a in instant.rescue(ctx.said) if not self.spoken or a["type"] in SAVES | {"start_crop"}]
+            work = [asyncio.create_task(tools.run(ctx, action)) for action in missed]
+            speak_after = bool(work)
+        results = []
+        for index, job in enumerate(work):
+            result = await job
+            results.append(result)
+            if index >= shown:
+                for event in self._shown(result):
+                    yield event
+        self._mark("tools")
+        failed = [r for r in results if " not done: " in r.fact]
+        if failed:
+            again = [a for a in instant.rescue(ctx.said) if any(r.fact.startswith(a["type"]) for r in failed)]
+            fixed = await asyncio.gather(*(tools.run(ctx, action) for action in again))
+            for result in fixed:
+                for event in self._shown(result):
+                    yield event
+            if fixed:
+                results = failed = [*(r for r in results if r not in failed), *fixed]
+        if not results and not self.spoken:
+            async for event in self._say([spoken.say(self.language, "busy" if down else "help")]):
+                yield event
+        elif speak_after or not self.spoken:
+            async for event in self._report(ctx, results):
+                yield event
+        elif failed:
+            async for event in self._report(ctx, failed):
+                yield event
+
+    @staticmethod
+    def _empty(ctx: tools.Context, splitter: ReplySplitter) -> bool:
+        """True when the farmer asked for work but the reply holds none, only words saying it is done."""
+        raw = splitter.actions()
+        rows = raw.get("actions") if isinstance(raw, dict) else raw
+        kinds = (
+            {row.get("type") for row in rows if isinstance(row, dict) and row != BARE}
+            if isinstance(rows, list)
+            else set()
+        )
+        return not ctx.step and kinds <= {"show_visual"} and any(has(word, ctx.said) for word in WORK_WORDS)
+
+    async def _second_try(self, payload: Doc) -> ReplySplitter | None:
+        note = "Your last answer had no working action. Give the action that does what the farmer asked."
+        again = {
+            **payload,
+            "messages": [*payload["messages"][:-1], {"role": "system", "content": note}, payload["messages"][-1]],
+        }
+        with suppress(ProviderUnavailable):
+            splitter = ReplySplitter()
+            splitter.feed(await self.c.groq.complete({**again, "model": self.c.settings.llm_fallback_model}))
+            return splitter
+        return None
+
+    def _start(
+        self, ctx: tools.Context, splitter: ReplySplitter, known: set[str]
+    ) -> tuple[list[asyncio.Task[tools.Result]], bool]:
+        raw = splitter.actions()
+        rows = raw.get("actions") if isinstance(raw, dict) else raw
+        rows = [tools.plain(row) for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+        actions = [row for row in rows if row.get("type")][:MAX_ACTIONS]
+        unique = list({repr(sorted(action.items(), key=str)): action for action in actions}.values())
+        listed = any(row.get("type") == "post_listing" for row in unique)
+        if has("sell", ctx.said) and not has("sold", ctx.said) and not listed:
+            unique = [
+                {"type": "post_listing", "kind": "sell", "item": str(a.get("crop") or "wheat"),
+                 "quantity": a.get("quantity"), "unit": a.get("unit") or "quintal", "price": instant.rate(ctx.said)}
+                if a.get("type") == "add_money" and a.get("kind") == "income" else a
+                for a in unique
+            ]  # fmt: skip
+        elif has("listing", ctx.said) and not has("spent", ctx.said) and not listed:
+            unique = [
+                {"type": "post_listing", "kind": "rent", "item": str(a.get("note") or "Tractor"), "price": a.get("amount")}
+                if a.get("type") == "add_money" else a
+                for a in unique
+            ]  # fmt: skip
+        if not has("sold", ctx.said):
+            offered = any(action.get("type") == "post_listing" for action in unique)
+            unique = [a for a in unique if not (offered and a.get("type") == "add_money" and a.get("kind") == "income")]
+        unique = [
+            a
+            for a in unique
+            if not self._again(ctx.said, a) and not (ctx.step and a.get("type") in SAVES | {"post_listing"})
+        ]
+        unique = [a for a in unique if a != BARE]
+        if any(a.get("type") in SAVES | {"post_listing"} for a in unique):
+            unique = [a for a in unique if a.get("type") != "use_screen"]
+        names = {action.get("type") for action in unique}
+        forced = [action for action in instant.rescue(ctx.said) if action["type"] in FORCED]
+        if names & {"post_listing", "add_money", "price_alert", "remove", "whatsapp"}:
+            forced = [action for action in forced if action["type"] != "show_price"]
+        unique = [*unique, *(action for action in forced if action["type"] not in names)]
+        need = any(action.get("type") in tools.LOOKUPS | TOLD and action.get("type") not in known for action in unique)
+        need = need or (len(names) > 0 and len(unique) > 1 and names <= SAVES)
+        first = next(
+            (asyncio.create_task(tools.run(ctx, a)) for a in unique if a.get("type") == "update_profile"), None
+        )
+
+        async def then(action: Doc) -> tools.Result:
+            if first:
+                await first
+            return await tools.run(ctx, action)
+
+        async def share(action: Doc) -> tools.Result:
+            """A message about prices or weather carries what was looked up, not what the model remembers."""
+            await asyncio.gather(*lookups)
+            told = [line for card in ctx.cards for line in spoken.lines(card, self.language)]
+            return await tools.run(ctx, {**action, "text": " ".join(told)} if told else action)
+
+        sends = [a for a in unique if a.get("type") == "whatsapp"]
+        if not sends and has("whatsapp", ctx.said) and any(a.get("type") in tools.LOOKUPS for a in unique):
+            sends = [{"type": "whatsapp", "text": ""}]
+        others = [a for a in unique if a.get("type") not in ("update_profile", "whatsapp")]
+        lookups = [asyncio.create_task(then(action)) for action in others]
+        rest = [*lookups, *(asyncio.create_task(share(action)) for action in sends)]
+        return [first, *rest] if first else rest, need
+
+    def _again(self, said: str, action: Doc) -> bool:
+        """True when the model redoes work from an earlier message that this message does not mention."""
+        if action.get("type") in REPEATABLE:
+            return False
+        parts = [f"{value:g}" if isinstance(value, float | int) else str(value) for key, value in sorted(action.items())
+                 if key not in ("type", "day", "time", "note", "category", "kind")]  # fmt: skip
+        mark = [str(action.get("type")), *parts]
+        words = re.findall(r"\w{4,}|\d+", " ".join(parts).lower())
+        if mark in self.done_before and not any(word in said.lower().replace(",", "") for word in words):
+            return True
+        self.did.append(mark)
+        return False
+
+    async def _after(
+        self, ctx: tools.Context, facts: list[str], plain: list[str] | None = None
+    ) -> AsyncIterator[Event]:
+        model = self.c.settings.llm_model
+        payload = {
+            "model": model, "messages": prompt.after_tools(ctx, facts), "temperature": 0.5,
+            "max_completion_tokens": 500, **prompt.model_options(model),
+        }  # fmt: skip
+        buffer, wrong = SentenceBuffer(), False
+        known = numbers(" ".join([*facts, *(plain or []), ctx.said]))
+        begun = len(self.spoken)
+        stream = self._worded(payload)
+        try:
+            async with asyncio.timeout(WORDING_LIMIT):
+                async for delta in stream:
+                    for line in buffer.feed(delta):
+                        wrong = wrong or not true_to(line, known)
+                        if wrong:
+                            break
+                        async for event in self._say([line]):
+                            yield event
+                    if wrong:
+                        break
+        except (ProviderUnavailable, TimeoutError):
+            wrong = True
+        rest = [] if wrong else buffer.flush()
+        if not wrong and all(true_to(line, known) for line in rest):
+            async for event in self._say(rest):
+                yield event
+        if len(self.spoken) == begun:
+            async for event in self._say(plain or [spoken.say(self.language, "busy")]):
+                yield event
+
+    async def _worded(self, payload: Doc) -> AsyncIterator[str]:
+        """The Indian-language model writes replies, which also keeps Groq's daily quota for deciding."""
+        if self.c.writer.configured:
+            started = False
+            try:
+                async for delta in self.c.writer.stream(payload):
+                    started = True
+                    yield delta
+                return
+            except ProviderUnavailable:
+                if started:
+                    raise
+        async for delta in self.c.groq.quick(payload, WORDING_PATIENCE):
+            yield delta
+
+    # ---- output
+
+    async def _picture(self, ctx: tools.Context) -> Event:
+        """Every answer gets a picture; build one from the spoken words when no tool drew it."""
+        parts = [
+            part.strip() for line in self.spoken for part in re.split(r"(?<=[.!?।])\s+|;\s+", line) if part.strip()
+        ]
+        items = [{"label": part[:120], "note": "", "icon": ""} for part in parts[:5]]
+        return {
+            "type": "card",
+            "card": await ctx.save("visual", {"title": ctx.said[:90], "items": items, "style": "tips"}),
+        }
+
+    def _shown(self, result: tools.Result) -> list[Event]:
+        events: list[Event] = []
+        self.pictured = self.pictured or bool(result.card or result.ui)
+        if result.card:
+            events.append({"type": "card", "card": result.card})
+        if result.ui:
+            events.append({"type": "ui", "action": result.ui})
+        return events
+
+    async def _say(self, lines: list[str]) -> AsyncIterator[Event]:
+        for line in lines:
+            clean = JUNK.sub("", line).strip()
+            if not clean or LOST.search(clean):
+                continue
+            self._mark("words")
+            index = len(self.spoken)
+            self.spoken.append(clean)
+            yield {"type": "text", "index": index, "text": clean}
+            if self.data.speak and self.c.tts.configured:
+                self.voices.append(asyncio.create_task(self.c.tts.speak(clean, self.language)))
+        while self.sent < len(self.voices) and self.voices[self.sent].done():
+            yield self._audio()
+
+    async def _drain(self) -> AsyncIterator[Event]:
+        while self.sent < len(self.voices):
+            await asyncio.wait([self.voices[self.sent]])
+            yield self._audio()
+
+    def _audio(self) -> Event:
+        job = self.voices[self.sent]
+        audio = job.result() if not job.cancelled() and job.exception() is None else None
+        self._mark("voice")
+        event = {"type": "audio", "index": self.sent, "audio": base64.b64encode(audio).decode() if audio else None}
+        self.sent += 1
+        return event
+
+    # ---- memory
+
+    async def _keep(self, text: str, recent: list[Doc]) -> None:
+        store, uid = self.c.store, self.user["id"]
+        for role, line in (("user", "" if self.data.step else text), ("assistant", " ".join(self.spoken))):
+            if line:
+                row = {"id": new_id("msg"), "user_id": uid, "role": role, "text": line, "ts": time.time()}
+                await store.put("messages", {**row, "did": [json.dumps(d) for d in self.did]} if self.did else row)
+        talks = int(self.user.get("talks") or 0) + 1
+        fresh = await store.get("users", uid) or self.user
+        fresh["talks"] = talks
+        if talks % 6 == 0:
+            with suppress(ProviderUnavailable, ProviderNotConfigured):
+                fresh["summary"] = await self._compact(fresh.get("summary") or "", recent)
+        await store.put("users", fresh)
+
+    async def _compact(self, before: str, recent: list[Doc]) -> str:
+        """Fold older talk into a short running summary so the prompt stays small."""
+        talk = "\n".join(f"{row['role']}: {row['text'][:300]}" for row in reversed(recent))
+        model = self.c.settings.llm_model
+        ask = (
+            "Update this short memory of a farmer. Keep lasting facts, plans, problems and open questions; drop small talk "
+            f"and prices. English, at most 70 words, no heading.\nMemory: {before or 'none'}\nNew talk:\n{talk}"
+        )
+        payload = {
+            "model": model, "messages": [{"role": "user", "content": ask}], "temperature": 0.1,
+            "max_completion_tokens": 400, **prompt.model_options(model),
+        }  # fmt: skip
+        return (await self.c.groq.complete(payload)).strip()[:700] or before

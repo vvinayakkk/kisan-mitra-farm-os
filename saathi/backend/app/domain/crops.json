@@ -1,0 +1,5832 @@
+[
+ {
+  "id": "rice",
+  "name": "Rice (Paddy)",
+  "names": {
+   "hi": [
+    "धान",
+    "चावल"
+   ],
+   "mr": [
+    "भात",
+    "तांदूळ",
+    "धान"
+   ],
+   "bn": [
+    "ধান",
+    "চাল"
+   ],
+   "ta": [
+    "நெல்",
+    "அரிசி"
+   ],
+   "te": [
+    "వరి",
+    "బియ్యం"
+   ],
+   "kn": [
+    "ಭತ್ತ",
+    "ಅಕ್ಕಿ"
+   ],
+   "ml": [
+    "നെല്ല്",
+    "അരി"
+   ],
+   "gu": [
+    "ડાંગર",
+    "ચોખા"
+   ],
+   "pa": [
+    "ਝੋਨਾ",
+    "ਚੌਲ"
+   ],
+   "od": [
+    "ଧାନ",
+    "ଚାଉଳ"
+   ],
+   "roman": [
+    "dhaan",
+    "chawal",
+    "bhat",
+    "tandul",
+    "nellu",
+    "vari",
+    "bhatta",
+    "dangar",
+    "jhona"
+   ]
+  },
+  "agmarknet": [
+   "Paddy(Common)",
+   "Rice",
+   "Paddy(Basmati)"
+  ],
+  "category": "cereal",
+  "model": "paddy",
+  "color": "#D9B44A",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ]
+   },
+   {
+    "name": "Rabi/Summer",
+    "sow": [
+     11,
+     12,
+     1
+    ],
+    "harvest": [
+     4,
+     5
+    ]
+   }
+  ],
+  "days": 130,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 25,
+    "work": [
+     "treat seed",
+     "raise nursery",
+     "level main field"
+    ]
+   },
+   {
+    "name": "Transplanting and establishment",
+    "days": 15,
+    "work": [
+     "transplant",
+     "keep shallow water",
+     "gap filling"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 30,
+    "work": [
+     "weed",
+     "top dress nitrogen",
+     "scout stem borer"
+    ]
+   },
+   {
+    "name": "Panicle and flowering",
+    "days": 35,
+    "work": [
+     "keep water standing",
+     "top dress nitrogen",
+     "watch blast"
+    ]
+   },
+   {
+    "name": "Grain filling and maturity",
+    "days": 25,
+    "work": [
+     "drain 10 days before harvest",
+     "harvest",
+     "dry grain"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 1.05,
+   "mid": 1.2,
+   "end": 0.75
+  },
+  "spacing_cm": [
+   20,
+   15
+  ],
+  "seed_kg_acre": 20,
+  "npk_kg_acre": [
+   48,
+   24,
+   16
+  ],
+  "yield_q_acre": [
+   18,
+   28
+  ],
+  "water_mm": 1200,
+  "soil": "Clay to clay loam that holds water",
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "cost_acre": 28000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "wheat",
+  "name": "Wheat",
+  "names": {
+   "hi": [
+    "गेहूँ",
+    "कनक"
+   ],
+   "mr": [
+    "गहू"
+   ],
+   "bn": [
+    "গম"
+   ],
+   "ta": [
+    "கோதுமை"
+   ],
+   "te": [
+    "గోధుమ"
+   ],
+   "kn": [
+    "ಗೋಧಿ"
+   ],
+   "ml": [
+    "ഗോതമ്പ്"
+   ],
+   "gu": [
+    "ઘઉં"
+   ],
+   "pa": [
+    "ਕਣਕ"
+   ],
+   "od": [
+    "ଗହମ"
+   ],
+   "roman": [
+    "gehun",
+    "gehu",
+    "gahu",
+    "kanak",
+    "godhuma",
+    "gom"
+   ]
+  },
+  "agmarknet": [
+   "Wheat"
+  ],
+  "category": "cereal",
+  "model": "cereal",
+  "color": "#D4A94F",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11,
+     12
+    ],
+    "harvest": [
+     3,
+     4
+    ]
+   }
+  ],
+  "days": 140,
+  "stages": [
+   {
+    "name": "Crown root initiation",
+    "days": 25,
+    "work": [
+     "irrigate at 21 days",
+     "weed"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 30,
+    "work": [
+     "top dress nitrogen",
+     "weed control"
+    ]
+   },
+   {
+    "name": "Jointing and booting",
+    "days": 30,
+    "work": [
+     "irrigate",
+     "watch yellow rust"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 20,
+    "work": [
+     "irrigate",
+     "scout aphids"
+    ]
+   },
+   {
+    "name": "Grain filling and maturity",
+    "days": 35,
+    "work": [
+     "last irrigation at dough stage",
+     "harvest",
+     "dry grain"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 1.15,
+   "end": 0.25
+  },
+  "spacing_cm": [
+   22,
+   5
+  ],
+  "seed_kg_acre": 40,
+  "npk_kg_acre": [
+   48,
+   24,
+   16
+  ],
+  "yield_q_acre": [
+   16,
+   22
+  ],
+  "water_mm": 450,
+  "soil": "Well drained loam to clay loam",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 18000,
+  "source": {
+   "name": "ICAR-Indian Institute of Wheat and Barley Research",
+   "url": "https://iiwbr.org.in"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "maize",
+  "name": "Maize",
+  "names": {
+   "hi": [
+    "मक्का"
+   ],
+   "mr": [
+    "मका"
+   ],
+   "bn": [
+    "ভুট্টা"
+   ],
+   "ta": [
+    "மக்காச்சோளம்"
+   ],
+   "te": [
+    "మొక్కజొన్న"
+   ],
+   "kn": [
+    "ಮೆಕ್ಕೆಜೋಳ",
+    "ಮುಸುಕಿನ ಜೋಳ"
+   ],
+   "ml": [
+    "ചോളം",
+    "മക്കച്ചോളം"
+   ],
+   "gu": [
+    "મકાઈ"
+   ],
+   "pa": [
+    "ਮੱਕੀ"
+   ],
+   "od": [
+    "ମକା"
+   ],
+   "roman": [
+    "makka",
+    "makai",
+    "maka",
+    "bhutta",
+    "mokkajonna",
+    "makkacholam"
+   ]
+  },
+  "agmarknet": [
+   "Maize"
+  ],
+  "category": "cereal",
+  "model": "tallbroad",
+  "color": "#F2C230",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 110,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 20,
+    "work": [
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Knee high",
+    "days": 25,
+    "work": [
+     "top dress nitrogen",
+     "earth up",
+     "scout fall armyworm"
+    ]
+   },
+   {
+    "name": "Tasseling and silking",
+    "days": 20,
+    "work": [
+     "irrigate without fail"
+    ]
+   },
+   {
+    "name": "Grain filling",
+    "days": 30,
+    "work": [
+     "irrigate",
+     "protect from birds"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 15,
+    "work": [
+     "harvest dry cobs",
+     "dry grain"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 1.2,
+   "end": 0.35
+  },
+  "spacing_cm": [
+   60,
+   20
+  ],
+  "seed_kg_acre": 8,
+  "npk_kg_acre": [
+   48,
+   24,
+   16
+  ],
+  "yield_q_acre": [
+   18,
+   28
+  ],
+  "water_mm": 550,
+  "soil": "Well drained fertile loam",
+  "ph": [
+   5.8,
+   7.5
+  ],
+  "cost_acre": 20000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "bajra",
+  "name": "Bajra (Pearl millet)",
+  "names": {
+   "hi": [
+    "बाजरा"
+   ],
+   "mr": [
+    "बाजरी"
+   ],
+   "bn": [
+    "বাজরা"
+   ],
+   "ta": [
+    "கம்பு"
+   ],
+   "te": [
+    "సజ్జలు",
+    "సజ్జ"
+   ],
+   "kn": [
+    "ಸಜ್ಜೆ"
+   ],
+   "ml": [
+    "കമ്പം"
+   ],
+   "gu": [
+    "બાજરી"
+   ],
+   "pa": [
+    "ਬਾਜਰਾ"
+   ],
+   "od": [
+    "ବାଜରା"
+   ],
+   "roman": [
+    "bajra",
+    "bajri",
+    "kambu",
+    "sajja",
+    "sajje"
+   ]
+  },
+  "agmarknet": [
+   "Bajra(Pearl Millet/Cumbu)",
+   "Sajje"
+  ],
+  "category": "cereal",
+  "model": "tallbroad",
+  "color": "#B9A06A",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     2,
+     3
+    ],
+    "harvest": [
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 85,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 15,
+    "work": [
+     "thin plants",
+     "gap fill"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 25,
+    "work": [
+     "weed",
+     "top dress nitrogen"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 25,
+    "work": [
+     "watch downy mildew and ergot"
+    ]
+   },
+   {
+    "name": "Grain filling and maturity",
+    "days": 20,
+    "work": [
+     "protect from birds",
+     "harvest heads"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 1.0,
+   "end": 0.3
+  },
+  "spacing_cm": [
+   45,
+   12
+  ],
+  "seed_kg_acre": 1.6,
+  "npk_kg_acre": [
+   32,
+   16,
+   8
+  ],
+  "yield_q_acre": [
+   8,
+   14
+  ],
+  "water_mm": 350,
+  "soil": "Light sandy loam",
+  "ph": [
+   6.5,
+   8.0
+  ],
+  "cost_acre": 12000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "jowar",
+  "name": "Jowar (Sorghum)",
+  "names": {
+   "hi": [
+    "ज्वार"
+   ],
+   "mr": [
+    "ज्वारी"
+   ],
+   "bn": [
+    "জোয়ার"
+   ],
+   "ta": [
+    "சோளம்"
+   ],
+   "te": [
+    "జొన్న"
+   ],
+   "kn": [
+    "ಜೋಳ"
+   ],
+   "ml": [
+    "മണിച്ചോളം"
+   ],
+   "gu": [
+    "જુવાર"
+   ],
+   "pa": [
+    "ਜਵਾਰ",
+    "ਚਰੀ"
+   ],
+   "od": [
+    "ଯଅନା",
+    "ଜୁଆର"
+   ],
+   "roman": [
+    "jowar",
+    "jwari",
+    "cholam",
+    "jonna",
+    "jola",
+    "juar"
+   ]
+  },
+  "agmarknet": [
+   "Jowar(Sorghum)"
+  ],
+  "category": "cereal",
+  "model": "tallbroad",
+  "color": "#C9A26B",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     9,
+     10
+    ],
+    "harvest": [
+     1,
+     2
+    ]
+   }
+  ],
+  "days": 110,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 20,
+    "work": [
+     "thin plants",
+     "watch shoot fly"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 30,
+    "work": [
+     "weed",
+     "top dress nitrogen",
+     "scout stem borer"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 25,
+    "work": [
+     "irrigate if dry"
+    ]
+   },
+   {
+    "name": "Grain filling and maturity",
+    "days": 35,
+    "work": [
+     "protect from birds",
+     "harvest heads"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 1.05,
+   "end": 0.55
+  },
+  "spacing_cm": [
+   45,
+   15
+  ],
+  "seed_kg_acre": 4,
+  "npk_kg_acre": [
+   32,
+   16,
+   16
+  ],
+  "yield_q_acre": [
+   8,
+   16
+  ],
+  "water_mm": 450,
+  "soil": "Medium to deep black or loam soil",
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "cost_acre": 13000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "ragi",
+  "name": "Ragi (Finger millet)",
+  "names": {
+   "hi": [
+    "रागी",
+    "मंडुआ"
+   ],
+   "mr": [
+    "नाचणी"
+   ],
+   "bn": [
+    "রাগি",
+    "মারুয়া"
+   ],
+   "ta": [
+    "கேழ்வரகு",
+    "ராகி"
+   ],
+   "te": [
+    "రాగులు"
+   ],
+   "kn": [
+    "ರಾಗಿ"
+   ],
+   "ml": [
+    "റാഗി",
+    "പഞ്ഞപ്പുല്ല്"
+   ],
+   "gu": [
+    "રાગી",
+    "નાગલી"
+   ],
+   "pa": [
+    "ਰਾਗੀ",
+    "ਮੰਡੂਆ"
+   ],
+   "od": [
+    "ମାଣ୍ଡିଆ"
+   ],
+   "roman": [
+    "ragi",
+    "nachni",
+    "mandua",
+    "kezhvaragu",
+    "ragulu",
+    "mandia"
+   ]
+  },
+  "agmarknet": [
+   "Ragi(Finger Millet)"
+  ],
+  "category": "cereal",
+  "model": "cereal",
+  "color": "#8B3A2B",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     1,
+     2
+    ],
+    "harvest": [
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 115,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 20,
+    "work": [
+     "raise seedlings",
+     "prepare field"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 15,
+    "work": [
+     "transplant",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 30,
+    "work": [
+     "weed",
+     "top dress nitrogen"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 25,
+    "work": [
+     "watch blast"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 25,
+    "work": [
+     "harvest ears",
+     "dry and thresh"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 1.0,
+   "end": 0.3
+  },
+  "spacing_cm": [
+   30,
+   10
+  ],
+  "seed_kg_acre": 4,
+  "npk_kg_acre": [
+   24,
+   12,
+   12
+  ],
+  "yield_q_acre": [
+   8,
+   16
+  ],
+  "water_mm": 400,
+  "soil": "Red loam with good drainage",
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "cost_acre": 13000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "barley",
+  "name": "Barley",
+  "names": {
+   "hi": [
+    "जौ"
+   ],
+   "mr": [
+    "सातू",
+    "जव"
+   ],
+   "bn": [
+    "যব"
+   ],
+   "ta": [
+    "பார்லி"
+   ],
+   "te": [
+    "బార్లీ"
+   ],
+   "kn": [
+    "ಜವೆಗೋಧಿ",
+    "ಬಾರ್ಲಿ"
+   ],
+   "ml": [
+    "യവം",
+    "ബാർലി"
+   ],
+   "gu": [
+    "જવ"
+   ],
+   "pa": [
+    "ਜੌਂ"
+   ],
+   "od": [
+    "ଯଅ",
+    "ବାର୍ଲି"
+   ],
+   "roman": [
+    "jau",
+    "jav",
+    "satu",
+    "barley"
+   ]
+  },
+  "agmarknet": [
+   "Barley(Jau)"
+  ],
+  "category": "cereal",
+  "model": "cereal",
+  "color": "#D8C27A",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     3,
+     4
+    ]
+   }
+  ],
+  "days": 125,
+  "stages": [
+   {
+    "name": "Crown root initiation",
+    "days": 25,
+    "work": [
+     "first irrigation",
+     "weed"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 30,
+    "work": [
+     "top dress nitrogen"
+    ]
+   },
+   {
+    "name": "Heading",
+    "days": 25,
+    "work": [
+     "irrigate",
+     "scout aphids"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 15,
+    "work": [
+     "watch rust"
+    ]
+   },
+   {
+    "name": "Grain filling and maturity",
+    "days": 30,
+    "work": [
+     "harvest",
+     "dry grain"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 1.15,
+   "end": 0.25
+  },
+  "spacing_cm": [
+   22,
+   5
+  ],
+  "seed_kg_acre": 40,
+  "npk_kg_acre": [
+   24,
+   12,
+   8
+  ],
+  "yield_q_acre": [
+   12,
+   20
+  ],
+  "water_mm": 300,
+  "soil": "Sandy loam, tolerates salinity",
+  "ph": [
+   6.5,
+   8.5
+  ],
+  "cost_acre": 14000,
+  "source": {
+   "name": "ICAR-Indian Institute of Wheat and Barley Research",
+   "url": "https://iiwbr.org.in"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "tur",
+  "name": "Tur (Pigeon pea)",
+  "names": {
+   "hi": [
+    "अरहर",
+    "तुअर"
+   ],
+   "mr": [
+    "तूर"
+   ],
+   "bn": [
+    "অড়হর"
+   ],
+   "ta": [
+    "துவரை"
+   ],
+   "te": [
+    "కంది",
+    "కందులు"
+   ],
+   "kn": [
+    "ತೊಗರಿ"
+   ],
+   "ml": [
+    "തുവര"
+   ],
+   "gu": [
+    "તુવેર"
+   ],
+   "pa": [
+    "ਅਰਹਰ",
+    "ਤੂਰ"
+   ],
+   "od": [
+    "ହରଡ଼"
+   ],
+   "roman": [
+    "arhar",
+    "tur",
+    "toor",
+    "tuvar",
+    "thuvarai",
+    "kandi",
+    "togari",
+    "harad"
+   ]
+  },
+  "agmarknet": [
+   "Red gram/Arhar/Tur(whole)",
+   "Red gram split/Arhar dal/Tur dal"
+  ],
+  "category": "pulse",
+  "model": "bush",
+  "color": "#C8913A",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     12,
+     1
+    ]
+   }
+  ],
+  "days": 180,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 25,
+    "work": [
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 65,
+    "work": [
+     "weed",
+     "nip tips",
+     "avoid waterlogging"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 35,
+    "work": [
+     "scout pod borer",
+     "light irrigation if dry"
+    ]
+   },
+   {
+    "name": "Pod filling",
+    "days": 35,
+    "work": [
+     "set pheromone traps",
+     "scout pods"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 20,
+    "work": [
+     "harvest dry pods",
+     "dry seed"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.15,
+   "end": 0.35
+  },
+  "spacing_cm": [
+   90,
+   20
+  ],
+  "seed_kg_acre": 5,
+  "npk_kg_acre": [
+   10,
+   20,
+   8
+  ],
+  "yield_q_acre": [
+   5,
+   10
+  ],
+  "water_mm": 450,
+  "soil": "Well drained deep loam or black soil",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 16000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "gram",
+  "name": "Gram (Chickpea)",
+  "names": {
+   "hi": [
+    "चना"
+   ],
+   "mr": [
+    "हरभरा"
+   ],
+   "bn": [
+    "ছোলা"
+   ],
+   "ta": [
+    "கொண்டைக்கடலை"
+   ],
+   "te": [
+    "శనగలు"
+   ],
+   "kn": [
+    "ಕಡಲೆ"
+   ],
+   "ml": [
+    "കടല"
+   ],
+   "gu": [
+    "ચણા"
+   ],
+   "pa": [
+    "ਛੋਲੇ",
+    "ਚਣਾ"
+   ],
+   "od": [
+    "ବୁଟ",
+    "ଚଣା"
+   ],
+   "roman": [
+    "chana",
+    "chole",
+    "harbhara",
+    "chola",
+    "senagalu",
+    "kadale",
+    "boot"
+   ]
+  },
+  "agmarknet": [
+   "Bengal Gram(Gram)(Whole)",
+   "Kabuli Chana(Chickpeas-White)",
+   "Gram Raw(Chholia)",
+   "Bengal Gram Dal(Chana Dal)"
+  ],
+  "category": "pulse",
+  "model": "bush",
+  "color": "#C49A5A",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 120,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 20,
+    "work": [
+     "watch wilt and cutworm"
+    ]
+   },
+   {
+    "name": "Branching",
+    "days": 30,
+    "work": [
+     "nip tips",
+     "weed"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 30,
+    "work": [
+     "set pheromone traps",
+     "scout pod borer"
+    ]
+   },
+   {
+    "name": "Pod filling",
+    "days": 25,
+    "work": [
+     "one light irrigation if dry"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 15,
+    "work": [
+     "harvest when leaves dry"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.0,
+   "end": 0.35
+  },
+  "spacing_cm": [
+   30,
+   10
+  ],
+  "seed_kg_acre": 30,
+  "npk_kg_acre": [
+   8,
+   16,
+   8
+  ],
+  "yield_q_acre": [
+   6,
+   10
+  ],
+  "water_mm": 300,
+  "soil": "Well drained sandy loam to black soil",
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "cost_acre": 14000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "moong",
+  "name": "Moong (Green gram)",
+  "names": {
+   "hi": [
+    "मूँग"
+   ],
+   "mr": [
+    "मूग"
+   ],
+   "bn": [
+    "মুগ"
+   ],
+   "ta": [
+    "பாசிப்பயறு",
+    "பச்சைப்பயறு"
+   ],
+   "te": [
+    "పెసలు"
+   ],
+   "kn": [
+    "ಹೆಸರು ಕಾಳು"
+   ],
+   "ml": [
+    "ചെറുപയർ"
+   ],
+   "gu": [
+    "મગ"
+   ],
+   "pa": [
+    "ਮੂੰਗੀ"
+   ],
+   "od": [
+    "ମୁଗ"
+   ],
+   "roman": [
+    "moong",
+    "mung",
+    "mug",
+    "pesalu",
+    "hesaru",
+    "cherupayar",
+    "pachai payaru"
+   ]
+  },
+  "agmarknet": [
+   "Green Gram(Moong)(Whole)",
+   "Green Gram Dal(Moong Dal)"
+  ],
+  "category": "pulse",
+  "model": "bush",
+  "color": "#5E7A32",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     3,
+     4
+    ],
+    "harvest": [
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 70,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 15,
+    "work": [
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 20,
+    "work": [
+     "weed",
+     "watch whitefly"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 15,
+    "work": [
+     "avoid water stress"
+    ]
+   },
+   {
+    "name": "Pod filling and maturity",
+    "days": 20,
+    "work": [
+     "pick ripe pods",
+     "dry seed"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.05,
+   "end": 0.6
+  },
+  "spacing_cm": [
+   30,
+   10
+  ],
+  "seed_kg_acre": 7,
+  "npk_kg_acre": [
+   8,
+   16,
+   8
+  ],
+  "yield_q_acre": [
+   3,
+   6
+  ],
+  "water_mm": 300,
+  "soil": "Well drained loam",
+  "ph": [
+   6.2,
+   7.5
+  ],
+  "cost_acre": 10000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "urad",
+  "name": "Urad (Black gram)",
+  "names": {
+   "hi": [
+    "उड़द"
+   ],
+   "mr": [
+    "उडीद"
+   ],
+   "bn": [
+    "মাষকলাই",
+    "বিউলি"
+   ],
+   "ta": [
+    "உளுந்து"
+   ],
+   "te": [
+    "మినుములు"
+   ],
+   "kn": [
+    "ಉದ್ದು"
+   ],
+   "ml": [
+    "ഉഴുന്ന്"
+   ],
+   "gu": [
+    "અડદ"
+   ],
+   "pa": [
+    "ਮਾਂਹ"
+   ],
+   "od": [
+    "ବିରି"
+   ],
+   "roman": [
+    "urad",
+    "udad",
+    "udid",
+    "ulundu",
+    "minumulu",
+    "uddu",
+    "uzhunnu",
+    "biri"
+   ]
+  },
+  "agmarknet": [
+   "Black Gram(Urd Beans)(Whole)",
+   "Black Gram Dal(Urd Dal)"
+  ],
+  "category": "pulse",
+  "model": "bush",
+  "color": "#3A3530",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     1,
+     2
+    ]
+   }
+  ],
+  "days": 75,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 15,
+    "work": [
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 20,
+    "work": [
+     "weed",
+     "watch yellow mosaic"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 15,
+    "work": [
+     "avoid water stress"
+    ]
+   },
+   {
+    "name": "Pod filling and maturity",
+    "days": 25,
+    "work": [
+     "harvest dry pods"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.05,
+   "end": 0.35
+  },
+  "spacing_cm": [
+   30,
+   10
+  ],
+  "seed_kg_acre": 8,
+  "npk_kg_acre": [
+   8,
+   16,
+   8
+  ],
+  "yield_q_acre": [
+   3,
+   6
+  ],
+  "water_mm": 300,
+  "soil": "Loam to clay loam",
+  "ph": [
+   6.2,
+   7.5
+  ],
+  "cost_acre": 10000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "masoor",
+  "name": "Masoor (Lentil)",
+  "names": {
+   "hi": [
+    "मसूर"
+   ],
+   "mr": [
+    "मसूर"
+   ],
+   "bn": [
+    "মসুর"
+   ],
+   "ta": [
+    "மசூர் பருப்பு"
+   ],
+   "te": [
+    "మసూర్ పప్పు"
+   ],
+   "kn": [
+    "ಮಸೂರ್ ಬೇಳೆ"
+   ],
+   "ml": [
+    "മസൂർ പരിപ്പ്"
+   ],
+   "gu": [
+    "મસૂર"
+   ],
+   "pa": [
+    "ਮਸਰ"
+   ],
+   "od": [
+    "ମସୁର"
+   ],
+   "roman": [
+    "masoor",
+    "masur",
+    "masar",
+    "masura"
+   ]
+  },
+  "agmarknet": [
+   "Lentil(Masur)(Whole)",
+   "Masur Dal"
+  ],
+  "category": "pulse",
+  "model": "bush",
+  "color": "#A5603A",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 115,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 20,
+    "work": [
+     "watch wilt"
+    ]
+   },
+   {
+    "name": "Branching",
+    "days": 35,
+    "work": [
+     "weed"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 25,
+    "work": [
+     "scout aphids",
+     "one irrigation if dry"
+    ]
+   },
+   {
+    "name": "Pod filling and maturity",
+    "days": 35,
+    "work": [
+     "harvest when pods brown",
+     "dry seed"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.1,
+   "end": 0.3
+  },
+  "spacing_cm": [
+   25,
+   5
+  ],
+  "seed_kg_acre": 16,
+  "npk_kg_acre": [
+   8,
+   16,
+   8
+  ],
+  "yield_q_acre": [
+   4,
+   8
+  ],
+  "water_mm": 300,
+  "soil": "Loam to clay loam",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 11000,
+  "source": {
+   "name": "Vikaspedia (Government of India): Crop production",
+   "url": "https://vikaspedia.in/agriculture/crop-production"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "soybean",
+  "name": "Soybean",
+  "names": {
+   "hi": [
+    "सोयाबीन"
+   ],
+   "mr": [
+    "सोयाबीन"
+   ],
+   "bn": [
+    "সয়াবিন"
+   ],
+   "ta": [
+    "சோயாபீன்"
+   ],
+   "te": [
+    "సోయాబీన్"
+   ],
+   "kn": [
+    "ಸೋಯಾಬೀನ್"
+   ],
+   "ml": [
+    "സോയാബീൻ"
+   ],
+   "gu": [
+    "સોયાબીન"
+   ],
+   "pa": [
+    "ਸੋਇਆਬੀਨ"
+   ],
+   "od": [
+    "ସୋୟାବିନ୍"
+   ],
+   "roman": [
+    "soyabean",
+    "soybean",
+    "soya"
+   ]
+  },
+  "agmarknet": [
+   "Soyabean"
+  ],
+  "category": "oilseed",
+  "model": "bush",
+  "color": "#D6B656",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ]
+   }
+  ],
+  "days": 100,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 15,
+    "work": [
+     "check germination",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 30,
+    "work": [
+     "weed by 30 days",
+     "watch girdle beetle"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 20,
+    "work": [
+     "avoid water stress"
+    ]
+   },
+   {
+    "name": "Pod filling",
+    "days": 25,
+    "work": [
+     "scout pod borers",
+     "irrigate if dry"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 10,
+    "work": [
+     "harvest when leaves fall"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.15,
+   "end": 0.5
+  },
+  "spacing_cm": [
+   45,
+   5
+  ],
+  "seed_kg_acre": 30,
+  "npk_kg_acre": [
+   12,
+   24,
+   16
+  ],
+  "yield_q_acre": [
+   6,
+   12
+  ],
+  "water_mm": 500,
+  "soil": "Well drained black or loam soil",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 18000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "groundnut",
+  "name": "Groundnut",
+  "names": {
+   "hi": [
+    "मूँगफली"
+   ],
+   "mr": [
+    "भुईमूग",
+    "शेंगदाणा"
+   ],
+   "bn": [
+    "চিনাবাদাম"
+   ],
+   "ta": [
+    "நிலக்கடலை",
+    "வேர்க்கடலை"
+   ],
+   "te": [
+    "వేరుశనగ"
+   ],
+   "kn": [
+    "ಕಡಲೆಕಾಯಿ",
+    "ಶೇಂಗಾ"
+   ],
+   "ml": [
+    "നിലക്കടല"
+   ],
+   "gu": [
+    "મગફળી"
+   ],
+   "pa": [
+    "ਮੂੰਗਫਲੀ"
+   ],
+   "od": [
+    "ଚିନାବାଦାମ"
+   ],
+   "roman": [
+    "moongfali",
+    "mungphali",
+    "shengdana",
+    "bhuimug",
+    "verkadalai",
+    "verusenaga",
+    "shenga"
+   ]
+  },
+  "agmarknet": [
+   "Groundnut",
+   "Ground Nut Seed",
+   "Groundnut(Split)",
+   "Groundnut pods(raw)"
+  ],
+  "category": "oilseed",
+  "model": "bush",
+  "color": "#C19A6B",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ]
+   },
+   {
+    "name": "Rabi/Summer",
+    "sow": [
+     11,
+     12,
+     1
+    ],
+    "harvest": [
+     3,
+     4,
+     5
+    ]
+   }
+  ],
+  "days": 110,
+  "stages": [
+   {
+    "name": "Germination",
+    "days": 15,
+    "work": [
+     "treat seed",
+     "check stand"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 30,
+    "work": [
+     "weed",
+     "apply gypsum",
+     "earth up"
+    ]
+   },
+   {
+    "name": "Pegging",
+    "days": 25,
+    "work": [
+     "keep soil moist",
+     "do not disturb soil"
+    ]
+   },
+   {
+    "name": "Pod filling",
+    "days": 25,
+    "work": [
+     "irrigate",
+     "watch tikka leaf spot"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 15,
+    "work": [
+     "pull when inner shell darkens",
+     "dry pods"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.15,
+   "end": 0.6
+  },
+  "spacing_cm": [
+   30,
+   10
+  ],
+  "seed_kg_acre": 50,
+  "npk_kg_acre": [
+   8,
+   16,
+   20
+  ],
+  "yield_q_acre": [
+   7,
+   12
+  ],
+  "water_mm": 550,
+  "soil": "Loose sandy loam rich in calcium",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 24000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "mustard",
+  "name": "Mustard",
+  "names": {
+   "hi": [
+    "सरसों",
+    "राई"
+   ],
+   "mr": [
+    "मोहरी"
+   ],
+   "bn": [
+    "সরিষা"
+   ],
+   "ta": [
+    "கடுகு"
+   ],
+   "te": [
+    "ఆవాలు"
+   ],
+   "kn": [
+    "ಸಾಸಿವೆ"
+   ],
+   "ml": [
+    "കടുക്"
+   ],
+   "gu": [
+    "રાયડો",
+    "સરસવ"
+   ],
+   "pa": [
+    "ਸਰ੍ਹੋਂ"
+   ],
+   "od": [
+    "ସୋରିଷ"
+   ],
+   "roman": [
+    "sarson",
+    "rai",
+    "mohri",
+    "sorisha",
+    "kadugu",
+    "aavalu",
+    "sasive",
+    "raydo"
+   ]
+  },
+  "agmarknet": [
+   "Mustard",
+   "Indian Colza(Sarson)"
+  ],
+  "category": "oilseed",
+  "model": "bush",
+  "color": "#E5B817",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 130,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 25,
+    "work": [
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Branching",
+    "days": 25,
+    "work": [
+     "first irrigation",
+     "top dress nitrogen"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 30,
+    "work": [
+     "scout aphids"
+    ]
+   },
+   {
+    "name": "Pod filling",
+    "days": 30,
+    "work": [
+     "second irrigation",
+     "watch white rust"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 20,
+    "work": [
+     "harvest when pods yellow",
+     "dry seed"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.35,
+   "mid": 1.1,
+   "end": 0.35
+  },
+  "spacing_cm": [
+   45,
+   15
+  ],
+  "seed_kg_acre": 2,
+  "npk_kg_acre": [
+   32,
+   16,
+   16
+  ],
+  "yield_q_acre": [
+   6,
+   10
+  ],
+  "water_mm": 350,
+  "soil": "Sandy loam to loam",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 13000,
+  "source": {
+   "name": "Vikaspedia (Government of India): Crop production",
+   "url": "https://vikaspedia.in/agriculture/crop-production"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "sunflower",
+  "name": "Sunflower",
+  "names": {
+   "hi": [
+    "सूरजमुखी"
+   ],
+   "mr": [
+    "सूर्यफूल"
+   ],
+   "bn": [
+    "সূর্যমুখী"
+   ],
+   "ta": [
+    "சூரியகாந்தி"
+   ],
+   "te": [
+    "పొద్దుతిరుగుడు"
+   ],
+   "kn": [
+    "ಸೂರ್ಯಕಾಂತಿ"
+   ],
+   "ml": [
+    "സൂര്യകാന്തി"
+   ],
+   "gu": [
+    "સૂરજમુખી"
+   ],
+   "pa": [
+    "ਸੂਰਜਮੁਖੀ"
+   ],
+   "od": [
+    "ସୂର୍ଯ୍ୟମୁଖୀ"
+   ],
+   "roman": [
+    "surajmukhi",
+    "suryaphool",
+    "suryakanthi",
+    "sunflower"
+   ]
+  },
+  "agmarknet": [
+   "Sunflower/Sunflower Seed"
+  ],
+  "category": "oilseed",
+  "model": "tallbroad",
+  "color": "#F4B400",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     1,
+     2
+    ]
+   }
+  ],
+  "days": 100,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 20,
+    "work": [
+     "thin to one plant",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 30,
+    "work": [
+     "top dress nitrogen",
+     "earth up"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 20,
+    "work": [
+     "help pollination",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Seed filling",
+    "days": 20,
+    "work": [
+     "protect from birds",
+     "watch head borer"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 10,
+    "work": [
+     "cut heads when back turns yellow"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.35,
+   "mid": 1.1,
+   "end": 0.35
+  },
+  "spacing_cm": [
+   60,
+   30
+  ],
+  "seed_kg_acre": 2.5,
+  "npk_kg_acre": [
+   24,
+   36,
+   16
+  ],
+  "yield_q_acre": [
+   5,
+   9
+  ],
+  "water_mm": 500,
+  "soil": "Well drained loam",
+  "ph": [
+   6.5,
+   8.0
+  ],
+  "cost_acre": 15000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "sesame",
+  "name": "Sesame",
+  "names": {
+   "hi": [
+    "तिल"
+   ],
+   "mr": [
+    "तीळ"
+   ],
+   "bn": [
+    "তিল"
+   ],
+   "ta": [
+    "எள்"
+   ],
+   "te": [
+    "నువ్వులు"
+   ],
+   "kn": [
+    "ಎಳ್ಳು"
+   ],
+   "ml": [
+    "എള്ള്"
+   ],
+   "gu": [
+    "તલ"
+   ],
+   "pa": [
+    "ਤਿਲ"
+   ],
+   "od": [
+    "ରାଶି",
+    "ତିଳ"
+   ],
+   "roman": [
+    "til",
+    "teel",
+    "ellu",
+    "nuvvulu",
+    "rasi",
+    "gingelly"
+   ]
+  },
+  "agmarknet": [
+   "Sesamum(Sesame,Gingelly,Til)"
+  ],
+  "category": "oilseed",
+  "model": "bush",
+  "color": "#E8DDC0",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     2,
+     3
+    ],
+    "harvest": [
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 85,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 15,
+    "work": [
+     "thin plants",
+     "avoid waterlogging"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 20,
+    "work": [
+     "weed"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 25,
+    "work": [
+     "one irrigation if dry",
+     "watch phyllody"
+    ]
+   },
+   {
+    "name": "Capsule filling and maturity",
+    "days": 25,
+    "work": [
+     "cut before capsules burst",
+     "stack and dry"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.35,
+   "mid": 1.1,
+   "end": 0.25
+  },
+  "spacing_cm": [
+   30,
+   30
+  ],
+  "seed_kg_acre": 2,
+  "npk_kg_acre": [
+   14,
+   9,
+   9
+  ],
+  "yield_q_acre": [
+   2,
+   4
+  ],
+  "water_mm": 350,
+  "soil": "Light well drained soil",
+  "ph": [
+   5.5,
+   8.0
+  ],
+  "cost_acre": 9000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "cotton",
+  "name": "Cotton",
+  "names": {
+   "hi": [
+    "कपास",
+    "नरमा"
+   ],
+   "mr": [
+    "कापूस"
+   ],
+   "bn": [
+    "তুলা"
+   ],
+   "ta": [
+    "பருத்தி"
+   ],
+   "te": [
+    "పత్తి"
+   ],
+   "kn": [
+    "ಹತ್ತಿ"
+   ],
+   "ml": [
+    "പരുത്തി"
+   ],
+   "gu": [
+    "કપાસ"
+   ],
+   "pa": [
+    "ਨਰਮਾ",
+    "ਕਪਾਹ"
+   ],
+   "od": [
+    "କପା"
+   ],
+   "roman": [
+    "kapas",
+    "narma",
+    "kapus",
+    "paruthi",
+    "patti",
+    "hatti",
+    "kapa"
+   ]
+  },
+  "agmarknet": [
+   "Cotton",
+   "Cotton Seed"
+  ],
+  "category": "fibre",
+  "model": "bush",
+  "color": "#F5F2EA",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11,
+     12,
+     1
+    ]
+   }
+  ],
+  "days": 180,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 25,
+    "work": [
+     "gap fill",
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 35,
+    "work": [
+     "top dress nitrogen",
+     "scout sucking pests"
+    ]
+   },
+   {
+    "name": "Flowering and squaring",
+    "days": 45,
+    "work": [
+     "set pheromone traps",
+     "watch pink bollworm"
+    ]
+   },
+   {
+    "name": "Boll development",
+    "days": 45,
+    "work": [
+     "irrigate",
+     "scout bolls"
+    ]
+   },
+   {
+    "name": "Boll opening and picking",
+    "days": 30,
+    "work": [
+     "pick clean dry cotton in rounds"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.35,
+   "mid": 1.18,
+   "end": 0.6
+  },
+  "spacing_cm": [
+   90,
+   60
+  ],
+  "seed_kg_acre": 1,
+  "npk_kg_acre": [
+   48,
+   24,
+   24
+  ],
+  "yield_q_acre": [
+   6,
+   12
+  ],
+  "water_mm": 700,
+  "soil": "Deep black or well drained alluvial soil",
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "cost_acre": 28000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "sugarcane",
+  "name": "Sugarcane",
+  "names": {
+   "hi": [
+    "गन्ना",
+    "ईख"
+   ],
+   "mr": [
+    "ऊस"
+   ],
+   "bn": [
+    "আখ"
+   ],
+   "ta": [
+    "கரும்பு"
+   ],
+   "te": [
+    "చెరకు"
+   ],
+   "kn": [
+    "ಕಬ್ಬು"
+   ],
+   "ml": [
+    "കരിമ്പ്"
+   ],
+   "gu": [
+    "શેરડી"
+   ],
+   "pa": [
+    "ਗੰਨਾ"
+   ],
+   "od": [
+    "ଆଖୁ"
+   ],
+   "roman": [
+    "ganna",
+    "oos",
+    "us",
+    "karumbu",
+    "cheraku",
+    "kabbu",
+    "sherdi",
+    "akhu"
+   ]
+  },
+  "agmarknet": [
+   "Sugarcane"
+  ],
+  "category": "cash",
+  "model": "cane",
+  "color": "#7E8F3A",
+  "seasons": [
+   {
+    "name": "Spring",
+    "sow": [
+     2,
+     3
+    ],
+    "harvest": [
+     12,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "name": "Autumn/Adsali",
+    "sow": [
+     7,
+     10
+    ],
+    "harvest": [
+     11,
+     12,
+     1
+    ]
+   }
+  ],
+  "days": 360,
+  "stages": [
+   {
+    "name": "Germination",
+    "days": 35,
+    "work": [
+     "treat setts",
+     "keep soil moist"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 85,
+    "work": [
+     "weed",
+     "top dress nitrogen",
+     "scout early shoot borer"
+    ]
+   },
+   {
+    "name": "Grand growth",
+    "days": 150,
+    "work": [
+     "earth up",
+     "tie canes",
+     "irrigate regularly"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 90,
+    "work": [
+     "reduce irrigation",
+     "harvest at ground level"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.4,
+   "mid": 1.25,
+   "end": 0.75
+  },
+  "spacing_cm": [
+   90,
+   30
+  ],
+  "seed_kg_acre": 3000,
+  "npk_kg_acre": [
+   110,
+   30,
+   45
+  ],
+  "yield_q_acre": [
+   300,
+   450
+  ],
+  "water_mm": 1800,
+  "soil": "Deep well drained loam",
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "cost_acre": 55000,
+  "source": {
+   "name": "TNAU Agritech Portal: Nutrient management for field crops",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_nutrientmgtforfieldcrops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "jute",
+  "name": "Jute",
+  "names": {
+   "hi": [
+    "पटसन",
+    "जूट"
+   ],
+   "mr": [
+    "ताग"
+   ],
+   "bn": [
+    "পাট"
+   ],
+   "ta": [
+    "சணல்"
+   ],
+   "te": [
+    "జనపనార"
+   ],
+   "kn": [
+    "ಸೆಣಬು"
+   ],
+   "ml": [
+    "ചണം"
+   ],
+   "gu": [
+    "શણ"
+   ],
+   "pa": [
+    "ਪਟਸਨ",
+    "ਜੂਟ"
+   ],
+   "od": [
+    "ଝୋଟ"
+   ],
+   "roman": [
+    "jute",
+    "paat",
+    "patsan",
+    "jhot",
+    "taag"
+   ]
+  },
+  "agmarknet": [
+   "Jute"
+  ],
+  "category": "fibre",
+  "model": "tallbroad",
+  "color": "#C2A878",
+  "seasons": [
+   {
+    "name": "Pre-Kharif",
+    "sow": [
+     3,
+     4,
+     5
+    ],
+    "harvest": [
+     7,
+     8,
+     9
+    ]
+   }
+  ],
+  "days": 125,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 25,
+    "work": [
+     "thin and weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 50,
+    "work": [
+     "top dress nitrogen",
+     "weed"
+    ]
+   },
+   {
+    "name": "Rapid growth",
+    "days": 30,
+    "work": [
+     "drain excess water"
+    ]
+   },
+   {
+    "name": "Harvest and retting",
+    "days": 20,
+    "work": [
+     "cut at early pod stage",
+     "ret in clean water",
+     "wash and dry fibre"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.35,
+   "mid": 1.1,
+   "end": 0.9
+  },
+  "spacing_cm": [
+   30,
+   7
+  ],
+  "seed_kg_acre": 2.5,
+  "npk_kg_acre": [
+   24,
+   12,
+   12
+  ],
+  "yield_q_acre": [
+   8,
+   14
+  ],
+  "water_mm": 500,
+  "soil": "Alluvial loam",
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "cost_acre": 22000,
+  "source": {
+   "name": "Vikaspedia (Government of India): Crop production",
+   "url": "https://vikaspedia.in/agriculture/crop-production"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "onion",
+  "name": "Onion",
+  "names": {
+   "hi": [
+    "प्याज",
+    "कांदा"
+   ],
+   "mr": [
+    "कांदा"
+   ],
+   "bn": [
+    "পেঁয়াজ"
+   ],
+   "ta": [
+    "வெங்காயம்"
+   ],
+   "te": [
+    "ఉల్లిపాయ",
+    "ఉల్లి"
+   ],
+   "kn": [
+    "ಈರುಳ್ಳಿ"
+   ],
+   "ml": [
+    "ഉള്ളി",
+    "സവാള"
+   ],
+   "gu": [
+    "ડુંગળી"
+   ],
+   "pa": [
+    "ਗੰਢਾ",
+    "ਪਿਆਜ਼"
+   ],
+   "od": [
+    "ପିଆଜ"
+   ],
+   "roman": [
+    "pyaaz",
+    "pyaj",
+    "kanda",
+    "dungli",
+    "vengayam",
+    "ulli",
+    "eerulli",
+    "piaja"
+   ]
+  },
+  "agmarknet": [
+   "Onion"
+  ],
+  "category": "vegetable",
+  "model": "root",
+  "color": "#A8456B",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7,
+     8
+    ],
+    "harvest": [
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     11,
+     12,
+     1
+    ],
+    "harvest": [
+     4,
+     5
+    ]
+   }
+  ],
+  "days": 155,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 45,
+    "work": [
+     "raise seedlings on raised beds"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 20,
+    "work": [
+     "transplant",
+     "light irrigation"
+    ]
+   },
+   {
+    "name": "Leaf growth",
+    "days": 35,
+    "work": [
+     "weed",
+     "top dress nitrogen",
+     "scout thrips"
+    ]
+   },
+   {
+    "name": "Bulb development",
+    "days": 35,
+    "work": [
+     "irrigate evenly",
+     "watch purple blotch"
+    ]
+   },
+   {
+    "name": "Maturity and curing",
+    "days": 20,
+    "work": [
+     "stop irrigation",
+     "lift when tops fall",
+     "cure bulbs"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.05,
+   "end": 0.75
+  },
+  "spacing_cm": [
+   15,
+   10
+  ],
+  "seed_kg_acre": 3.5,
+  "npk_kg_acre": [
+   40,
+   20,
+   32
+  ],
+  "yield_q_acre": [
+   80,
+   120
+  ],
+  "water_mm": 550,
+  "soil": "Friable well drained loam",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 50000,
+  "source": {
+   "name": "TNAU Agritech Portal: vegetables bellaryonion",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_bellaryonion.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "potato",
+  "name": "Potato",
+  "names": {
+   "hi": [
+    "आलू"
+   ],
+   "mr": [
+    "बटाटा"
+   ],
+   "bn": [
+    "আলু"
+   ],
+   "ta": [
+    "உருளைக்கிழங்கு"
+   ],
+   "te": [
+    "బంగాళాదుంప",
+    "ఆలుగడ్డ"
+   ],
+   "kn": [
+    "ಆಲೂಗಡ್ಡೆ"
+   ],
+   "ml": [
+    "ഉരുളക്കിഴങ്ങ്"
+   ],
+   "gu": [
+    "બટાકા"
+   ],
+   "pa": [
+    "ਆਲੂ"
+   ],
+   "od": [
+    "ଆଳୁ"
+   ],
+   "roman": [
+    "aloo",
+    "alu",
+    "batata",
+    "bataka",
+    "urulaikizhangu",
+    "alugadda"
+   ]
+  },
+  "agmarknet": [
+   "Potato"
+  ],
+  "category": "vegetable",
+  "model": "root",
+  "color": "#C9A66B",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 110,
+  "stages": [
+   {
+    "name": "Sprouting",
+    "days": 20,
+    "work": [
+     "plant healthy sprouted tubers",
+     "light irrigation"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 25,
+    "work": [
+     "earth up",
+     "top dress nitrogen"
+    ]
+   },
+   {
+    "name": "Tuber initiation",
+    "days": 20,
+    "work": [
+     "irrigate evenly",
+     "watch late blight"
+    ]
+   },
+   {
+    "name": "Tuber bulking",
+    "days": 30,
+    "work": [
+     "scout blight and aphids"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 15,
+    "work": [
+     "cut haulms",
+     "harvest",
+     "cure tubers"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.5,
+   "mid": 1.15,
+   "end": 0.75
+  },
+  "spacing_cm": [
+   60,
+   20
+  ],
+  "seed_kg_acre": 800,
+  "npk_kg_acre": [
+   60,
+   32,
+   40
+  ],
+  "yield_q_acre": [
+   80,
+   120
+  ],
+  "water_mm": 500,
+  "soil": "Loose sandy loam",
+  "ph": [
+   5.5,
+   6.5
+  ],
+  "cost_acre": 60000,
+  "source": {
+   "name": "TNAU Agritech Portal: vegetables potato",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_potato.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "tomato",
+  "name": "Tomato",
+  "names": {
+   "hi": [
+    "टमाटर"
+   ],
+   "mr": [
+    "टोमॅटो"
+   ],
+   "bn": [
+    "টমেটো"
+   ],
+   "ta": [
+    "தக்காளி"
+   ],
+   "te": [
+    "టమాటా"
+   ],
+   "kn": [
+    "ಟೊಮೆಟೊ"
+   ],
+   "ml": [
+    "തക്കാളി"
+   ],
+   "gu": [
+    "ટામેટા"
+   ],
+   "pa": [
+    "ਟਮਾਟਰ"
+   ],
+   "od": [
+    "ଟମାଟୋ",
+    "ବିଲାତି ବାଇଗଣ"
+   ],
+   "roman": [
+    "tamatar",
+    "tameta",
+    "thakkali",
+    "tamata"
+   ]
+  },
+  "agmarknet": [
+   "Tomato"
+  ],
+  "category": "vegetable",
+  "model": "bush",
+  "color": "#D7372F",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     1,
+     2
+    ],
+    "harvest": [
+     4,
+     5
+    ]
+   }
+  ],
+  "days": 140,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 25,
+    "work": [
+     "raise seedlings under net"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 20,
+    "work": [
+     "transplant",
+     "gap fill"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 25,
+    "work": [
+     "stake plants",
+     "weed",
+     "scout whitefly"
+    ]
+   },
+   {
+    "name": "Flowering and fruit set",
+    "days": 30,
+    "work": [
+     "irrigate evenly",
+     "pheromone traps"
+    ]
+   },
+   {
+    "name": "Harvest",
+    "days": 40,
+    "work": [
+     "pick at turning stage",
+     "grade fruits"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.6,
+   "mid": 1.15,
+   "end": 0.8
+  },
+  "spacing_cm": [
+   75,
+   60
+  ],
+  "seed_kg_acre": 0.1,
+  "npk_kg_acre": [
+   48,
+   32,
+   32
+  ],
+  "yield_q_acre": [
+   100,
+   250
+  ],
+  "water_mm": 600,
+  "soil": "Well drained fertile loam",
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "cost_acre": 60000,
+  "source": {
+   "name": "TNAU Agritech Portal: Vegetable crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_Vegetables.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "brinjal",
+  "name": "Brinjal",
+  "names": {
+   "hi": [
+    "बैंगन"
+   ],
+   "mr": [
+    "वांगे",
+    "वांगी"
+   ],
+   "bn": [
+    "বেগুন"
+   ],
+   "ta": [
+    "கத்தரிக்காய்"
+   ],
+   "te": [
+    "వంకాయ"
+   ],
+   "kn": [
+    "ಬದನೆಕಾಯಿ"
+   ],
+   "ml": [
+    "വഴുതന"
+   ],
+   "gu": [
+    "રીંગણ"
+   ],
+   "pa": [
+    "ਬੈਂਗਣ",
+    "ਬਤਾਊਂ"
+   ],
+   "od": [
+    "ବାଇଗଣ"
+   ],
+   "roman": [
+    "baingan",
+    "vangi",
+    "begun",
+    "kathirikai",
+    "vankaya",
+    "badane",
+    "ringna"
+   ]
+  },
+  "agmarknet": [
+   "Brinjal"
+  ],
+  "category": "vegetable",
+  "model": "bush",
+  "color": "#6B3A7A",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     2,
+     3
+    ],
+    "harvest": [
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 180,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 30,
+    "work": [
+     "raise healthy seedlings"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 20,
+    "work": [
+     "transplant",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 30,
+    "work": [
+     "weed",
+     "top dress nitrogen"
+    ]
+   },
+   {
+    "name": "Flowering and fruiting",
+    "days": 40,
+    "work": [
+     "clip borer damaged shoots",
+     "pheromone traps"
+    ]
+   },
+   {
+    "name": "Harvest",
+    "days": 60,
+    "work": [
+     "pick tender fruits every few days"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.6,
+   "mid": 1.05,
+   "end": 0.9
+  },
+  "spacing_cm": [
+   75,
+   60
+  ],
+  "seed_kg_acre": 0.15,
+  "npk_kg_acre": [
+   40,
+   24,
+   16
+  ],
+  "yield_q_acre": [
+   100,
+   200
+  ],
+  "water_mm": 600,
+  "soil": "Well drained loam",
+  "ph": [
+   5.5,
+   7.0
+  ],
+  "cost_acre": 45000,
+  "source": {
+   "name": "TNAU Agritech Portal: Vegetable crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_Vegetables.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "chilli",
+  "name": "Chilli",
+  "names": {
+   "hi": [
+    "मिर्च",
+    "मिर्ची"
+   ],
+   "mr": [
+    "मिरची"
+   ],
+   "bn": [
+    "লঙ্কা",
+    "মরিচ"
+   ],
+   "ta": [
+    "மிளகாய்"
+   ],
+   "te": [
+    "మిరపకాయ",
+    "మిర్చి"
+   ],
+   "kn": [
+    "ಮೆಣಸಿನಕಾಯಿ"
+   ],
+   "ml": [
+    "മുളക്"
+   ],
+   "gu": [
+    "મરચાં"
+   ],
+   "pa": [
+    "ਮਿਰਚ"
+   ],
+   "od": [
+    "ଲଙ୍କା"
+   ],
+   "roman": [
+    "mirch",
+    "mirchi",
+    "lanka",
+    "milagai",
+    "mirapa",
+    "menasinakai",
+    "mulaku",
+    "marcha"
+   ]
+  },
+  "agmarknet": [
+   "Green Chilli",
+   "Chilly Capsicum",
+   "Dry Chillies",
+   "Chili Red"
+  ],
+  "category": "spice",
+  "model": "bush",
+  "color": "#C62828",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11,
+     12,
+     1
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     9,
+     10
+    ],
+    "harvest": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 210,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 40,
+    "work": [
+     "raise seedlings under net"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 20,
+    "work": [
+     "transplant",
+     "gap fill"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 30,
+    "work": [
+     "weed",
+     "scout thrips and mites"
+    ]
+   },
+   {
+    "name": "Flowering and fruiting",
+    "days": 50,
+    "work": [
+     "irrigate evenly",
+     "watch fruit rot"
+    ]
+   },
+   {
+    "name": "Harvest",
+    "days": 70,
+    "work": [
+     "pick ripe fruits in rounds",
+     "dry on clean sheet"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.6,
+   "mid": 1.05,
+   "end": 0.9
+  },
+  "spacing_cm": [
+   60,
+   45
+  ],
+  "seed_kg_acre": 0.4,
+  "npk_kg_acre": [
+   48,
+   24,
+   24
+  ],
+  "yield_q_acre": [
+   30,
+   80
+  ],
+  "water_mm": 600,
+  "soil": "Well drained loam or black soil",
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "cost_acre": 50000,
+  "source": {
+   "name": "TNAU Agritech Portal: vegetables chilly index New",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_chilly_index_New.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "okra",
+  "name": "Okra (Bhindi)",
+  "names": {
+   "hi": [
+    "भिंडी"
+   ],
+   "mr": [
+    "भेंडी"
+   ],
+   "bn": [
+    "ঢেঁড়স"
+   ],
+   "ta": [
+    "வெண்டைக்காய்"
+   ],
+   "te": [
+    "బెండకాయ"
+   ],
+   "kn": [
+    "ಬೆಂಡೆಕಾಯಿ"
+   ],
+   "ml": [
+    "വെണ്ടക്ക"
+   ],
+   "gu": [
+    "ભીંડા"
+   ],
+   "pa": [
+    "ਭਿੰਡੀ"
+   ],
+   "od": [
+    "ଭେଣ୍ଡି"
+   ],
+   "roman": [
+    "bhindi",
+    "bhendi",
+    "dherosh",
+    "vendakkai",
+    "bendakaya",
+    "bende",
+    "bhinda"
+   ]
+  },
+  "agmarknet": [
+   "Bhindi(Ladies Finger)",
+   "Ladies Finger"
+  ],
+  "category": "vegetable",
+  "model": "bush",
+  "color": "#5B8C2A",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Summer",
+    "sow": [
+     1,
+     2,
+     3
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 100,
+  "stages": [
+   {
+    "name": "Seedling",
+    "days": 20,
+    "work": [
+     "thin plants",
+     "weed"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 20,
+    "work": [
+     "top dress nitrogen",
+     "watch yellow vein mosaic"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 15,
+    "work": [
+     "scout fruit borer",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Harvest",
+    "days": 45,
+    "work": [
+     "pick tender pods every other day"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.5,
+   "mid": 1.05,
+   "end": 0.9
+  },
+  "spacing_cm": [
+   45,
+   30
+  ],
+  "seed_kg_acre": 4,
+  "npk_kg_acre": [
+   40,
+   20,
+   20
+  ],
+  "yield_q_acre": [
+   40,
+   70
+  ],
+  "water_mm": 450,
+  "soil": "Well drained loam",
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "cost_acre": 30000,
+  "source": {
+   "name": "TNAU Agritech Portal: Vegetable crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_Vegetables.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "cabbage",
+  "name": "Cabbage",
+  "names": {
+   "hi": [
+    "पत्ता गोभी",
+    "बंद गोभी"
+   ],
+   "mr": [
+    "कोबी"
+   ],
+   "bn": [
+    "বাঁধাকপি"
+   ],
+   "ta": [
+    "முட்டைகோஸ்"
+   ],
+   "te": [
+    "క్యాబేజీ"
+   ],
+   "kn": [
+    "ಎಲೆಕೋಸು"
+   ],
+   "ml": [
+    "കാബേജ്"
+   ],
+   "gu": [
+    "કોબીજ"
+   ],
+   "pa": [
+    "ਬੰਦ ਗੋਭੀ"
+   ],
+   "od": [
+    "ବନ୍ଧାକୋବି"
+   ],
+   "roman": [
+    "patta gobhi",
+    "band gobhi",
+    "kobi",
+    "kosu",
+    "muttaikose"
+   ]
+  },
+  "agmarknet": [
+   "Cabbage"
+  ],
+  "category": "vegetable",
+  "model": "root",
+  "color": "#9CCC65",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     9,
+     10,
+     11
+    ],
+    "harvest": [
+     12,
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 118,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 28,
+    "work": [
+     "raise seedlings on raised beds"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 20,
+    "work": [
+     "transplant",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Leaf growth",
+    "days": 30,
+    "work": [
+     "top dress nitrogen",
+     "scout diamondback moth"
+    ]
+   },
+   {
+    "name": "Head formation",
+    "days": 25,
+    "work": [
+     "irrigate evenly",
+     "earth up"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 15,
+    "work": [
+     "cut firm heads"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.05,
+   "end": 0.95
+  },
+  "spacing_cm": [
+   45,
+   45
+  ],
+  "seed_kg_acre": 0.2,
+  "npk_kg_acre": [
+   60,
+   32,
+   32
+  ],
+  "yield_q_acre": [
+   100,
+   200
+  ],
+  "water_mm": 450,
+  "soil": "Fertile loam with organic matter",
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "cost_acre": 40000,
+  "source": {
+   "name": "TNAU Agritech Portal: vegetables cabbage",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_cabbage.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "cauliflower",
+  "name": "Cauliflower",
+  "names": {
+   "hi": [
+    "फूल गोभी"
+   ],
+   "mr": [
+    "फुलकोबी",
+    "फ्लॉवर"
+   ],
+   "bn": [
+    "ফুলকপি"
+   ],
+   "ta": [
+    "காலிஃபிளவர்",
+    "பூக்கோசு"
+   ],
+   "te": [
+    "కాలీఫ్లవర్"
+   ],
+   "kn": [
+    "ಹೂಕೋಸು"
+   ],
+   "ml": [
+    "കോളിഫ്ലവർ"
+   ],
+   "gu": [
+    "ફુલાવર"
+   ],
+   "pa": [
+    "ਫੁੱਲ ਗੋਭੀ"
+   ],
+   "od": [
+    "ଫୁଲକୋବି"
+   ],
+   "roman": [
+    "phool gobhi",
+    "phulkobi",
+    "fulavar",
+    "hookosu",
+    "cauliflower"
+   ]
+  },
+  "agmarknet": [
+   "Cauliflower"
+  ],
+  "category": "vegetable",
+  "model": "root",
+  "color": "#F3EFD9",
+  "seasons": [
+   {
+    "name": "Early",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   },
+   {
+    "name": "Rabi",
+    "sow": [
+     9,
+     10
+    ],
+    "harvest": [
+     12,
+     1,
+     2
+    ]
+   }
+  ],
+  "days": 115,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 28,
+    "work": [
+     "raise seedlings on raised beds"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 20,
+    "work": [
+     "transplant",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Leaf growth",
+    "days": 30,
+    "work": [
+     "top dress nitrogen",
+     "scout diamondback moth"
+    ]
+   },
+   {
+    "name": "Curd formation",
+    "days": 25,
+    "work": [
+     "tie leaves over curd",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 12,
+    "work": [
+     "cut compact white curds"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.05,
+   "end": 0.95
+  },
+  "spacing_cm": [
+   60,
+   45
+  ],
+  "seed_kg_acre": 0.2,
+  "npk_kg_acre": [
+   60,
+   32,
+   32
+  ],
+  "yield_q_acre": [
+   80,
+   160
+  ],
+  "water_mm": 450,
+  "soil": "Fertile loam",
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "cost_acre": 42000,
+  "source": {
+   "name": "TNAU Agritech Portal: vegetables cauliflower",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_cauliflower.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "garlic",
+  "name": "Garlic",
+  "names": {
+   "hi": [
+    "लहसुन"
+   ],
+   "mr": [
+    "लसूण"
+   ],
+   "bn": [
+    "রসুন"
+   ],
+   "ta": [
+    "பூண்டு"
+   ],
+   "te": [
+    "వెల్లుల్లి"
+   ],
+   "kn": [
+    "ಬೆಳ್ಳುಳ್ಳಿ"
+   ],
+   "ml": [
+    "വെളുത്തുള്ളി"
+   ],
+   "gu": [
+    "લસણ"
+   ],
+   "pa": [
+    "ਲਸਣ"
+   ],
+   "od": [
+    "ରସୁଣ"
+   ],
+   "roman": [
+    "lahsun",
+    "lasun",
+    "rasun",
+    "poondu",
+    "vellulli",
+    "bellulli",
+    "lasan"
+   ]
+  },
+  "agmarknet": [
+   "Garlic"
+  ],
+  "category": "spice",
+  "model": "root",
+  "color": "#EDE6DA",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     9,
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3,
+     4
+    ]
+   }
+  ],
+  "days": 140,
+  "stages": [
+   {
+    "name": "Sprouting",
+    "days": 20,
+    "work": [
+     "plant healthy cloves",
+     "light irrigation"
+    ]
+   },
+   {
+    "name": "Leaf growth",
+    "days": 45,
+    "work": [
+     "weed",
+     "top dress nitrogen",
+     "scout thrips"
+    ]
+   },
+   {
+    "name": "Bulb formation",
+    "days": 40,
+    "work": [
+     "irrigate evenly"
+    ]
+   },
+   {
+    "name": "Maturity and curing",
+    "days": 35,
+    "work": [
+     "stop irrigation",
+     "lift and cure in shade"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.0,
+   "end": 0.7
+  },
+  "spacing_cm": [
+   15,
+   10
+  ],
+  "seed_kg_acre": 220,
+  "npk_kg_acre": [
+   40,
+   20,
+   20
+  ],
+  "yield_q_acre": [
+   25,
+   50
+  ],
+  "water_mm": 500,
+  "soil": "Friable well drained loam",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 55000,
+  "source": {
+   "name": "TNAU Agritech Portal: Spice crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_spices%20(2).html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "ginger",
+  "name": "Ginger",
+  "names": {
+   "hi": [
+    "अदरक"
+   ],
+   "mr": [
+    "आले",
+    "अद्रक"
+   ],
+   "bn": [
+    "আদা"
+   ],
+   "ta": [
+    "இஞ்சி"
+   ],
+   "te": [
+    "అల్లం"
+   ],
+   "kn": [
+    "ಶುಂಠಿ",
+    "ಹಸಿ ಶುಂಠಿ"
+   ],
+   "ml": [
+    "ഇഞ്ചി"
+   ],
+   "gu": [
+    "આદુ"
+   ],
+   "pa": [
+    "ਅਦਰਕ"
+   ],
+   "od": [
+    "ଅଦା"
+   ],
+   "roman": [
+    "adrak",
+    "aale",
+    "ada",
+    "inji",
+    "allam",
+    "shunti",
+    "adu"
+   ]
+  },
+  "agmarknet": [
+   "Ginger(Green)",
+   "Ginger(Dry)"
+  ],
+  "category": "spice",
+  "model": "root",
+  "color": "#C8A165",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     12,
+     1,
+     2
+    ]
+   }
+  ],
+  "days": 240,
+  "stages": [
+   {
+    "name": "Sprouting",
+    "days": 40,
+    "work": [
+     "treat seed rhizomes",
+     "mulch"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 70,
+    "work": [
+     "weed",
+     "earth up",
+     "watch soft rot"
+    ]
+   },
+   {
+    "name": "Rhizome development",
+    "days": 90,
+    "work": [
+     "top dress",
+     "drain well",
+     "mulch"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 40,
+    "work": [
+     "harvest when leaves dry"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.05,
+   "end": 0.75
+  },
+  "spacing_cm": [
+   30,
+   25
+  ],
+  "seed_kg_acre": 700,
+  "npk_kg_acre": [
+   30,
+   20,
+   20
+  ],
+  "yield_q_acre": [
+   50,
+   80
+  ],
+  "water_mm": 1500,
+  "soil": "Rich well drained sandy loam",
+  "ph": [
+   5.5,
+   6.5
+  ],
+  "cost_acre": 90000,
+  "source": {
+   "name": "TNAU Agritech Portal: Spice crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_spices%20(2).html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "turmeric",
+  "name": "Turmeric",
+  "names": {
+   "hi": [
+    "हल्दी"
+   ],
+   "mr": [
+    "हळद"
+   ],
+   "bn": [
+    "হলুদ"
+   ],
+   "ta": [
+    "மஞ்சள்"
+   ],
+   "te": [
+    "పసుపు"
+   ],
+   "kn": [
+    "ಅರಿಶಿನ"
+   ],
+   "ml": [
+    "മഞ്ഞൾ"
+   ],
+   "gu": [
+    "હળદર"
+   ],
+   "pa": [
+    "ਹਲਦੀ"
+   ],
+   "od": [
+    "ହଳଦୀ"
+   ],
+   "roman": [
+    "haldi",
+    "halad",
+    "holud",
+    "manjal",
+    "pasupu",
+    "arishina",
+    "haldar"
+   ]
+  },
+  "agmarknet": [
+   "Turmeric",
+   "Turmeric(raw)"
+  ],
+  "category": "spice",
+  "model": "root",
+  "color": "#E3A008",
+  "seasons": [
+   {
+    "name": "Kharif",
+    "sow": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 270,
+  "stages": [
+   {
+    "name": "Sprouting",
+    "days": 40,
+    "work": [
+     "plant healthy rhizomes",
+     "mulch"
+    ]
+   },
+   {
+    "name": "Tillering",
+    "days": 80,
+    "work": [
+     "weed",
+     "top dress",
+     "earth up"
+    ]
+   },
+   {
+    "name": "Rhizome development",
+    "days": 100,
+    "work": [
+     "irrigate",
+     "watch leaf spot and rot"
+    ]
+   },
+   {
+    "name": "Maturity",
+    "days": 50,
+    "work": [
+     "harvest when leaves dry",
+     "boil and dry"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.05,
+   "end": 0.75
+  },
+  "spacing_cm": [
+   45,
+   20
+  ],
+  "seed_kg_acre": 900,
+  "npk_kg_acre": [
+   50,
+   24,
+   44
+  ],
+  "yield_q_acre": [
+   80,
+   120
+  ],
+  "water_mm": 1400,
+  "soil": "Well drained loam rich in organic matter",
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "cost_acre": 80000,
+  "source": {
+   "name": "TNAU Agritech Portal: Spice crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_spices%20(2).html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "coriander",
+  "name": "Coriander",
+  "names": {
+   "hi": [
+    "धनिया"
+   ],
+   "mr": [
+    "धणे",
+    "कोथिंबीर"
+   ],
+   "bn": [
+    "ধনে",
+    "ধনিয়া"
+   ],
+   "ta": [
+    "கொத்தமல்லி"
+   ],
+   "te": [
+    "ధనియాలు",
+    "కొత్తిమీర"
+   ],
+   "kn": [
+    "ಕೊತ್ತಂಬರಿ"
+   ],
+   "ml": [
+    "മല്ലി"
+   ],
+   "gu": [
+    "ધાણા",
+    "કોથમીર"
+   ],
+   "pa": [
+    "ਧਨੀਆ"
+   ],
+   "od": [
+    "ଧନିଆ"
+   ],
+   "roman": [
+    "dhaniya",
+    "dhania",
+    "kothimbir",
+    "kothmir",
+    "kothamalli",
+    "kothimeera"
+   ]
+  },
+  "agmarknet": [
+   "Coriander(Leaves)",
+   "Corriander seed"
+  ],
+  "category": "spice",
+  "model": "bush",
+  "color": "#8A9A3B",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ]
+   },
+   {
+    "name": "Kharif",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ]
+   }
+  ],
+  "days": 100,
+  "stages": [
+   {
+    "name": "Germination",
+    "days": 15,
+    "work": [
+     "split seed before sowing",
+     "light irrigation"
+    ]
+   },
+   {
+    "name": "Leaf growth",
+    "days": 30,
+    "work": [
+     "thin and weed"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 30,
+    "work": [
+     "scout aphids",
+     "watch powdery mildew"
+    ]
+   },
+   {
+    "name": "Seed filling and maturity",
+    "days": 25,
+    "work": [
+     "cut when seeds turn yellow brown",
+     "dry in shade"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.15,
+   "end": 0.9
+  },
+  "spacing_cm": [
+   30,
+   15
+  ],
+  "seed_kg_acre": 6,
+  "npk_kg_acre": [
+   16,
+   16,
+   8
+  ],
+  "yield_q_acre": [
+   3,
+   6
+  ],
+  "water_mm": 350,
+  "soil": "Well drained loam or black soil",
+  "ph": [
+   6.0,
+   8.0
+  ],
+  "cost_acre": 12000,
+  "source": {
+   "name": "TNAU Agritech Portal: Spice crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_spices%20(2).html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "cumin",
+  "name": "Cumin",
+  "names": {
+   "hi": [
+    "जीरा"
+   ],
+   "mr": [
+    "जिरे"
+   ],
+   "bn": [
+    "জিরা"
+   ],
+   "ta": [
+    "சீரகம்"
+   ],
+   "te": [
+    "జీలకర్ర"
+   ],
+   "kn": [
+    "ಜೀರಿಗೆ"
+   ],
+   "ml": [
+    "ജീരകം"
+   ],
+   "gu": [
+    "જીરું"
+   ],
+   "pa": [
+    "ਜੀਰਾ"
+   ],
+   "od": [
+    "ଜିରା"
+   ],
+   "roman": [
+    "jeera",
+    "jira",
+    "jire",
+    "seeragam",
+    "jeelakarra",
+    "jeerige"
+   ]
+  },
+  "agmarknet": [
+   "Cummin Seed(Jeera)"
+  ],
+  "category": "spice",
+  "model": "bush",
+  "color": "#8D6E3F",
+  "seasons": [
+   {
+    "name": "Rabi",
+    "sow": [
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ]
+   }
+  ],
+  "days": 110,
+  "stages": [
+   {
+    "name": "Germination",
+    "days": 20,
+    "work": [
+     "light irrigation",
+     "avoid crusting"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 30,
+    "work": [
+     "thin and weed"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 25,
+    "work": [
+     "avoid excess water",
+     "watch wilt and blight"
+    ]
+   },
+   {
+    "name": "Seed filling and maturity",
+    "days": 35,
+    "work": [
+     "cut when plants turn yellow",
+     "dry and thresh"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 1.15,
+   "end": 0.9
+  },
+  "spacing_cm": [
+   30,
+   10
+  ],
+  "seed_kg_acre": 5,
+  "npk_kg_acre": [
+   12,
+   8,
+   0
+  ],
+  "yield_q_acre": [
+   2,
+   4
+  ],
+  "water_mm": 250,
+  "soil": "Light well drained sandy loam",
+  "ph": [
+   6.8,
+   8.0
+  ],
+  "cost_acre": 15000,
+  "source": {
+   "name": "Vikaspedia (Government of India): Crop production",
+   "url": "https://vikaspedia.in/agriculture/crop-production"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK."
+ },
+ {
+  "id": "banana",
+  "name": "Banana",
+  "names": {
+   "hi": [
+    "केला"
+   ],
+   "mr": [
+    "केळी"
+   ],
+   "bn": [
+    "কলা"
+   ],
+   "ta": [
+    "வாழை"
+   ],
+   "te": [
+    "అరటి"
+   ],
+   "kn": [
+    "ಬಾಳೆ"
+   ],
+   "ml": [
+    "വാഴ"
+   ],
+   "gu": [
+    "કેળા"
+   ],
+   "pa": [
+    "ਕੇਲਾ"
+   ],
+   "od": [
+    "କଦଳୀ"
+   ],
+   "roman": [
+    "kela",
+    "keli",
+    "kola",
+    "vazhai",
+    "arati",
+    "baale",
+    "vazha",
+    "kadali"
+   ]
+  },
+  "agmarknet": [
+   "Banana",
+   "Banana - Green"
+  ],
+  "category": "fruit",
+  "model": "palm",
+  "color": "#F2D13D",
+  "seasons": [
+   {
+    "name": "Monsoon planting",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "name": "Autumn planting",
+    "sow": [
+     10,
+     11
+    ],
+    "harvest": [
+     10,
+     11,
+     12
+    ]
+   }
+  ],
+  "days": 360,
+  "stages": [
+   {
+    "name": "Planting and establishment",
+    "days": 60,
+    "work": [
+     "plant healthy suckers or tissue culture",
+     "irrigate"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 150,
+    "work": [
+     "remove side suckers",
+     "apply split fertiliser",
+     "mulch"
+    ]
+   },
+   {
+    "name": "Shooting",
+    "days": 60,
+    "work": [
+     "prop plants",
+     "remove male bud"
+    ]
+   },
+   {
+    "name": "Bunch filling and harvest",
+    "days": 90,
+    "work": [
+     "cover bunch",
+     "harvest when fingers fill"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.5,
+   "mid": 1.1,
+   "end": 1.0
+  },
+  "spacing_cm": [
+   180,
+   180
+  ],
+  "seed_kg_acre": 0,
+  "npk_kg_acre": [
+   90,
+   30,
+   120
+  ],
+  "yield_q_acre": [
+   120,
+   200
+  ],
+  "water_mm": 1800,
+  "soil": "Deep fertile well drained loam",
+  "ph": [
+   6.0,
+   7.5
+  ],
+  "cost_acre": 90000,
+  "source": {
+   "name": "TNAU Agritech Portal: fruits banana",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_fruits_banana.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "cycle": "yearly",
+  "planting": "saplings or suckers, not seed by weight"
+ },
+ {
+  "id": "mango",
+  "name": "Mango",
+  "names": {
+   "hi": [
+    "आम"
+   ],
+   "mr": [
+    "आंबा"
+   ],
+   "bn": [
+    "আম"
+   ],
+   "ta": [
+    "மாம்பழம்",
+    "மாங்காய்"
+   ],
+   "te": [
+    "మామిడి"
+   ],
+   "kn": [
+    "ಮಾವು"
+   ],
+   "ml": [
+    "മാങ്ങ",
+    "മാവ്"
+   ],
+   "gu": [
+    "કેરી",
+    "આંબો"
+   ],
+   "pa": [
+    "ਅੰਬ"
+   ],
+   "od": [
+    "ଆମ୍ବ"
+   ],
+   "roman": [
+    "aam",
+    "amba",
+    "keri",
+    "mambazham",
+    "mamidi",
+    "mavu",
+    "manga"
+   ]
+  },
+  "agmarknet": [
+   "Mango(Raw-Ripe)",
+   "Mango"
+  ],
+  "category": "fruit",
+  "model": "tree",
+  "color": "#F9A825",
+  "seasons": [
+   {
+    "name": "Planting",
+    "sow": [
+     7,
+     8,
+     9
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "days": 365,
+  "stages": [
+   {
+    "name": "Flushing and rest",
+    "days": 150,
+    "work": [
+     "prune dead wood",
+     "apply manure",
+     "clean basin"
+    ]
+   },
+   {
+    "name": "Flower bud differentiation",
+    "days": 75,
+    "work": [
+     "stop irrigation",
+     "watch hoppers"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 60,
+    "work": [
+     "scout hoppers and powdery mildew"
+    ]
+   },
+   {
+    "name": "Fruit development and harvest",
+    "days": 80,
+    "work": [
+     "irrigate",
+     "fruit fly traps",
+     "harvest with stalk"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.9,
+   "mid": 1.1,
+   "end": 1.1
+  },
+  "spacing_cm": [
+   1000,
+   1000
+  ],
+  "seed_kg_acre": 0,
+  "npk_kg_acre": [
+   20,
+   8,
+   20
+  ],
+  "yield_q_acre": [
+   25,
+   60
+  ],
+  "water_mm": 900,
+  "soil": "Deep well drained soil",
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "cost_acre": 30000,
+  "source": {
+   "name": "TNAU Agritech Portal: fruits mango",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_fruits_mango.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "cycle": "yearly",
+  "planting": "saplings or suckers, not seed by weight"
+ },
+ {
+  "id": "grapes",
+  "name": "Grapes",
+  "names": {
+   "hi": [
+    "अंगूर"
+   ],
+   "mr": [
+    "द्राक्षे"
+   ],
+   "bn": [
+    "আঙুর"
+   ],
+   "ta": [
+    "திராட்சை"
+   ],
+   "te": [
+    "ద్రాక్ష"
+   ],
+   "kn": [
+    "ದ್ರಾಕ್ಷಿ"
+   ],
+   "ml": [
+    "മുന്തിരി"
+   ],
+   "gu": [
+    "દ્રાક્ષ"
+   ],
+   "pa": [
+    "ਅੰਗੂਰ"
+   ],
+   "od": [
+    "ଅଙ୍ଗୁର"
+   ],
+   "roman": [
+    "angoor",
+    "draksh",
+    "draksha",
+    "thiratchai",
+    "munthiri"
+   ]
+  },
+  "agmarknet": [
+   "Grapes"
+  ],
+  "category": "fruit",
+  "model": "vine",
+  "color": "#6A3D7C",
+  "seasons": [
+   {
+    "name": "April pruning",
+    "sow": [
+     4
+    ],
+    "harvest": [
+     9
+    ]
+   },
+   {
+    "name": "October pruning",
+    "sow": [
+     10
+    ],
+    "harvest": [
+     2,
+     3,
+     4
+    ]
+   }
+  ],
+  "days": 365,
+  "stages": [
+   {
+    "name": "Pruning and bud break",
+    "days": 30,
+    "work": [
+     "prune",
+     "train canes"
+    ]
+   },
+   {
+    "name": "Shoot growth",
+    "days": 45,
+    "work": [
+     "tie shoots",
+     "watch downy mildew"
+    ]
+   },
+   {
+    "name": "Flowering and berry set",
+    "days": 30,
+    "work": [
+     "thin bunches",
+     "protect from rot"
+    ]
+   },
+   {
+    "name": "Berry development",
+    "days": 60,
+    "work": [
+     "irrigate by drip",
+     "scout thrips and mealybug"
+    ]
+   },
+   {
+    "name": "Ripening and harvest",
+    "days": 45,
+    "work": [
+     "check sweetness",
+     "harvest and grade"
+    ]
+   },
+   {
+    "name": "Rest",
+    "days": 155,
+    "work": [
+     "apply manure",
+     "rest vines"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.3,
+   "mid": 0.85,
+   "end": 0.45
+  },
+  "spacing_cm": [
+   300,
+   180
+  ],
+  "seed_kg_acre": 0,
+  "npk_kg_acre": [
+   200,
+   200,
+   300
+  ],
+  "yield_q_acre": [
+   80,
+   120
+  ],
+  "water_mm": 700,
+  "soil": "Well drained loam",
+  "ph": [
+   6.5,
+   8.0
+  ],
+  "cost_acre": 150000,
+  "source": {
+   "name": "TNAU Agritech Portal: fruits grapes",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_fruits_grapes.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "cycle": "yearly",
+  "planting": "saplings or suckers, not seed by weight"
+ },
+ {
+  "id": "pomegranate",
+  "name": "Pomegranate",
+  "names": {
+   "hi": [
+    "अनार"
+   ],
+   "mr": [
+    "डाळिंब"
+   ],
+   "bn": [
+    "ডালিম",
+    "বেদানা"
+   ],
+   "ta": [
+    "மாதுளை"
+   ],
+   "te": [
+    "దానిమ్మ"
+   ],
+   "kn": [
+    "ದಾಳಿಂಬೆ"
+   ],
+   "ml": [
+    "മാതളം"
+   ],
+   "gu": [
+    "દાડમ"
+   ],
+   "pa": [
+    "ਅਨਾਰ"
+   ],
+   "od": [
+    "ଡାଳିମ୍ବ"
+   ],
+   "roman": [
+    "anar",
+    "dalimb",
+    "dalim",
+    "mathulai",
+    "danimma",
+    "dalimbe",
+    "dadam"
+   ]
+  },
+  "agmarknet": [
+   "Pomegranate"
+  ],
+  "category": "fruit",
+  "model": "tree",
+  "color": "#B71C3C",
+  "seasons": [
+   {
+    "name": "Ambe bahar",
+    "sow": [
+     1,
+     2
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "name": "Mrig bahar",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     11,
+     12,
+     1
+    ]
+   },
+   {
+    "name": "Hasta bahar",
+    "sow": [
+     9,
+     10
+    ],
+    "harvest": [
+     3,
+     4
+    ]
+   }
+  ],
+  "days": 365,
+  "stages": [
+   {
+    "name": "Rest and stress",
+    "days": 60,
+    "work": [
+     "prune",
+     "stop irrigation",
+     "sanitise orchard"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 45,
+    "work": [
+     "resume irrigation",
+     "apply manure",
+     "protect bees"
+    ]
+   },
+   {
+    "name": "Fruit set",
+    "days": 30,
+    "work": [
+     "thin fruits",
+     "watch fruit borer"
+    ]
+   },
+   {
+    "name": "Fruit development",
+    "days": 120,
+    "work": [
+     "drip irrigate",
+     "watch bacterial blight"
+    ]
+   },
+   {
+    "name": "Harvest and recovery",
+    "days": 110,
+    "work": [
+     "harvest mature fruits",
+     "clean orchard"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.45,
+   "mid": 0.9,
+   "end": 0.7
+  },
+  "spacing_cm": [
+   450,
+   300
+  ],
+  "seed_kg_acre": 0,
+  "npk_kg_acre": [
+   75,
+   30,
+   45
+  ],
+  "yield_q_acre": [
+   30,
+   60
+  ],
+  "water_mm": 700,
+  "soil": "Well drained light to medium soil",
+  "ph": [
+   6.5,
+   7.5
+  ],
+  "cost_acre": 80000,
+  "source": {
+   "name": "TNAU Agritech Portal: fruits pomegranate",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_fruits_pomegranate.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "cycle": "yearly",
+  "planting": "saplings or suckers, not seed by weight"
+ },
+ {
+  "id": "papaya",
+  "name": "Papaya",
+  "names": {
+   "hi": [
+    "पपीता"
+   ],
+   "mr": [
+    "पपई"
+   ],
+   "bn": [
+    "পেঁপে"
+   ],
+   "ta": [
+    "பப்பாளி"
+   ],
+   "te": [
+    "బొప్పాయి"
+   ],
+   "kn": [
+    "ಪಪ್ಪಾಯಿ"
+   ],
+   "ml": [
+    "പപ്പായ",
+    "ഓമക്ക"
+   ],
+   "gu": [
+    "પપૈયા"
+   ],
+   "pa": [
+    "ਪਪੀਤਾ"
+   ],
+   "od": [
+    "ଅମୃତଭଣ୍ଡା"
+   ],
+   "roman": [
+    "papita",
+    "papai",
+    "pepe",
+    "pappali",
+    "boppayi",
+    "parangi"
+   ]
+  },
+  "agmarknet": [
+   "Papaya",
+   "Papaya(Raw)"
+  ],
+  "category": "fruit",
+  "model": "palm",
+  "color": "#F57C00",
+  "seasons": [
+   {
+    "name": "Planting",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "name": "Planting",
+    "sow": [
+     9,
+     10
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ]
+   }
+  ],
+  "days": 450,
+  "stages": [
+   {
+    "name": "Nursery",
+    "days": 45,
+    "work": [
+     "raise seedlings in bags"
+    ]
+   },
+   {
+    "name": "Establishment",
+    "days": 45,
+    "work": [
+     "plant on raised spot",
+     "avoid waterlogging"
+    ]
+   },
+   {
+    "name": "Vegetative",
+    "days": 90,
+    "work": [
+     "apply split fertiliser",
+     "watch ringspot"
+    ]
+   },
+   {
+    "name": "Flowering and fruit set",
+    "days": 90,
+    "work": [
+     "keep one male per ten females",
+     "thin fruits"
+    ]
+   },
+   {
+    "name": "Harvest",
+    "days": 180,
+    "work": [
+     "pick at colour break"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.5,
+   "mid": 1.0,
+   "end": 1.0
+  },
+  "spacing_cm": [
+   180,
+   180
+  ],
+  "seed_kg_acre": 0.1,
+  "npk_kg_acre": [
+   80,
+   80,
+   160
+  ],
+  "yield_q_acre": [
+   150,
+   300
+  ],
+  "water_mm": 1200,
+  "soil": "Well drained fertile loam",
+  "ph": [
+   6.0,
+   7.0
+  ],
+  "cost_acre": 70000,
+  "source": {
+   "name": "TNAU Agritech Portal: fruits papaya",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_fruits_papaya.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "cycle": "yearly"
+ },
+ {
+  "id": "lemon",
+  "name": "Lemon / Lime",
+  "names": {
+   "hi": [
+    "नींबू"
+   ],
+   "mr": [
+    "लिंबू"
+   ],
+   "bn": [
+    "লেবু"
+   ],
+   "ta": [
+    "எலுமிச்சை"
+   ],
+   "te": [
+    "నిమ్మ"
+   ],
+   "kn": [
+    "ನಿಂಬೆ"
+   ],
+   "ml": [
+    "ചെറുനാരങ്ങ"
+   ],
+   "gu": [
+    "લીંબુ"
+   ],
+   "pa": [
+    "ਨਿੰਬੂ"
+   ],
+   "od": [
+    "ଲେମ୍ବୁ"
+   ],
+   "roman": [
+    "nimbu",
+    "neembu",
+    "limbu",
+    "lebu",
+    "elumichai",
+    "nimma",
+    "nimbe"
+   ]
+  },
+  "agmarknet": [
+   "Lemon",
+   "Lime"
+  ],
+  "category": "fruit",
+  "model": "tree",
+  "color": "#E6D82C",
+  "seasons": [
+   {
+    "name": "Planting",
+    "sow": [
+     7,
+     8
+    ],
+    "harvest": [
+     12,
+     1,
+     7,
+     8
+    ]
+   }
+  ],
+  "days": 365,
+  "stages": [
+   {
+    "name": "New flush",
+    "days": 90,
+    "work": [
+     "prune dead twigs",
+     "apply manure",
+     "watch leaf miner"
+    ]
+   },
+   {
+    "name": "Flowering",
+    "days": 60,
+    "work": [
+     "irrigate evenly",
+     "scout psylla"
+    ]
+   },
+   {
+    "name": "Fruit set",
+    "days": 45,
+    "work": [
+     "mulch",
+     "avoid water stress"
+    ]
+   },
+   {
+    "name": "Fruit development and harvest",
+    "days": 170,
+    "work": [
+     "watch canker",
+     "pick yellowing fruits"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.7,
+   "mid": 0.65,
+   "end": 0.7
+  },
+  "spacing_cm": [
+   500,
+   500
+  ],
+  "seed_kg_acre": 0,
+  "npk_kg_acre": [
+   60,
+   30,
+   30
+  ],
+  "yield_q_acre": [
+   40,
+   80
+  ],
+  "water_mm": 900,
+  "soil": "Deep well drained loam",
+  "ph": [
+   5.5,
+   7.5
+  ],
+  "cost_acre": 40000,
+  "source": {
+   "name": "TNAU Agritech Portal: fruits acidlime",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_fruits_acidlime.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "cycle": "yearly",
+  "planting": "saplings or suckers, not seed by weight"
+ },
+ {
+  "id": "coconut",
+  "name": "Coconut",
+  "names": {
+   "hi": [
+    "नारियल"
+   ],
+   "mr": [
+    "नारळ"
+   ],
+   "bn": [
+    "নারকেল"
+   ],
+   "ta": [
+    "தேங்காய்",
+    "தென்னை"
+   ],
+   "te": [
+    "కొబ్బరి"
+   ],
+   "kn": [
+    "ತೆಂಗು"
+   ],
+   "ml": [
+    "തേങ്ങ",
+    "തെങ്ങ്"
+   ],
+   "gu": [
+    "નાળિયેર"
+   ],
+   "pa": [
+    "ਨਾਰੀਅਲ"
+   ],
+   "od": [
+    "ନଡ଼ିଆ"
+   ],
+   "roman": [
+    "nariyal",
+    "naral",
+    "narkel",
+    "thengai",
+    "kobbari",
+    "tengu",
+    "thenga",
+    "nadia"
+   ]
+  },
+  "agmarknet": [
+   "Coconut",
+   "Tender Coconut",
+   "Copra",
+   "Coconut Seed"
+  ],
+  "category": "cash",
+  "model": "palm",
+  "color": "#7C5A36",
+  "seasons": [
+   {
+    "name": "Planting",
+    "sow": [
+     6,
+     7
+    ],
+    "harvest": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  ],
+  "days": 365,
+  "stages": [
+   {
+    "name": "Summer care",
+    "days": 120,
+    "work": [
+     "irrigate",
+     "mulch basins"
+    ]
+   },
+   {
+    "name": "Monsoon manuring",
+    "days": 120,
+    "work": [
+     "apply manure and fertiliser",
+     "drain water"
+    ]
+   },
+   {
+    "name": "Crown cleaning",
+    "days": 60,
+    "work": [
+     "clean crown",
+     "check rhinoceros beetle and red palm weevil"
+    ]
+   },
+   {
+    "name": "Post monsoon",
+    "days": 65,
+    "work": [
+     "resume irrigation",
+     "harvest mature nuts"
+    ]
+   }
+  ],
+  "kc": {
+   "ini": 0.95,
+   "mid": 1.0,
+   "end": 1.0
+  },
+  "spacing_cm": [
+   750,
+   750
+  ],
+  "seed_kg_acre": 0,
+  "npk_kg_acre": [
+   40,
+   22,
+   85
+  ],
+  "yield_q_acre": [
+   30,
+   50
+  ],
+  "water_mm": 1500,
+  "soil": "Sandy loam, coastal or alluvial",
+  "ph": [
+   5.2,
+   8.0
+  ],
+  "cost_acre": 35000,
+  "source": {
+   "name": "TNAU Agritech Portal: Plantation crops",
+   "url": "https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops.html"
+  },
+  "kc_source": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+  "note": "Indicative general ranges from ICAR / state agricultural university packages of practice; Kc from FAO-56 Table 12. The source page is a reference for the crop, not a line-by-line citation. Cost, yield, duration and season vary by state, variety and irrigation; confirm with your KVK.",
+  "yield_note": "yield_q_acre counts dehusked nut weight; farmers usually count nuts (roughly 4000-7000 per acre per year)",
+  "cycle": "yearly",
+  "planting": "saplings or suckers, not seed by weight"
+ }
+]

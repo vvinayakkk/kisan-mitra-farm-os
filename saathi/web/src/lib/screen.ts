@@ -1,0 +1,120 @@
+export interface Control { id: number; kind: string; label: string; value?: string; options?: string[]; near?: string; on?: boolean; danger?: boolean; off?: boolean }
+export interface Step { id: number; value?: string }
+
+const AIM = 'button, a[href], input, select, textarea, [role="button"]'
+const SKIP = '.voice-orb, .voice-fab, .mini-voice, .sidebar, .toast'
+const LIMIT = 100
+const held = new Map<number, HTMLElement>()
+
+const tidy = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim()
+
+function roots(): HTMLElement[] {
+  const sheet = [...document.querySelectorAll<HTMLElement>('.sheet')].at(-1)
+  if (sheet) return [sheet]
+  const page = document.querySelector<HTMLElement>('.content') ?? document.getElementById('root')
+  return [page, document.querySelector<HTMLElement>('.voice'), ...document.querySelectorAll<HTMLElement>('.chat .fcard')].filter((node): node is HTMLElement => Boolean(node))
+}
+
+function labelOf(node: HTMLElement): string {
+  const field = node as HTMLInputElement
+  const wrap = node.closest('label')
+  const around = wrap && [...wrap.querySelectorAll('span, b')].map((part) => tidy(part.textContent)).find(Boolean)
+  return tidy(node.getAttribute('aria-label')) || (node.matches('input, select, textarea') ? around || tidy(field.placeholder) || field.name : tidy(node.innerText || node.title))
+}
+
+/** The row a repeated button belongs to, so "remove the onion one" finds the right one. */
+function rowOf(node: HTMLElement): string {
+  const row = node.closest<HTMLElement>('.fcard, .card, .mandi, .task, .listing, .group, li, .field-row, [role="group"]')
+  if (!row) return ''
+  return tidy(row.getAttribute('aria-label') || row.innerText).slice(0, 60)
+}
+
+/** Every button and field the farmer could touch now. */
+export function readControls(): Control[] {
+  held.clear()
+  const seen = new Set<HTMLElement>()
+  const rows: Control[] = []
+  for (const root of roots()) {
+    for (const node of root.querySelectorAll<HTMLElement>(AIM)) {
+      if (rows.length >= LIMIT || seen.has(node) || node.closest(SKIP) || !node.getClientRects().length) continue
+      const field = node as HTMLInputElement
+      if (field.type === 'file' || field.type === 'password') continue
+      const label = labelOf(node).slice(0, 70)
+      if (!label) continue
+      seen.add(node)
+      const id = rows.length + 1
+      held.set(id, node)
+      const box = node.matches('input[type="checkbox"], input[type="radio"]')
+      const kind = node.matches('select') ? 'choice' : box ? 'check' : node.matches('input, textarea') ? (field.type === 'date' ? 'date' : /numeric|decimal/.test(field.inputMode) || field.type === 'number' ? 'number' : 'field') : node.matches('a') ? 'link' : 'button'
+      const entry: Control = { id, kind, label }
+      if (kind === 'choice') {
+        const list = node as unknown as HTMLSelectElement
+        entry.value = tidy(list.selectedOptions[0]?.text)
+        entry.options = [...list.options].map((option) => tidy(option.text)).slice(0, 30)
+      } else if (kind !== 'button' && kind !== 'link' && !box) entry.value = field.value.slice(0, 80)
+      if (field.checked || node.getAttribute('aria-pressed') === 'true' || node.getAttribute('aria-expanded') === 'true') entry.on = true
+      if (node.matches('.danger')) entry.danger = true
+      if (field.disabled) entry.off = true
+      rows.push(entry)
+    }
+  }
+  const count = new Map<string, number>()
+  rows.forEach((row) => count.set(row.label, (count.get(row.label) ?? 0) + 1))
+  return rows.map((row) => (count.get(row.label)! > 1 ? { ...row, near: rowOf(held.get(row.id)!) } : row))
+}
+
+const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
+
+function put(node: HTMLElement, value: string): boolean {
+  if (node instanceof HTMLSelectElement) {
+    const want = value.trim().toLowerCase()
+    const options = [...node.options]
+    const found = options.find((option) => option.value.toLowerCase() === want || tidy(option.text).toLowerCase() === want) ?? options.find((option) => want && tidy(option.text).toLowerCase().includes(want))
+    if (!found) return false
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(node, found.value)
+    return node.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  if (node instanceof HTMLInputElement && /checkbox|radio/.test(node.type)) {
+    if (node.checked !== !/^(false|no|off|0)$/i.test(value)) node.click()
+    return true
+  }
+  const kind = node instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement
+  Object.getOwnPropertyDescriptor(kind.prototype, 'value')!.set!.call(node, value)
+  node.dispatchEvent(new Event('input', { bubbles: true }))
+  node.dispatchEvent(new Event('change', { bubbles: true }))
+  return node.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+}
+
+export const onOverlay = (steps: Step[]) => steps.every((step) => Boolean(held.get(step.id)?.closest('.voice, .chat, .sheet')))
+
+/** Works the page the way a finger would, one step at a time, and says what it did. */
+export async function act(steps: Step[]): Promise<string> {
+  const done: string[] = []
+  for (const step of steps) {
+    const node = held.get(step.id)
+    if (!node?.isConnected) {
+      done.push(`control ${step.id} was gone`)
+      continue
+    }
+    const label = labelOf(node).slice(0, 60)
+    if ((node as HTMLButtonElement).disabled) {
+      done.push(`${label} is not ready yet, something before it is missing`)
+      continue
+    }
+    node.scrollIntoView({ block: 'center', behavior: 'instant' })
+    node.classList.add('voice-press')
+    await pause(220)
+    if (step.value === undefined) node.click()
+    const ok = step.value === undefined || put(node, step.value)
+    done.push(ok ? (step.value === undefined ? `pressed ${label} (${step.id})` : `set ${label} to ${step.value}`) : `${label} has no option ${step.value}`)
+    window.setTimeout(() => node.classList.remove('voice-press'), 500)
+    await pause(90)
+  }
+  return done.join(', ')
+}
+
+/** Waits for the page to stop loading before it is read again. */
+export async function settle(): Promise<void> {
+  await pause(450)
+  for (let i = 0; i < 25 && document.querySelector('.content .skeleton, .content .spinner, .sheet .spinner'); i += 1) await pause(160)
+}

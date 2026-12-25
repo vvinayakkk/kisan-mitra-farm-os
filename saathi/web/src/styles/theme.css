@@ -1,0 +1,253 @@
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --sage: #52734d;
+  --forest: #365333;
+  --leaf: #a9c49a;
+  --mist: #e9efdf;
+  --meadow: #e3ead6;
+  --sand: #efede6;
+  --ink: #222822;
+  --muted: #59665a;
+  --faint: #9aa59b;
+  --line: #e4e2da;
+  --clay: #c4614e;
+  --clay-soft: #f6e3de;
+  --sun: #e2b84f;
+  --radius: 22px;
+  --radius-sm: 16px;
+  --shadow: 0 12px 30px -18px rgba(34, 40, 34, 0.35);
+  --font: 'Poppins', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu',
+    'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Gujarati', 'Noto Sans Gurmukhi', 'Noto Sans Oriya', system-ui,
+    sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  max-inline-size: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+.shell {
+  position: relative;
+  max-width: 460px;
+  min-height: 100%;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+@media (min-width: 560px) {
+  body {
+    background: #ecebe4;
+  }
+
+  .shell {
+    min-height: calc(100% - 40px);
+    margin: 20px auto;
+    border-radius: 36px;
+    box-shadow: 0 30px 60px -30px rgba(34, 40, 34, 0.35);
+  }
+}
+
+.page {
+  min-height: 100vh;
+  padding: calc(20px + var(--safe-top)) 24px calc(32px + var(--safe-bottom));
+  animation: enter 0.35s ease-out;
+}
+
+.page.fill {
+  display: flex;
+  flex-direction: column;
+}
+
+.spacer {
+  flex: 1;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  91%,
+  97%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.6;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+
+.display {
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+
+.title {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.body {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tiny {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.center {
+  text-align: center;
+}
+
+html:not([lang='en']) .eyebrow {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 12px;
+}
+
+
+/* Keep newly mounted screens and async canvases inside the viewport from their first paint. */
+.frame, .content, .page, .provider-studio, .workspace-stage, .chat-panel { min-inline-size: 0; max-inline-size: 100%; }
+.content { overflow-x: clip; }
+img, video, canvas, iframe { max-inline-size: 100%; }

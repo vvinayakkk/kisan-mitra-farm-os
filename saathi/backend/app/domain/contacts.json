@@ -1,0 +1,74 @@
+{
+ "helplines": [
+  {
+   "name": "Kisan Call Centre",
+   "number": "1800-180-1551",
+   "hours": "6 AM to 10 PM, all days",
+   "for": "Any farming question, in local languages",
+   "source_url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=169384"
+  },
+  {
+   "name": "PM-KISAN helpline",
+   "number": "155261",
+   "hours": "24x7 automated",
+   "for": "PM-KISAN payment status",
+   "source_url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=199491"
+  },
+  {
+   "name": "Crop Insurance (KRPH)",
+   "number": "14447",
+   "hours": "",
+   "for": "PMFBY queries, grievances and crop loss reporting",
+   "source_url": "https://pmfby.gov.in/"
+  },
+  {
+   "name": "e-NAM",
+   "number": "1800 270 0224",
+   "hours": "",
+   "for": "Online mandi trading and registration",
+   "source_url": "https://enam.gov.in/"
+  },
+  {
+   "name": "PM Maandhan",
+   "number": "14434",
+   "hours": "",
+   "for": "Farmer pension enrolment",
+   "source_url": "https://maandhan.in/"
+  },
+  {
+   "name": "Madhya Pradesh CM Helpline",
+   "number": "181",
+   "hours": "",
+   "for": "State scheme complaints",
+   "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=BySchemeID&pointvalue=606&Schemeid=606"
+  },
+  {
+   "name": "MP SAARA help desk",
+   "number": "0755-2525804",
+   "hours": "10 AM to 6 PM, all days",
+   "for": "Land records and crop survey",
+   "source_url": "https://saara.mp.gov.in/"
+  },
+  {
+   "name": "Haryana Meri Fasal Mera Byora",
+   "number": "1800 180 2117",
+   "hours": "",
+   "for": "Crop registration",
+   "source_url": "https://fasal.haryana.gov.in/"
+  },
+  {
+   "name": "Karnataka Raitha Call Centre",
+   "number": "1800 425 3553",
+   "hours": "",
+   "for": "State agriculture queries",
+   "source_url": "https://raitamitra.karnataka.gov.in/info-2/Raita+Siri/en"
+  },
+  {
+   "name": "Tamil Nadu Agricultural Engineering",
+   "number": "044-29510822",
+   "hours": "",
+   "for": "Solar pumps and farm machinery",
+   "source_url": "https://aed.tn.gov.in/en/schemes/renewal-energy-in-agriculture/chief-ministers-scheme-of-solar-powered-pumpsets/"
+  }
+ ]
+}

@@ -1,0 +1,1272 @@
+[
+ {
+  "id": "pm-kisan",
+  "name": "PM-KISAN Samman Nidhi",
+  "level": "central",
+  "state": null,
+  "category": "income",
+  "benefit": "Eligible landholding farmer families get ₹6,000 a year in three instalments of ₹2,000.",
+  "amount": "₹6,000 a year",
+  "eligibility": [
+   "Farmer family with cultivable land in its name",
+   "Income-tax payers and other excluded groups do not qualify"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit the portal or your nearest Common Service Centre",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Complete e-KYC",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://pmkisan.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2292437",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "pm kisan",
+   "samman nidhi",
+   "6000",
+   "kisan paisa",
+   "installment",
+   "kist"
+  ],
+  "rules": {
+   "owner_only": true
+  },
+  "verified_on": null,
+  "screenshot": null
+ },
+ {
+  "id": "pmfby",
+  "name": "PM Fasal Bima Yojana",
+  "level": "central",
+  "state": null,
+  "category": "insurance",
+  "benefit": "Crop insurance where the farmer pays at most 2% premium for kharif, 1.5% for rabi and 5% for commercial or horticultural crops.",
+  "amount": "Premium from 1.5%",
+  "eligibility": [
+   "Farmers growing a notified crop in a notified area",
+   "Tenant farmers and sharecroppers can also enrol"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number",
+   "Sowing certificate"
+  ],
+  "steps": [
+   "Enrol on the portal, at your bank or a CSC before the season cut-off",
+   "Declare crop and sown area",
+   "Pay your share of premium",
+   "Report crop loss on 14447 within 72 hours"
+  ],
+  "apply_url": "https://pmfby.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2237736",
+  "helpline": "14447",
+  "keywords": [
+   "fasal bima",
+   "crop insurance",
+   "pmfby",
+   "nuksan",
+   "crop loss",
+   "bima"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/pmfby.webp"
+ },
+ {
+  "id": "kcc",
+  "name": "Kisan Credit Card (Modified Interest Subvention)",
+  "level": "central",
+  "state": null,
+  "category": "credit",
+  "benefit": "Short-term crop loans at 7% interest, falling to 4% when repaid on time.",
+  "amount": "4% with timely repayment",
+  "eligibility": [
+   "Owner cultivators, tenant farmers and sharecroppers",
+   "Animal husbandry and fisheries farmers also qualify"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Ask for the KCC form at any bank or cooperative",
+   "Submit identity, land and crop details",
+   "Bank sets your credit limit",
+   "Repay on time to get the lower rate"
+  ],
+  "apply_url": "https://fasalrin.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2131989",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "kcc",
+   "kisan credit card",
+   "loan",
+   "karz",
+   "rin",
+   "credit"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/kcc.webp"
+ },
+ {
+  "id": "pm-kusum",
+  "name": "PM-KUSUM Solar Pumps",
+  "level": "central",
+  "state": null,
+  "category": "irrigation",
+  "benefit": "Central support of 30% of benchmark cost for a standalone solar pump, with more in hill and north-eastern areas and often a state share on top.",
+  "amount": "30% central subsidy",
+  "eligibility": [
+   "Individual farmers, water user groups and cooperatives",
+   "State implementing agency must be taking applications"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Apply only through your state renewable energy agency",
+   "Choose pump capacity",
+   "Pay your share after approval",
+   "Beware of fake KUSUM websites"
+  ],
+  "apply_url": "https://pmkusum.mnre.gov.in/",
+  "source_url": "https://www.pib.gov.in/FactsheetDetails.aspx?Id=149102",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "solar pump",
+   "kusum",
+   "saur pump",
+   "irrigation",
+   "bijli"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/pm-kusum.webp"
+ },
+ {
+  "id": "soil-health-card",
+  "name": "Soil Health Card",
+  "level": "central",
+  "state": null,
+  "category": "soil",
+  "benefit": "Free soil testing card that tells you which nutrients and fertiliser your field needs.",
+  "amount": "",
+  "eligibility": [
+   "All farmers"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land details",
+   "Mobile number"
+  ],
+  "steps": [
+   "Give a soil sample to your agriculture office or testing lab",
+   "Note your field details",
+   "Download the card from the portal",
+   "Follow the fertiliser advice"
+  ],
+  "apply_url": "https://soilhealth.dac.gov.in/home",
+  "source_url": "https://soilhealth.dac.gov.in/home",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "soil test",
+   "mitti jaanch",
+   "soil health",
+   "fertiliser",
+   "khad"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/soil-health-card.webp"
+ },
+ {
+  "id": "pmksy-pdmc",
+  "name": "PMKSY Per Drop More Crop",
+  "level": "central",
+  "state": null,
+  "category": "irrigation",
+  "benefit": "Drip and sprinkler subsidy of 55% for small and marginal farmers and 45% for others, up to 5 hectares.",
+  "amount": "45-55% subsidy",
+  "eligibility": [
+   "Farmer with cultivable land and a water source"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit your block agriculture office or the portal",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Get a quote from a registered micro-irrigation supplier",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://pdmc.da.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2282697",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "drip",
+   "sprinkler",
+   "micro irrigation",
+   "tapak sinchai",
+   "per drop more crop"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/pmksy-pdmc.webp"
+ },
+ {
+  "id": "smam",
+  "name": "Farm Machinery Subsidy (SMAM)",
+  "level": "central",
+  "state": null,
+  "category": "machinery",
+  "benefit": "40% of machine cost for general farmers and 50% for SC/ST, small, marginal and north-eastern farmers.",
+  "amount": "40-50% subsidy",
+  "eligibility": [
+   "Farmers; higher rate for priority groups"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number",
+   "Caste certificate if applicable"
+  ],
+  "steps": [
+   "Visit the farm machinery portal",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Buy from an empanelled dealer after sanction",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://agrimachinery.nic.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1985470",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "tractor",
+   "machinery",
+   "rotavator",
+   "yantra",
+   "subsidy machine",
+   "harvester"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/smam.webp"
+ },
+ {
+  "id": "enam",
+  "name": "e-NAM National Agriculture Market",
+  "level": "central",
+  "state": null,
+  "category": "market",
+  "benefit": "Sell produce through online bidding across linked mandis.",
+  "amount": "",
+  "eligibility": [
+   "Farmers and FPOs near an e-NAM linked mandi"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register on e-NAM or at the mandi",
+   "Upload bank and identity details",
+   "Bring produce for assaying",
+   "Accept a bid and get paid online"
+  ],
+  "apply_url": "https://enam.gov.in/web/",
+  "source_url": "https://enam.gov.in/",
+  "helpline": "1800 270 0224",
+  "keywords": [
+   "enam",
+   "mandi",
+   "online bechna",
+   "market price",
+   "bhav"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/enam.webp"
+ },
+ {
+  "id": "aif",
+  "name": "Agriculture Infrastructure Fund",
+  "level": "central",
+  "state": null,
+  "category": "infrastructure",
+  "benefit": "3% yearly interest subvention and credit guarantee on post-harvest infrastructure loans up to ₹2 crore.",
+  "amount": "3% off on loans to ₹2 crore",
+  "eligibility": [
+   "Farmers, FPOs, PACS, SHGs and agri-entrepreneurs"
+  ],
+  "documents": [
+   "Aadhaar",
+   "PAN",
+   "Project report",
+   "Bank statements",
+   "Land or lease papers"
+  ],
+  "steps": [
+   "Register on the AIF portal",
+   "Upload a project report",
+   "Choose a lending bank",
+   "Get sanction, then claim subvention"
+  ],
+  "apply_url": "https://agriinfra.dac.gov.in/",
+  "source_url": "https://agriinfra.dac.gov.in/Home/AboutUs",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "godown",
+   "cold storage",
+   "warehouse loan",
+   "aif",
+   "infrastructure"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/aif.webp"
+ },
+ {
+  "id": "pm-kmy",
+  "name": "PM Kisan Maandhan Yojana",
+  "level": "central",
+  "state": null,
+  "category": "pension",
+  "benefit": "Voluntary pension of ₹3,000 a month after age 60 for small and marginal farmers.",
+  "amount": "₹3,000 a month",
+  "eligibility": [
+   "Age 18 to 40 at joining",
+   "Land up to 2 hectares"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit a CSC or the Maandhan portal",
+   "Give Aadhaar and bank details",
+   "Set up monthly auto-debit",
+   "Keep your pension card"
+  ],
+  "apply_url": "https://maandhan.in/",
+  "source_url": "https://maandhan.in/",
+  "helpline": "14434",
+  "keywords": [
+   "pension",
+   "maandhan",
+   "budhapa",
+   "kmy"
+  ],
+  "rules": {
+   "min_age": 18,
+   "max_age": 40,
+   "max_acres": 4.94
+  },
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/pm-kmy.webp"
+ },
+ {
+  "id": "nfsm-seed",
+  "name": "Food Security Mission (seeds and demonstrations)",
+  "level": "central",
+  "state": null,
+  "category": "seeds",
+  "benefit": "Support for certified seed, crop demonstrations and inputs for pulses, cereals and other food crops.",
+  "amount": "",
+  "eligibility": [
+   "Farmers in districts covered under the mission"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit your block agriculture office or the portal",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Collect seed from the notified outlet",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://www.nfsm.gov.in/",
+  "source_url": "https://www.nfsm.gov.in/",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "seed",
+   "beej",
+   "nfsm",
+   "pulses",
+   "dal",
+   "wheat",
+   "rice"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/nfsm-seed.webp"
+ },
+ {
+  "id": "midh",
+  "name": "Mission for Integrated Development of Horticulture",
+  "level": "central",
+  "state": null,
+  "category": "horticulture",
+  "benefit": "Assistance for orchards, protected cultivation, nurseries and post-harvest units.",
+  "amount": "",
+  "eligibility": [
+   "Farmers growing or planning horticulture crops"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit the district horticulture office",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Start work only after sanction",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://midh.gov.in/",
+  "source_url": "https://midh.gov.in/",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "horticulture",
+   "bagwani",
+   "polyhouse",
+   "orchard",
+   "fruit",
+   "vegetable"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/midh.webp"
+ },
+ {
+  "id": "nmnf",
+  "name": "National Mission on Natural Farming",
+  "level": "central",
+  "state": null,
+  "category": "organic",
+  "benefit": "₹4,000 per acre a year for two years, for up to one acre, to shift to natural farming.",
+  "amount": "₹4,000 per acre a year",
+  "eligibility": [
+   "Farmers joining a natural farming cluster"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit your block agriculture office or the portal",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Join the training for your cluster",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://naturalfarming.dac.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2146937",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "natural farming",
+   "prakritik kheti",
+   "jeevamrit",
+   "chemical free"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/nmnf.webp"
+ },
+ {
+  "id": "pkvy",
+  "name": "Paramparagat Krishi Vikas Yojana",
+  "level": "central",
+  "state": null,
+  "category": "organic",
+  "benefit": "₹31,500 per hectare over 3 years for organic farming, of which ₹15,000 goes directly to the farmer.",
+  "amount": "₹31,500 per hectare",
+  "eligibility": [
+   "Farmers in an organic cluster"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Visit your block agriculture office or the portal",
+   "Fill the form with your Aadhaar, land and bank details",
+   "Join or form a cluster and register for PGS certification",
+   "Keep the acknowledgement number and check status"
+  ],
+  "apply_url": "https://pgsindia-ncof.gov.in/",
+  "source_url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/oct/doc2025106657801.pdf",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "organic",
+   "jaivik kheti",
+   "pkvy",
+   "pgs"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/pkvy.webp"
+ },
+ {
+  "id": "gokul-mission",
+  "name": "Rashtriya Gokul Mission",
+  "level": "central",
+  "state": null,
+  "category": "livestock",
+  "benefit": "Support for breed improvement and artificial insemination of indigenous cattle and buffalo.",
+  "amount": "",
+  "eligibility": [
+   "Cattle and buffalo keepers"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Animal tag details",
+   "Mobile number"
+  ],
+  "steps": [
+   "Contact your veterinary hospital",
+   "Get your animal tagged",
+   "Book breeding services",
+   "Keep the records"
+  ],
+  "apply_url": "https://dahd.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2080682",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "gokul",
+   "cow",
+   "gaay",
+   "buffalo",
+   "breed",
+   "dairy"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": null
+ },
+ {
+  "id": "nlm",
+  "name": "National Livestock Mission",
+  "level": "central",
+  "state": null,
+  "category": "livestock",
+  "benefit": "50% capital subsidy up to ₹50 lakh for poultry, sheep, goat, pig and fodder enterprises.",
+  "amount": "50% up to ₹50 lakh",
+  "eligibility": [
+   "Individuals, FPOs, SHGs, JLGs and Section 8 companies"
+  ],
+  "documents": [
+   "Aadhaar",
+   "PAN",
+   "Project report",
+   "Land or lease papers",
+   "Bank details"
+  ],
+  "steps": [
+   "Register on the NLM portal",
+   "Upload a project report",
+   "Get bank loan or own-fund proof",
+   "State agency scrutinises and approves"
+  ],
+  "apply_url": "https://nlm.udyamimitra.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2200773",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "goat",
+   "bakri",
+   "poultry",
+   "murgi",
+   "sheep",
+   "pig",
+   "fodder",
+   "livestock"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/nlm.webp"
+ },
+ {
+  "id": "pmmsy",
+  "name": "PM Matsya Sampada Yojana",
+  "level": "central",
+  "state": null,
+  "category": "livestock",
+  "benefit": "Fisheries project assistance of 40% of unit cost for general and 60% for SC, ST and women beneficiaries.",
+  "amount": "40-60% assistance",
+  "eligibility": [
+   "Fish farmers, fishers, SHGs, cooperatives and entrepreneurs"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number",
+   "Project proposal"
+  ],
+  "steps": [
+   "Contact the district fisheries office",
+   "Submit a project proposal",
+   "Wait for approval",
+   "Build the unit and claim assistance"
+  ],
+  "apply_url": "https://pmmsy.dof.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2243823",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "fish",
+   "machli",
+   "fisheries",
+   "pond",
+   "matsya"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": null
+ },
+ {
+  "id": "rkvy",
+  "name": "Rashtriya Krishi Vikas Yojana",
+  "level": "central",
+  "state": null,
+  "category": "infrastructure",
+  "benefit": "Central funds that states use for farm infrastructure, machinery and innovation projects.",
+  "amount": "",
+  "eligibility": [
+   "Depends on the project your state has taken up"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Ask the district agriculture office about open projects",
+   "Submit the required proposal",
+   "Wait for state approval",
+   "Follow up on release"
+  ],
+  "apply_url": "https://rkvy.da.gov.in/",
+  "source_url": "https://rkvy.da.gov.in/",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "rkvy",
+   "krishi vikas",
+   "agri startup",
+   "project"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/rkvy.webp"
+ },
+ {
+  "id": "fpo-10k",
+  "name": "Formation and Promotion of 10,000 FPOs",
+  "level": "central",
+  "state": null,
+  "category": "market",
+  "benefit": "Farmer producer organisations get a matching equity grant up to ₹15 lakh plus handholding support.",
+  "amount": "Equity grant up to ₹15 lakh",
+  "eligibility": [
+   "Farmers who join or form a producer organisation"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Member list"
+  ],
+  "steps": [
+   "Gather interested farmers in your area",
+   "Contact SFAC, NABARD or a cluster organisation",
+   "Register the FPO",
+   "Apply for equity grant"
+  ],
+  "apply_url": "https://sfacindia.com/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2106230",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "fpo",
+   "producer company",
+   "kisan samooh",
+   "group selling"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/fpo-10k.webp"
+ },
+ {
+  "id": "enwr",
+  "name": "Warehouse Receipt (e-NWR)",
+  "level": "central",
+  "state": null,
+  "category": "infrastructure",
+  "benefit": "Store produce in a WDRA-registered warehouse and use the electronic receipt to sell later or borrow against it.",
+  "amount": "",
+  "eligibility": [
+   "Farmers depositing in a registered warehouse"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Bank passbook",
+   "PAN"
+  ],
+  "steps": [
+   "Find a WDRA-registered warehouse",
+   "Deposit and get quality checked",
+   "Receive the e-NWR",
+   "Sell or pledge it for a loan"
+  ],
+  "apply_url": "https://wdra.gov.in/",
+  "source_url": "https://wdra.gov.in/",
+  "helpline": "+91-8448774303",
+  "keywords": [
+   "warehouse",
+   "godown",
+   "enwr",
+   "storage",
+   "pledge loan"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/enwr.webp"
+ },
+ {
+  "id": "pm-aasha",
+  "name": "PM-AASHA MSP Procurement",
+  "level": "central",
+  "state": null,
+  "category": "market",
+  "benefit": "Procurement of notified pulses, oilseeds and copra at MSP when market prices fall below it.",
+  "amount": "At MSP",
+  "eligibility": [
+   "Pre-registered farmers with valid land records",
+   "State must have requested procurement"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number",
+   "Crop details"
+  ],
+  "steps": [
+   "Register on eSamridhi (NAFED) or eSamyukti (NCCF)",
+   "Add crop and land details",
+   "Bring produce to the centre with biometric check",
+   "Payment comes to your bank"
+  ],
+  "apply_url": "https://www.nafed-india.com/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2246181",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "msp",
+   "procurement",
+   "kharid",
+   "samarthan mulya",
+   "nafed",
+   "dal",
+   "oilseed"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": null
+ },
+ {
+  "id": "namo-drone-didi",
+  "name": "Namo Drone Didi",
+  "level": "central",
+  "state": null,
+  "category": "machinery",
+  "benefit": "Women self-help groups get 80% of drone cost, up to ₹8 lakh.",
+  "amount": "80% up to ₹8 lakh",
+  "eligibility": [
+   "Women self-help groups selected under DAY-NRLM"
+  ],
+  "documents": [
+   "SHG registration",
+   "Aadhaar",
+   "Bank passbook"
+  ],
+  "steps": [
+   "Talk to your SHG federation",
+   "Get selected through the state mission",
+   "Complete drone pilot training",
+   "Offer spraying services"
+  ],
+  "apply_url": "https://namodronedidi.da.gov.in/",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244648",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "drone",
+   "drone didi",
+   "spray",
+   "women shg",
+   "mahila"
+  ],
+  "rules": {
+   "gender": "female"
+  },
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/namo-drone-didi.webp"
+ },
+ {
+  "id": "beekeeping",
+  "name": "National Beekeeping and Honey Mission",
+  "level": "central",
+  "state": null,
+  "category": "livestock",
+  "benefit": "Support for scientific beekeeping, training and honey infrastructure through the National Bee Board.",
+  "amount": "",
+  "eligibility": [
+   "Beekeepers, farmers, FPOs and SHGs"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register on the National Bee Board portal",
+   "Take beekeeping training",
+   "Apply through your implementing agency",
+   "Keep colony records"
+  ],
+  "apply_url": "https://nbb.gov.in/",
+  "source_url": "https://nbb.gov.in/",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "bee",
+   "honey",
+   "shahad",
+   "madhumakkhi",
+   "beekeeping"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/beekeeping.webp"
+ },
+ {
+  "id": "pm-ddky",
+  "name": "PM Dhan-Dhaanya Krishi Yojana",
+  "level": "central",
+  "state": null,
+  "category": "infrastructure",
+  "benefit": "Six-year drive in 100 low-productivity districts that combines 36 schemes, with ₹24,000 crore a year.",
+  "amount": "100 districts",
+  "eligibility": [
+   "Farmers in the 100 selected districts"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Check if your district is selected",
+   "Ask the district agriculture office about the district plan",
+   "Apply to the linked scheme",
+   "Track progress"
+  ],
+  "apply_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2145147",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2145147",
+  "helpline": "1800-180-1551",
+  "keywords": [
+   "dhan dhaanya",
+   "100 districts",
+   "productivity",
+   "pmddky"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": null
+ },
+ {
+  "id": "mh-namo-shetkari",
+  "name": "Namo Shetkari Mahasanman Nidhi",
+  "level": "state",
+  "state": "Maharashtra",
+  "category": "income",
+  "benefit": "Maharashtra adds ₹6,000 a year on top of PM-KISAN.",
+  "amount": "₹6,000 a year",
+  "eligibility": [
+   "PM-KISAN eligible farmers of Maharashtra",
+   "Aadhaar-linked bank account"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register for PM-KISAN",
+   "Complete e-KYC",
+   "Link Aadhaar to your bank",
+   "Check status on the NSMNY portal"
+  ],
+  "apply_url": "https://nsmny.mahait.org/",
+  "source_url": "https://web.umang.gov.in/landing/scheme/detail/namo-shetkari-mahasanman-nidhi-yojana.html",
+  "helpline": "",
+  "keywords": [
+   "namo shetkari",
+   "maharashtra",
+   "6000",
+   "shetkari"
+  ],
+  "rules": {
+   "owner_only": true
+  },
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/mh-namo-shetkari.webp"
+ },
+ {
+  "id": "tg-rythu-bharosa",
+  "name": "Rythu Bharosa",
+  "level": "state",
+  "state": "Telangana",
+  "category": "income",
+  "benefit": "₹12,000 per acre a year, paid as ₹6,000 each for kharif and rabi.",
+  "amount": "₹12,000 per acre a year",
+  "eligibility": [
+   "Farmers of Telangana with cultivable land",
+   "Registered tenant farmers with a valid lease"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Check your land in state records",
+   "Give bank details to the agriculture extension officer",
+   "Wait for the season release",
+   "Check your bank"
+  ],
+  "apply_url": "https://rythubharosa.telangana.gov.in/",
+  "source_url": "https://bhoopalapally.telangana.gov.in/scheme/rythu-bharosa-agriculture-support/",
+  "helpline": "",
+  "keywords": [
+   "rythu bharosa",
+   "telangana",
+   "rythu bandhu"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/tg-rythu-bharosa.webp"
+ },
+ {
+  "id": "ap-annadata-sukhibhava",
+  "name": "Annadata Sukhibhava",
+  "level": "state",
+  "state": "Andhra Pradesh",
+  "category": "income",
+  "benefit": "₹20,000 a year in total: ₹14,000 from Andhra Pradesh plus ₹6,000 PM-KISAN.",
+  "amount": "₹20,000 a year",
+  "eligibility": [
+   "Eligible farmers of Andhra Pradesh"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Complete e-KYC",
+   "Check your name at the Rythu Seva Kendra",
+   "Link Aadhaar to your bank",
+   "Check payment status"
+  ],
+  "apply_url": "https://annadathasukhibhava.ap.gov.in/",
+  "source_url": "https://newsonair.gov.in/andhra-pradesh-3125-crore-rupees-credited-to-46-85-lakh-farmers-under-pm-kisan-annadata-sukhibhava-scheme/",
+  "helpline": "",
+  "keywords": [
+   "annadata sukhibhava",
+   "andhra",
+   "20000"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": "schemes/ap-annadata-sukhibhava.webp"
+ },
+ {
+  "id": "od-cm-kisan",
+  "name": "CM-KISAN Odisha",
+  "level": "state",
+  "state": "Odisha",
+  "category": "income",
+  "benefit": "Yearly income support for Odisha farmers and landless agricultural households.",
+  "amount": "",
+  "eligibility": [
+   "Small and marginal farmers and landless agricultural households of Odisha"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Check the beneficiary list",
+   "Complete e-KYC",
+   "Apply at the block office or CSC",
+   "Check payment status"
+  ],
+  "apply_url": "https://cmkisan.odisha.gov.in/",
+  "source_url": "https://cmkisan.odisha.gov.in/",
+  "helpline": "",
+  "keywords": [
+   "cm kisan",
+   "odisha",
+   "kalia"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": null
+ },
+ {
+  "id": "wb-krishak-bandhu",
+  "name": "Krishak Bandhu (Natun)",
+  "level": "state",
+  "state": "West Bengal",
+  "category": "income",
+  "benefit": "Up to ₹10,000 a year for farmers with 1 acre or more, pro-rata below that with a ₹4,000 minimum.",
+  "amount": "₹4,000-10,000 a year",
+  "eligibility": [
+   "Farmers of West Bengal with cultivable land, including recorded sharecroppers"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Apply at the block agriculture office or Duare Sarkar camp",
+   "Attach land record",
+   "Give bank details",
+   "Check status online"
+  ],
+  "apply_url": "https://krishakbandhu.wb.gov.in/",
+  "source_url": "https://agriculture.wb.gov.in/krishak-bandhu-natun-",
+  "helpline": "",
+  "keywords": [
+   "krishak bandhu",
+   "bengal",
+   "10000"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/wb-krishak-bandhu.webp"
+ },
+ {
+  "id": "gj-ikhedut",
+  "name": "i-Khedut Portal Schemes",
+  "level": "state",
+  "state": "Gujarat",
+  "category": "machinery",
+  "benefit": "One portal to apply for Gujarat's agriculture, horticulture and animal husbandry subsidies.",
+  "amount": "",
+  "eligibility": [
+   "Farmers of Gujarat; rules differ by scheme"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register on i-Khedut with Aadhaar and OTP",
+   "Pick an open scheme",
+   "Submit the application",
+   "Give the printout and documents to the office"
+  ],
+  "apply_url": "https://ikhedut.gujarat.gov.in/",
+  "source_url": "https://ikhedut.gujarat.gov.in/",
+  "helpline": "",
+  "keywords": [
+   "ikhedut",
+   "gujarat",
+   "subsidy",
+   "khedut"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/gj-ikhedut.webp"
+ },
+ {
+  "id": "mp-kisan-kalyan",
+  "name": "Mukhyamantri Kisan Kalyan Yojana",
+  "level": "state",
+  "state": "Madhya Pradesh",
+  "category": "income",
+  "benefit": "Madhya Pradesh pays ₹6,000 a year in three instalments to PM-KISAN eligible farmers.",
+  "amount": "₹6,000 a year",
+  "eligibility": [
+   "PM-KISAN eligible farmers of Madhya Pradesh"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register for PM-KISAN",
+   "Apply through your patwari",
+   "Complete e-KYC",
+   "Check status on SAARA"
+  ],
+  "apply_url": "https://saara.mp.gov.in/",
+  "source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=BySchemeID&pointvalue=606&Schemeid=606",
+  "helpline": "181",
+  "keywords": [
+   "kisan kalyan",
+   "madhya pradesh",
+   "mp",
+   "6000"
+  ],
+  "rules": {
+   "owner_only": true
+  },
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/mp-kisan-kalyan.webp"
+ },
+ {
+  "id": "ka-raitha-siri",
+  "name": "Raitha Siri",
+  "level": "state",
+  "state": "Karnataka",
+  "category": "seeds",
+  "benefit": "Incentive for growing minor millets in Karnataka.",
+  "amount": "",
+  "eligibility": [
+   "Millet growers of Karnataka"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register your crop at the Raitha Samparka Kendra",
+   "Submit land and bank details",
+   "Sow the notified millet",
+   "Incentive is paid after verification"
+  ],
+  "apply_url": "https://raitamitra.karnataka.gov.in/",
+  "source_url": "https://raitamitra.karnataka.gov.in/info-2/Raita+Siri/en",
+  "helpline": "1800 425 3553",
+  "keywords": [
+   "raitha siri",
+   "millet",
+   "ragi",
+   "siridhanya",
+   "karnataka"
+  ],
+  "rules": {},
+  "verified_on": null,
+  "screenshot": "schemes/ka-raitha-siri.webp"
+ },
+ {
+  "id": "tn-solar-pumpset",
+  "name": "CM Solar Powered Pumpsets (Tamil Nadu)",
+  "level": "state",
+  "state": "Tamil Nadu",
+  "category": "irrigation",
+  "benefit": "60% to 80% subsidy on solar pumpsets depending on farmer category.",
+  "amount": "60-80% subsidy",
+  "eligibility": [
+   "Farmers of Tamil Nadu with a water source"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Apply at the Agricultural Engineering office",
+   "Submit land and water-source details",
+   "Pay your share",
+   "Pump is installed by an approved firm"
+  ],
+  "apply_url": "https://aed.tn.gov.in/en/schemes/renewal-energy-in-agriculture/chief-ministers-scheme-of-solar-powered-pumpsets/",
+  "source_url": "https://aed.tn.gov.in/en/schemes/renewal-energy-in-agriculture/chief-ministers-scheme-of-solar-powered-pumpsets/",
+  "helpline": "044-29510822",
+  "keywords": [
+   "solar pump",
+   "tamil nadu",
+   "uzhavan",
+   "free power"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/tn-solar-pumpset.webp"
+ },
+ {
+  "id": "hr-meri-fasal",
+  "name": "Meri Fasal Mera Byora",
+  "level": "state",
+  "state": "Haryana",
+  "category": "market",
+  "benefit": "Register your crop once to sell at MSP and get scheme benefits in Haryana.",
+  "amount": "",
+  "eligibility": [
+   "Farmers cultivating land in Haryana"
+  ],
+  "documents": [
+   "Aadhaar",
+   "Land records",
+   "Bank passbook",
+   "Mobile number"
+  ],
+  "steps": [
+   "Register on the portal each season",
+   "Enter field and crop details",
+   "Verify the entry",
+   "Use it at the mandi"
+  ],
+  "apply_url": "https://fasal.haryana.gov.in/",
+  "source_url": "https://fasal.haryana.gov.in/",
+  "helpline": "1800 180 2117",
+  "keywords": [
+   "meri fasal mera byora",
+   "haryana",
+   "registration",
+   "girdawari"
+  ],
+  "rules": {},
+  "verified_on": "2026-12-25",
+  "screenshot": "schemes/hr-meri-fasal.webp"
+ }
+]

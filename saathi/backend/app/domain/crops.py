@@ -1,0 +1,140 @@
+import json
+import re
+from datetime import date, timedelta
+from functools import lru_cache
+from pathlib import Path
+
+from app.store import Doc
+
+HERE = Path(__file__).parent
+LETTER = r"\w\u0900-\u0D7F"
+
+
+def _load(name: str) -> object:
+    path = HERE / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
+CROPS: list[Doc] = _load("crops.json")  # type: ignore[assignment]
+BY_ID: dict[str, Doc] = {crop["id"]: crop for crop in CROPS}
+MSP: Doc = _load("msp.json") or {}  # type: ignore[assignment]
+
+
+ALSO = {
+    "chickpea": "gram", "corn": "maize", "makka": "maize", "paddy": "rice", "dhan": "rice", "dhaan": "rice", 
+    "arhar": "tur",
+    "toor": "tur", "pigeon pea": "tur", "peanut": "groundnut", "mungfali": "groundnut", "moongfali": "groundnut",
+    "ladyfinger": "okra", "lady finger": "okra", "eggplant": "brinjal", "baingan": "brinjal", "pyaz": "onion", 
+    "pyaaz": "onion",
+    "kanda": "onion", "pearl millet": "bajra", "sorghum": "jowar", "finger millet": "ragi", "soyabean": "soybean",
+    "green gram": "moong", "black gram": "urad", "lentil": "masoor", "gehu": "wheat", "gehun": "wheat", "gahu": "wheat",
+    "கடலை": "gram", "गेहू": "wheat", "कनक": "wheat", "प्याज": "onion", "प्याज़": "onion",
+}  # fmt: skip
+
+
+def _even(text: str) -> str:
+    """One spelling for words people write with or without the dot and moon marks."""
+    return (
+        text.casefold().replace("\u0901", "\u0902").replace("\u093c", "").replace("\u0958", "क").replace("\u095b", "ज")
+    )
+
+
+@lru_cache
+def _aliases() -> list[tuple[str, str]]:
+    pairs: dict[str, str] = {}
+    for crop in CROPS:
+        words = [crop["id"], crop["name"], *(name for names in crop["names"].values() for name in names)]
+        words += [name for name in crop["agmarknet"][:3] if "(" not in name]
+        for word in words:
+            clean = _even(word).strip()
+            if len(clean) > 1:
+                pairs.setdefault(clean, crop["id"])
+    pairs |= {_even(word): crop for word, crop in ALSO.items()}
+    return sorted(pairs.items(), key=lambda pair: -len(pair[0]))
+
+
+@lru_cache
+def _pattern() -> re.Pattern[str]:
+    # Very short names such as আম also start common words ("my"), so they must stand alone.
+    words = "|".join(re.escape(w) + (rf"(?:ের)?(?![{LETTER}])" if len(w) < 3 else "") for w, _ in _aliases())
+    return re.compile(rf"(?<![{LETTER}])(?:{words})(?:e?s)?(?=[^a-z]|$)", re.I)
+
+
+def mentioned(text: str) -> list[str]:
+    """Crop ids spoken in any of the supported languages, in order."""
+    if not CROPS:
+        return []
+    names = dict(_aliases())
+    found: list[str] = []
+    for match in _pattern().finditer(_even(text)):
+        word = match.group(0)
+        crop = (
+            names.get(word)
+            or names.get(word.removesuffix("ের"))
+            or names.get(word.removesuffix("s"))
+            or names.get(word.removesuffix("es"))
+        )
+        if crop and crop not in found:
+            found.append(crop)
+    return found
+
+
+def resolve(name: str | None) -> str | None:
+    text = (name or "").strip().casefold()
+    if text in BY_ID:
+        return text
+    found = mentioned(text)
+    return found[0] if found else None
+
+
+def label(crop: str, language: str = "en-IN") -> str:
+    entry = BY_ID.get(crop)
+    if not entry:
+        return crop
+    names = entry["names"].get(language.split("-")[0]) or []
+    return names[0] if names else entry["name"]
+
+
+def msp(crop: str) -> Doc | None:
+    for season in ("rabi", "kharif"):
+        block = MSP.get(season) or {}
+        price = (block.get("prices") or {}).get(crop)
+        if price:
+            before = (block.get("previous") or {}).get("prices", block.get("previous") or {}).get(crop)
+            return {"price": price, "season": block["season"], "previous": before, "url": block.get("source_url")}
+    return None
+
+
+def progress(crop: str, sown: date, today: date) -> Doc:
+    entry = BY_ID[crop]
+    age = max(0, (today - sown).days)
+    total = entry["days"]
+    stages, start, current = [], 0, 0
+    for index, stage in enumerate(entry["stages"]):
+        end = start + stage["days"]
+        if age >= start:
+            current = index
+        begins = sown + timedelta(days=start)
+        stages.append({**stage, "from": begins.isoformat(), "to": (sown + timedelta(days=end)).isoformat()})
+        start = end
+    return {
+        "age": age,
+        "days": total,
+        "percent": min(100, round(100 * age / total)),
+        "stage": current,
+        "stages": stages,
+        "harvest": (sown + timedelta(days=total)).isoformat(),
+        "kc": crop_coefficient(entry, age),
+    }
+
+
+def crop_coefficient(entry: Doc, age: int) -> float:
+    share = min(1.0, age / max(1, entry["days"]))
+    start, middle, end = (float(entry["kc"][key]) for key in ("ini", "mid", "end"))
+    if share < 0.2:
+        return start
+    if share < 0.45:
+        return round(start + (middle - start) * (share - 0.2) / 0.25, 2)
+    if share < 0.78:
+        return middle
+    return round(middle + (end - middle) * (share - 0.78) / 0.22, 2)

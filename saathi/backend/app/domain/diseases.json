@@ -1,0 +1,1955 @@
+[
+ {
+  "id": "rice_blast",
+  "name": "Rice blast",
+  "crops": [
+   "rice"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Spindle shaped spots with grey centre",
+   "Neck rot and empty panicles"
+  ],
+  "spread": "Cool nights, high humidity, heavy dew",
+  "now": [
+   "Stop extra urea",
+   "Keep field evenly watered",
+   "Remove weed grasses on bunds"
+  ],
+  "treatment": [
+   "Split nitrogen doses",
+   "Spray a triazole or strobilurin fungicide if spreading; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Treat seed before sowing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of rice",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_rice_main.html"
+  }
+ },
+ {
+  "id": "rice_blb",
+  "name": "Bacterial leaf blight",
+  "crops": [
+   "rice"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Yellow drying from leaf tips and margins",
+   "Wavy margin lesions"
+  ],
+  "spread": "Warm, rainy, windy weather and flooding",
+  "now": [
+   "Drain field",
+   "Stop nitrogen",
+   "Do not walk through wet crop"
+  ],
+  "treatment": [
+   "Apply balanced potash",
+   "Copper based bactericide only on KVK advice; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Clean seed and bunds"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of rice",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_rice_main.html"
+  }
+ },
+ {
+  "id": "rice_sheath_blight",
+  "name": "Sheath blight",
+  "crops": [
+   "rice"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Oval greenish grey patches on sheath near water line",
+   "Lodging in patches"
+  ],
+  "spread": "Hot humid weather, dense planting, excess nitrogen",
+  "now": [
+   "Drain for a few days",
+   "Remove weeds",
+   "Stop extra urea"
+  ],
+  "treatment": [
+   "Widen spacing",
+   "Spray a triazole or strobilurin fungicide at sheath; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Do not over plant",
+   "Clear stubble"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of rice",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_rice_main.html"
+  }
+ },
+ {
+  "id": "rice_stem_borer",
+  "name": "Yellow stem borer",
+  "crops": [
+   "rice"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Dead heart in young crop",
+   "White empty earheads"
+  ],
+  "spread": "Humid weather with continuous rice",
+  "now": [
+   "Pull dead hearts",
+   "Clip seedling tips before transplanting",
+   "Set pheromone traps"
+  ],
+  "treatment": [
+   "Release Trichogramma egg parasitoid",
+   "Use a recommended granular or diamide insecticide above threshold; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Avoid excess nitrogen",
+   "Destroy stubble"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of rice",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_cereals_paddymain.html"
+  }
+ },
+ {
+  "id": "rice_bph",
+  "name": "Brown planthopper",
+  "crops": [
+   "rice"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Hoppers at plant base",
+   "Round patches of hopper burn"
+  ],
+  "spread": "Warm humid weather, dense crop, excess urea",
+  "now": [
+   "Drain the field",
+   "Make alleys for air",
+   "Stop urea"
+  ],
+  "treatment": [
+   "Avoid pyrethroids",
+   "Use a recommended selective insecticide at the plant base; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Wider spacing",
+   "Conserve spiders and mirid bugs"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of rice",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_cereals_paddymain.html"
+  }
+ },
+ {
+  "id": "wheat_yellow_rust",
+  "name": "Yellow (stripe) rust",
+  "crops": [
+   "wheat"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Yellow powder in stripes on leaves",
+   "Powder rubs off on fingers"
+  ],
+  "spread": "Cool moist weather with dew, 10-18 C",
+  "now": [
+   "Scout and mark patches",
+   "Inform KVK quickly",
+   "Avoid extra irrigation"
+  ],
+  "treatment": [
+   "Spray a triazole fungicide at first patches; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Grow resistant variety",
+   "Timely sowing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of wheat",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_wheat_main.html"
+  }
+ },
+ {
+  "id": "wheat_brown_rust",
+  "name": "Brown (leaf) rust",
+  "crops": [
+   "wheat"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Scattered orange brown pustules on leaves"
+  ],
+  "spread": "Mild humid weather, 15-25 C",
+  "now": [
+   "Check flag leaf",
+   "Stop excess nitrogen"
+  ],
+  "treatment": [
+   "Spray a triazole fungicide if flag leaf affected; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Balanced fertiliser"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of wheat",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_wheat_main.html"
+  }
+ },
+ {
+  "id": "wheat_loose_smut",
+  "name": "Loose smut",
+  "crops": [
+   "wheat"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Earheads turn into black powder"
+  ],
+  "spread": "Seed borne, cool moist flowering",
+  "now": [
+   "Pull and bag smutted heads",
+   "Do not save seed from this field"
+  ],
+  "treatment": [
+   "No cure in standing crop",
+   "Treat next seed with a systemic fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Certified seed",
+   "Seed treatment"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of wheat",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_wheat_main.html"
+  }
+ },
+ {
+  "id": "wheat_aphid",
+  "name": "Wheat aphid",
+  "crops": [
+   "wheat",
+   "barley"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Colonies on earheads and leaves",
+   "Sticky leaves"
+  ],
+  "spread": "Cloudy cool weather in January-February",
+  "now": [
+   "Check border rows",
+   "Spare ladybird beetles"
+  ],
+  "treatment": [
+   "Spray only above threshold, starting with border rows; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Timely sowing",
+   "Avoid excess urea"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: crop insect pests",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_agri_pest.html"
+  }
+ },
+ {
+  "id": "maize_faw",
+  "name": "Fall armyworm",
+  "crops": [
+   "maize",
+   "jowar"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Ragged holes and window panes on leaves",
+   "Sawdust like frass in whorl"
+  ],
+  "spread": "Warm weather, staggered sowing",
+  "now": [
+   "Crush egg masses",
+   "Put sand or soil in whorls",
+   "Set pheromone traps"
+  ],
+  "treatment": [
+   "Spray neem formulation early",
+   "Use Bt or a recommended selective insecticide into the whorl; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Sow together with neighbours",
+   "Deep summer ploughing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of maize",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_pul_maize_cerealsmain.html"
+  }
+ },
+ {
+  "id": "maize_blight",
+  "name": "Turcicum leaf blight",
+  "crops": [
+   "maize",
+   "jowar"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Long cigar shaped grey brown lesions"
+  ],
+  "spread": "Cool humid weather with dew",
+  "now": [
+   "Remove badly hit lower leaves"
+  ],
+  "treatment": [
+   "Spray mancozeb or a recommended fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Crop rotation",
+   "Resistant hybrid"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of maize",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_maize.html"
+  }
+ },
+ {
+  "id": "bajra_downy",
+  "name": "Downy mildew (green ear)",
+  "crops": [
+   "bajra"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Pale leaves with white growth below",
+   "Earhead turns leafy"
+  ],
+  "spread": "Cool wet weather at seedling stage",
+  "now": [
+   "Pull and destroy affected plants"
+  ],
+  "treatment": [
+   "Treat seed with a systemic oomycete fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant hybrid",
+   "Crop rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of bajra",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_cumbu.html"
+  }
+ },
+ {
+  "id": "bajra_ergot",
+  "name": "Ergot",
+  "crops": [
+   "bajra"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Pinkish sticky drops on earhead",
+   "Dark hard bodies in place of grain"
+  ],
+  "spread": "Rain and cloud during flowering",
+  "now": [
+   "Remove infected heads",
+   "Do not feed them to cattle"
+  ],
+  "treatment": [
+   "Float seed in salt water to remove ergot before sowing"
+  ],
+  "prevent": [
+   "Timely sowing",
+   "Deep ploughing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of bajra",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_cumbu.html"
+  }
+ },
+ {
+  "id": "jowar_shootfly",
+  "name": "Sorghum shoot fly",
+  "crops": [
+   "jowar"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Dead heart in seedlings"
+  ],
+  "spread": "Late sowing with humid weather",
+  "now": [
+   "Remove dead hearts",
+   "Set fish meal traps"
+  ],
+  "treatment": [
+   "Seed treatment with a recommended systemic insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Early sowing",
+   "Higher seed rate and thinning"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of jowar",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_cereals_sorghum_main.html"
+  }
+ },
+ {
+  "id": "ragi_blast",
+  "name": "Ragi blast",
+  "crops": [
+   "ragi"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Spindle spots on leaves",
+   "Neck and finger blast"
+  ],
+  "spread": "Cloudy humid weather",
+  "now": [
+   "Remove grass weeds",
+   "Stop excess nitrogen"
+  ],
+  "treatment": [
+   "Spray a recommended triazole or other blast fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Seed treatment"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of ragi",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cereals_ragi_main.html"
+  }
+ },
+ {
+  "id": "tur_wilt",
+  "name": "Fusarium wilt",
+  "crops": [
+   "tur"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Sudden drying of plants",
+   "Dark streak inside stem"
+  ],
+  "spread": "Soil borne; same field every year",
+  "now": [
+   "Pull and destroy wilted plants"
+  ],
+  "treatment": [
+   "Apply Trichoderma with manure",
+   "No spray cure"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Rotate with cereals"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of tur",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_redgram.html"
+  }
+ },
+ {
+  "id": "tur_smd",
+  "name": "Sterility mosaic",
+  "crops": [
+   "tur"
+  ],
+  "kind": "viral",
+  "symptoms": [
+   "Small pale mottled leaves",
+   "No flowers or pods"
+  ],
+  "spread": "Spread by eriophyid mite",
+  "now": [
+   "Rogue out affected plants early"
+  ],
+  "treatment": [
+   "Manage mite vector with a recommended miticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Remove ratoon plants"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of tur",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_redgram.html"
+  }
+ },
+ {
+  "id": "pod_borer",
+  "name": "Gram pod borer",
+  "crops": [
+   "gram",
+   "tur"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Round holes in pods",
+   "Caterpillar with head inside pod"
+  ],
+  "spread": "Cloudy warm weather at flowering",
+  "now": [
+   "Set pheromone traps",
+   "Put bird perches",
+   "Hand pick larvae"
+  ],
+  "treatment": [
+   "Spray neem or HaNPV",
+   "Use a recommended selective insecticide above threshold; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Timely sowing",
+   "Trap or border crop"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of gram",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_pul_bengal%20grammain.html"
+  }
+ },
+ {
+  "id": "gram_wilt",
+  "name": "Chickpea wilt",
+  "crops": [
+   "gram"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Drooping and yellowing plants",
+   "Brown inner stem"
+  ],
+  "spread": "Warm dry soil, soil borne",
+  "now": [
+   "Remove wilted plants"
+  ],
+  "treatment": [
+   "Trichoderma seed and soil treatment"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "3 year rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of gram",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_chickpea.html"
+  }
+ },
+ {
+  "id": "gram_blight",
+  "name": "Ascochyta blight",
+  "crops": [
+   "gram"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Brown spots with black dots on leaves and pods"
+  ],
+  "spread": "Cool rainy weather",
+  "now": [
+   "Avoid irrigation",
+   "Remove infected plants"
+  ],
+  "treatment": [
+   "Spray a recommended protectant or systemic fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Clean seed",
+   "Crop rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of gram",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_chickpea.html"
+  }
+ },
+ {
+  "id": "mungbean_ymv",
+  "name": "Yellow mosaic",
+  "crops": [
+   "moong",
+   "urad",
+   "soybean"
+  ],
+  "kind": "viral",
+  "symptoms": [
+   "Bright yellow patches on leaves",
+   "Few small pods"
+  ],
+  "spread": "Whitefly spreads it in warm weather",
+  "now": [
+   "Pull infected plants early",
+   "Put yellow sticky traps"
+  ],
+  "treatment": [
+   "No cure",
+   " control whitefly with neem or a recommended insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Weed free field"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of moong",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_green%20gram%20new.html"
+  },
+  "sources": {
+   "soybean": {
+    "name": "TNAU Agritech Portal: diseases of soybean",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_soybean.html"
+   }
+  }
+ },
+ {
+  "id": "pulse_powdery",
+  "name": "Powdery mildew of pulses",
+  "crops": [
+   "moong",
+   "urad"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "White powder on leaves"
+  ],
+  "spread": "Dry days with humid cool nights",
+  "now": [
+   "Remove worst leaves"
+  ],
+  "treatment": [
+   "Wettable sulphur or a triazole fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Tolerant variety",
+   "Wider spacing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of moong",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_green%20gram%20new.html"
+  }
+ },
+ {
+  "id": "soy_girdle",
+  "name": "Girdle beetle",
+  "crops": [
+   "soybean"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Two rings on stem",
+   "Drooping leaves above ring"
+  ],
+  "spread": "Humid July-August, dense crop",
+  "now": [
+   "Cut and destroy girdled parts"
+  ],
+  "treatment": [
+   "Spray a recommended insecticide above threshold; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Proper spacing",
+   "Deep summer ploughing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of soybean",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_pulsh_soyabeanmain.html"
+  }
+ },
+ {
+  "id": "soy_rust",
+  "name": "Soybean rust",
+  "crops": [
+   "soybean"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Small tan pustules under leaves",
+   "Early leaf fall"
+  ],
+  "spread": "Long leaf wetness, mild temperature",
+  "now": [
+   "Inform KVK",
+   "Stop overhead watering"
+  ],
+  "treatment": [
+   "Spray a triazole fungicide at first sign; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Tolerant variety",
+   "Timely sowing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of soybean",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_pulses_soybean.html"
+  }
+ },
+ {
+  "id": "gn_tikka",
+  "name": "Tikka leaf spot",
+  "crops": [
+   "groundnut"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Dark round spots with yellow halo",
+   "Defoliation"
+  ],
+  "spread": "Humid warm weather after rain",
+  "now": [
+   "Remove volunteer plants",
+   "Keep field clean"
+  ],
+  "treatment": [
+   "Spray mancozeb or a recommended fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Crop rotation",
+   "Seed treatment"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: crop diseases",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_diseases.html"
+  }
+ },
+ {
+  "id": "gn_leafminer",
+  "name": "Groundnut leaf miner",
+  "crops": [
+   "groundnut"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Folded webbed leaflets",
+   "Brown mines"
+  ],
+  "spread": "Dry spells",
+  "now": [
+   "Set light traps",
+   "Grow cowpea border"
+  ],
+  "treatment": [
+   "Spray only above threshold with a recommended insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Timely sowing",
+   "Intercrop with bajra"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: crop insect pests",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_agri_pest.html"
+  }
+ },
+ {
+  "id": "mustard_aphid",
+  "name": "Mustard aphid",
+  "crops": [
+   "mustard"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Crowded aphids on flowering shoots",
+   "Curled pods"
+  ],
+  "spread": "Cloudy cool weather",
+  "now": [
+   "Clip and destroy infested tips"
+  ],
+  "treatment": [
+   "Neem spray",
+   " recommended systemic insecticide in evening to protect bees; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Sow by mid October",
+   "Avoid excess nitrogen"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of mustard",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_oil_mustardmain.html"
+  }
+ },
+ {
+  "id": "mustard_white_rust",
+  "name": "White rust",
+  "crops": [
+   "mustard"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "White raised blisters under leaves",
+   "Twisted flower heads"
+  ],
+  "spread": "Cool moist foggy weather",
+  "now": [
+   "Remove lower infected leaves"
+  ],
+  "treatment": [
+   "Spray mancozeb or a metalaxyl mixture; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Timely sowing",
+   "Clean seed"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of mustard",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_oilseeds_rapeseed%20and%20mustard.html"
+  }
+ },
+ {
+  "id": "sunflower_alternaria",
+  "name": "Alternaria leaf spot",
+  "crops": [
+   "sunflower"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Dark brown spots with rings"
+  ],
+  "spread": "Warm humid rainy weather",
+  "now": [
+   "Remove crop debris"
+  ],
+  "treatment": [
+   "Spray mancozeb; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Seed treatment",
+   "Rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of sunflower",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_oilseeds_sunflower.html"
+  }
+ },
+ {
+  "id": "sesame_phyllody",
+  "name": "Phyllody",
+  "crops": [
+   "sesame"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Flowers turn into leafy bunches",
+   "No capsules"
+  ],
+  "spread": "Spread by leafhopper (phytoplasma)",
+  "now": [
+   "Pull affected plants"
+  ],
+  "treatment": [
+   "Control leafhopper with a recommended insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Adjust sowing date",
+   "Intercrop with pulses"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of sesame",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_oilseeds_sesame.html"
+  }
+ },
+ {
+  "id": "cotton_pbw",
+  "name": "Pink bollworm",
+  "crops": [
+   "cotton"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Rosette flowers",
+   "Damaged bolls with stained lint"
+  ],
+  "spread": "Long duration crop and carry over stubble",
+  "now": [
+   "Install pheromone traps",
+   "Destroy rosette flowers"
+  ],
+  "treatment": [
+   "Release Trichogramma",
+   "Use a recommended insecticide above threshold; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "End crop by December",
+   "Destroy stalks"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of cotton",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_cottonmain.html"
+  }
+ },
+ {
+  "id": "cotton_whitefly",
+  "name": "Cotton whitefly",
+  "crops": [
+   "cotton"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Sticky leaves with black mould",
+   "Yellowing"
+  ],
+  "spread": "Hot dry weather",
+  "now": [
+   "Put yellow sticky traps",
+   "Remove weed hosts"
+  ],
+  "treatment": [
+   "Neem spray first",
+   " recommended insect growth regulator; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Avoid early repeated pyrethroids",
+   "Balanced nitrogen"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of cotton",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_cottonmain.html"
+  }
+ },
+ {
+  "id": "cotton_clcuv",
+  "name": "Cotton leaf curl",
+  "crops": [
+   "cotton"
+  ],
+  "kind": "viral",
+  "symptoms": [
+   "Upward or downward leaf curl",
+   "Thick veins"
+  ],
+  "spread": "Whitefly spread in hot humid weather",
+  "now": [
+   "Rogue early infected plants"
+  ],
+  "treatment": [
+   "No cure",
+   " manage whitefly; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Tolerant hybrid",
+   "Weed removal"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of cotton",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cash%20crops_cotton.html"
+  }
+ },
+ {
+  "id": "cotton_blb",
+  "name": "Bacterial blight (black arm)",
+  "crops": [
+   "cotton"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Angular water soaked spots",
+   "Black stem lesions"
+  ],
+  "spread": "Warm rain with wind",
+  "now": [
+   "Remove infected debris"
+  ],
+  "treatment": [
+   "Copper fungicide with KVK advice; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Acid delinted treated seed",
+   "Rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of cotton",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cash%20crops_cotton.html"
+  }
+ },
+ {
+  "id": "cane_red_rot",
+  "name": "Red rot",
+  "crops": [
+   "sugarcane"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Top leaves dry",
+   "Red pith with white patches and sour smell"
+  ],
+  "spread": "Waterlogging and infected setts",
+  "now": [
+   "Uproot and burn clumps",
+   "Stop water flowing from field"
+  ],
+  "treatment": [
+   "No cure",
+   " do not ratoon"
+  ],
+  "prevent": [
+   "Resistant variety",
+   "Healthy setts"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of sugarcane",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cash%20crops_sugarcane.html"
+  }
+ },
+ {
+  "id": "cane_borer",
+  "name": "Early shoot borer",
+  "crops": [
+   "sugarcane"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Dead heart in young cane that pulls out easily"
+  ],
+  "spread": "Hot dry weather",
+  "now": [
+   "Remove dead hearts",
+   "Mulch with trash",
+   "Irrigate"
+  ],
+  "treatment": [
+   "Release Trichogramma",
+   " recommended granular insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Early planting",
+   "Earthing up"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of sugarcane",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_sugarcanemain.html"
+  }
+ },
+ {
+  "id": "onion_thrips",
+  "name": "Onion thrips",
+  "crops": [
+   "onion",
+   "garlic"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Silvery streaks",
+   "Curled leaves"
+  ],
+  "spread": "Hot dry weather",
+  "now": [
+   "Sprinkle water",
+   "Put blue sticky traps"
+  ],
+  "treatment": [
+   "Neem spray",
+   " recommended insecticide with sticker; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Border of maize",
+   "Avoid excess nitrogen"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of onion",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_onion.html"
+  }
+ },
+ {
+  "id": "onion_purple_blotch",
+  "name": "Purple blotch",
+  "crops": [
+   "onion",
+   "garlic"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Purple sunken spots with yellow margin",
+   "Tips dry"
+  ],
+  "spread": "Warm humid weather and dew",
+  "now": [
+   "Avoid evening irrigation"
+  ],
+  "treatment": [
+   "Spray mancozeb or a triazole with sticker; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Crop rotation",
+   "Good drainage"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of onion",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_onion.html"
+  }
+ },
+ {
+  "id": "potato_late_blight",
+  "name": "Late blight",
+  "crops": [
+   "potato",
+   "tomato"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Water soaked dark patches",
+   "White growth under leaf in morning"
+  ],
+  "spread": "Cool cloudy humid days",
+  "now": [
+   "Stop irrigation",
+   "Destroy infected plants",
+   "Earth up"
+  ],
+  "treatment": [
+   "Protectant mancozeb before spread, then a metalaxyl or cymoxanil mixture; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Healthy seed tubers",
+   "Resistant variety"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of potato",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato.html"
+  },
+  "sources": {
+   "tomato": {
+    "name": "TNAU Agritech Portal: diseases of tomato",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_tomato.html"
+   }
+  }
+ },
+ {
+  "id": "potato_early_blight",
+  "name": "Early blight",
+  "crops": [
+   "potato",
+   "tomato"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Brown spots with concentric rings"
+  ],
+  "spread": "Warm days with dew",
+  "now": [
+   "Remove lower infected leaves"
+  ],
+  "treatment": [
+   "Spray mancozeb or chlorothalonil; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Rotation",
+   "Balanced fertiliser"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of potato",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato.html"
+  },
+  "sources": {
+   "tomato": {
+    "name": "TNAU Agritech Portal: diseases of tomato",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_tomato.html"
+   }
+  }
+ },
+ {
+  "id": "tomato_leafcurl",
+  "name": "Tomato leaf curl",
+  "crops": [
+   "tomato"
+  ],
+  "kind": "viral",
+  "symptoms": [
+   "Curled small leaves",
+   "Stunted bushy plant"
+  ],
+  "spread": "Whitefly in warm dry weather",
+  "now": [
+   "Pull infected plants",
+   "Yellow sticky traps"
+  ],
+  "treatment": [
+   "No cure",
+   " manage whitefly; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Net covered nursery",
+   "Tolerant hybrid"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of tomato",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_tomato.html"
+  }
+ },
+ {
+  "id": "tomato_fruit_borer",
+  "name": "Fruit borer",
+  "crops": [
+   "tomato",
+   "okra",
+   "chilli"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Holes in fruit with frass"
+  ],
+  "spread": "Warm weather at fruiting",
+  "now": [
+   "Destroy damaged fruit",
+   "Set pheromone traps"
+  ],
+  "treatment": [
+   "Neem, Bt or HaNPV",
+   " recommended selective insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Marigold trap crop",
+   "Deep ploughing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of tomato",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_tomato.html"
+  }
+ },
+ {
+  "id": "tomato_wilt",
+  "name": "Bacterial wilt",
+  "crops": [
+   "tomato",
+   "brinjal",
+   "chilli",
+   "potato"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Sudden green wilting",
+   "White ooze from cut stem in water"
+  ],
+  "spread": "Warm wet soil",
+  "now": [
+   "Remove plant with soil",
+   "Stop flood irrigation"
+  ],
+  "treatment": [
+   "No reliable cure",
+   " drench only as advised; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Rotation with cereals",
+   "Raised beds"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of tomato",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_tomato.html"
+  },
+  "sources": {
+   "brinjal": {
+    "name": "TNAU Agritech Portal: diseases of brinjal",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_brinjal.html"
+   }
+  }
+ },
+ {
+  "id": "brinjal_fsb",
+  "name": "Shoot and fruit borer",
+  "crops": [
+   "brinjal"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Wilted shoot tips",
+   "Bored fruits"
+  ],
+  "spread": "Warm humid weather",
+  "now": [
+   "Clip and bury affected shoots",
+   "Set pheromone traps"
+  ],
+  "treatment": [
+   "Neem spray",
+   " recommended selective insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Net barrier",
+   "No ratoon crop"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of brinjal",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_brinijal.html"
+  }
+ },
+ {
+  "id": "brinjal_littleleaf",
+  "name": "Little leaf",
+  "crops": [
+   "brinjal"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Very small crowded leaves",
+   "No fruit"
+  ],
+  "spread": "Leafhopper spreads phytoplasma",
+  "now": [
+   "Uproot affected plants"
+  ],
+  "treatment": [
+   "Control leafhopper; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Weed free field",
+   "Resistant variety"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of brinjal",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_brinjal.html"
+  }
+ },
+ {
+  "id": "chilli_thrips",
+  "name": "Chilli thrips",
+  "crops": [
+   "chilli"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Upward leaf curl",
+   "Scarred fruits"
+  ],
+  "spread": "Hot dry weather",
+  "now": [
+   "Sprinkle irrigation",
+   "Blue sticky traps"
+  ],
+  "treatment": [
+   "Neem spray",
+   " recommended insecticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Border crop",
+   "Avoid excess nitrogen"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of chilli",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_chillies.html"
+  }
+ },
+ {
+  "id": "chilli_mite",
+  "name": "Yellow mite",
+  "crops": [
+   "chilli"
+  ],
+  "kind": "mite",
+  "symptoms": [
+   "Downward leaf curl",
+   "Long petioles"
+  ],
+  "spread": "Warm humid weather",
+  "now": [
+   "Remove affected tips"
+  ],
+  "treatment": [
+   "Wettable sulphur or a recommended miticide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Avoid synthetic pyrethroids",
+   "Clean field"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of chilli",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_chillies.html"
+  }
+ },
+ {
+  "id": "chilli_anthracnose",
+  "name": "Fruit rot (anthracnose)",
+  "crops": [
+   "chilli"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Sunken dark spots on ripe fruit",
+   "Die back"
+  ],
+  "spread": "Rain and high humidity",
+  "now": [
+   "Collect fallen fruit",
+   "Improve drainage"
+  ],
+  "treatment": [
+   "Spray a recommended fungicide; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Healthy treated seed",
+   "Rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of chilli",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_chilli.html"
+  }
+ },
+ {
+  "id": "okra_yvmv",
+  "name": "Yellow vein mosaic",
+  "crops": [
+   "okra"
+  ],
+  "kind": "viral",
+  "symptoms": [
+   "Yellow vein network",
+   "Small pale pods"
+  ],
+  "spread": "Whitefly spread",
+  "now": [
+   "Pull infected plants"
+  ],
+  "treatment": [
+   "No cure",
+   " manage whitefly; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Resistant hybrid",
+   "Yellow traps"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of okra",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_bhendi.html"
+  }
+ },
+ {
+  "id": "cole_dbm",
+  "name": "Diamondback moth",
+  "crops": [
+   "cabbage",
+   "cauliflower"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Small window holes",
+   "Green wriggling larvae"
+  ],
+  "spread": "Dry cool weather",
+  "now": [
+   "Hand pick",
+   "Set pheromone traps"
+  ],
+  "treatment": [
+   "Bt or neem",
+   " rotate recommended insecticides; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Mustard trap crop",
+   "Clean residue"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of cabbage",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_cole%20crops.html"
+  }
+ },
+ {
+  "id": "cole_black_rot",
+  "name": "Black rot",
+  "crops": [
+   "cabbage",
+   "cauliflower"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "V shaped yellow patches from leaf edge",
+   "Black veins"
+  ],
+  "spread": "Warm wet weather",
+  "now": [
+   "Remove infected leaves",
+   "Avoid overhead water"
+  ],
+  "treatment": [
+   "Copper spray on KVK advice; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Hot water treated seed",
+   "Rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of cabbage",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_cabbage.html"
+  }
+ },
+ {
+  "id": "ginger_soft_rot",
+  "name": "Soft rot",
+  "crops": [
+   "ginger",
+   "turmeric"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Yellowing from lower leaves",
+   "Soft rotting rhizome"
+  ],
+  "spread": "Waterlogging in monsoon",
+  "now": [
+   "Drain water",
+   "Remove affected clumps"
+  ],
+  "treatment": [
+   "Drench with a recommended oomycete fungicide",
+   "Trichoderma; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Healthy seed rhizomes",
+   "Raised beds"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of ginger",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_spices_ginger.html"
+  }
+ },
+ {
+  "id": "turmeric_leafspot",
+  "name": "Leaf spot",
+  "crops": [
+   "turmeric"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Brown spots with yellow halo"
+  ],
+  "spread": "Humid cloudy weather",
+  "now": [
+   "Remove spotted leaves"
+  ],
+  "treatment": [
+   "Spray mancozeb; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Clean rhizomes",
+   "Rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of turmeric",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_spices_turmeric.html"
+  }
+ },
+ {
+  "id": "coriander_powdery",
+  "name": "Powdery mildew",
+  "crops": [
+   "coriander",
+   "cumin"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "White powder on leaves and seeds"
+  ],
+  "spread": "Cool dry days, humid nights",
+  "now": [
+   "Remove worst plants"
+  ],
+  "treatment": [
+   "Wettable sulphur; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Timely sowing",
+   "Tolerant variety"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of coriander",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_spices_coriander.html"
+  }
+ },
+ {
+  "id": "cumin_wilt",
+  "name": "Cumin wilt",
+  "crops": [
+   "cumin"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Plants droop and dry in patches"
+  ],
+  "spread": "Soil borne, warm soil",
+  "now": [
+   "Remove wilted plants"
+  ],
+  "treatment": [
+   "Trichoderma with manure"
+  ],
+  "prevent": [
+   "3 year rotation",
+   "Summer ploughing"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: crop diseases",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_diseases.html"
+  }
+ },
+ {
+  "id": "banana_sigatoka",
+  "name": "Sigatoka leaf spot",
+  "crops": [
+   "banana"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Streaks turning brown with yellow halo"
+  ],
+  "spread": "Rainy humid weather",
+  "now": [
+   "Cut and remove affected leaves",
+   "Improve drainage"
+  ],
+  "treatment": [
+   "Spray a triazole with mineral oil; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Wider spacing",
+   "Healthy suckers"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of banana",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_banana.html"
+  }
+ },
+ {
+  "id": "banana_wilt",
+  "name": "Panama wilt",
+  "crops": [
+   "banana"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Yellow drooping older leaves",
+   "Split pseudostem"
+  ],
+  "spread": "Soil and sucker borne",
+  "now": [
+   "Isolate and destroy plant",
+   "Do not move soil"
+  ],
+  "treatment": [
+   "No cure",
+   " Trichoderma around healthy plants"
+  ],
+  "prevent": [
+   "Tissue culture plants",
+   "Resistant variety"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of banana",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_banana.html"
+  }
+ },
+ {
+  "id": "mango_hopper",
+  "name": "Mango hopper",
+  "crops": [
+   "mango"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "Hoppers on flower panicles",
+   "Sooty mould"
+  ],
+  "spread": "Cloudy humid flowering period",
+  "now": [
+   "Prune crowded branches"
+  ],
+  "treatment": [
+   "Neem spray",
+   " recommended insecticide before full bloom; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Open canopy",
+   "Clean orchard"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of mango",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_Mango.html"
+  }
+ },
+ {
+  "id": "mango_powdery",
+  "name": "Mango powdery mildew",
+  "crops": [
+   "mango"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "White powder on panicles",
+   "Flower drop"
+  ],
+  "spread": "Cool nights, warm days",
+  "now": [
+   "Remove affected panicles"
+  ],
+  "treatment": [
+   "Wettable sulphur or a triazole; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Pruning",
+   "Monitor at flowering"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of mango",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_mango.html"
+  }
+ },
+ {
+  "id": "grape_downy",
+  "name": "Downy mildew",
+  "crops": [
+   "grapes"
+  ],
+  "kind": "fungal",
+  "symptoms": [
+   "Yellow oily spots",
+   "White growth below leaf"
+  ],
+  "spread": "Rain or dew with mild temperature",
+  "now": [
+   "Remove infected leaves",
+   "Improve air flow"
+  ],
+  "treatment": [
+   "Protectant copper or mancozeb, rotate systemics; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Open canopy",
+   "Prune at right time"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of grapes",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_grapes.html"
+  }
+ },
+ {
+  "id": "pom_blight",
+  "name": "Bacterial blight (oily spot)",
+  "crops": [
+   "pomegranate"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Water soaked spots on leaves and fruit",
+   "Fruit cracking"
+  ],
+  "spread": "Warm rainy humid weather",
+  "now": [
+   "Prune and burn infected twigs",
+   "Disinfect tools"
+  ],
+  "treatment": [
+   "Copper spray and Bordeaux paste on cuts; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Clean planting material",
+   "Orchard sanitation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of pomegranate",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_pomegranate.html"
+  }
+ },
+ {
+  "id": "papaya_ringspot",
+  "name": "Papaya ringspot",
+  "crops": [
+   "papaya"
+  ],
+  "kind": "viral",
+  "symptoms": [
+   "Mosaic leaves",
+   "Rings on fruit"
+  ],
+  "spread": "Aphid spread",
+  "now": [
+   "Remove infected plants early"
+  ],
+  "treatment": [
+   "No cure",
+   " manage aphids; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Border of maize",
+   "Healthy seedlings"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of papaya",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_papaya.html"
+  }
+ },
+ {
+  "id": "citrus_canker",
+  "name": "Citrus canker",
+  "crops": [
+   "lemon"
+  ],
+  "kind": "bacterial",
+  "symptoms": [
+   "Rough corky spots with yellow halo"
+  ],
+  "spread": "Rain with wind and leaf miner damage",
+  "now": [
+   "Prune infected twigs"
+  ],
+  "treatment": [
+   "Copper spray on KVK advice; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Disease free saplings",
+   "Manage leaf miner"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: diseases of lemon",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_fruits_citrus.html"
+  }
+ },
+ {
+  "id": "coconut_rhino",
+  "name": "Rhinoceros beetle",
+  "crops": [
+   "coconut"
+  ],
+  "kind": "insect",
+  "symptoms": [
+   "V shaped cuts on fronds",
+   "Holes in crown"
+  ],
+  "spread": "Near manure pits and dead logs",
+  "now": [
+   "Hook out beetles",
+   "Fill leaf axils with sand and neem cake"
+  ],
+  "treatment": [
+   "Use pheromone traps and Metarhizium in manure pits"
+  ],
+  "prevent": [
+   "Remove breeding sites",
+   "Clean crown"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: insect pests of coconut",
+   "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_oil_coconutmain.html"
+  }
+ },
+ {
+  "id": "zinc_def",
+  "name": "Zinc deficiency",
+  "crops": [
+   "rice",
+   "wheat",
+   "maize"
+  ],
+  "kind": "deficiency",
+  "symptoms": [
+   "Rusty brown or white patches on young plants",
+   "Stunting"
+  ],
+  "spread": "Alkaline or flooded soil",
+  "now": [
+   "Drain standing water",
+   "Get a soil test"
+  ],
+  "treatment": [
+   "Zinc sulphate as per soil test; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Soil test every 3 years",
+   "Add farmyard manure"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: nutrient deficiency",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_min_nutri.html"
+  }
+ },
+ {
+  "id": "iron_def",
+  "name": "Iron deficiency",
+  "crops": [
+   "groundnut",
+   "sugarcane",
+   "soybean"
+  ],
+  "kind": "deficiency",
+  "symptoms": [
+   "Yellow young leaves with green veins"
+  ],
+  "spread": "Calcareous soil or waterlogging",
+  "now": [
+   "Improve drainage",
+   "Get a soil test"
+  ],
+  "treatment": [
+   "Ferrous sulphate foliar spray as advised; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Organic manure",
+   "Tolerant variety"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: nutrient deficiency",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_min_nutri.html"
+  }
+ },
+ {
+  "id": "boron_def",
+  "name": "Boron deficiency",
+  "crops": [
+   "cauliflower",
+   "cabbage",
+   "sunflower"
+  ],
+  "kind": "deficiency",
+  "symptoms": [
+   "Hollow brown stem or curd",
+   "Distorted young leaves"
+  ],
+  "spread": "Light leached soil, dry spells",
+  "now": [
+   "Keep soil moist"
+  ],
+  "treatment": [
+   "Borax as per soil test; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Soil test",
+   "Farmyard manure"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: nutrient deficiency",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_min_nutri.html"
+  }
+ },
+ {
+  "id": "n_def",
+  "name": "Nitrogen deficiency",
+  "crops": [
+   "rice",
+   "maize",
+   "wheat",
+   "cotton"
+  ],
+  "kind": "deficiency",
+  "symptoms": [
+   "Older leaves pale yellow",
+   "Weak growth"
+  ],
+  "spread": "Leaching after heavy rain, poor soil",
+  "now": [
+   "Check root health",
+   "Avoid waterlogging"
+  ],
+  "treatment": [
+   "Split nitrogen top dressing as per soil test; follow the label and ask your KVK for the dose"
+  ],
+  "prevent": [
+   "Soil test",
+   "Legume rotation"
+  ],
+  "source": {
+   "name": "TNAU Agritech Portal: nutrient deficiency",
+   "url": "https://agritech.tnau.ac.in/agriculture/agri_min_nutri.html"
+  }
+ }
+]

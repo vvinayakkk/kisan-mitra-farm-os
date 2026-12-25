@@ -1,0 +1,229 @@
+.sidebar,
+.auth-aside {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  body {
+    background: var(--bg);
+  }
+
+  .shell {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100vh;
+    padding: 28px 20px;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .side-talk {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--meadow);
+    text-align: left;
+  }
+
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .side-link:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .side-link.on {
+    background: var(--mist);
+    color: var(--forest);
+  }
+
+  .content .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 48px 64px;
+  }
+
+  .content .home-top {
+    display: none;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .home-grid .section {
+    margin-top: 0;
+  }
+
+  .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .auth {
+    display: grid;
+    grid-template-columns: minmax(380px, 0.9fr) 1fr;
+    min-height: 100vh;
+  }
+
+  .auth-aside {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    height: 100vh;
+    padding: 40px 56px;
+    background: var(--meadow);
+  }
+
+  .auth-orb {
+    margin: auto 0 0;
+  }
+
+  .auth-aside .display {
+    font-size: 38px;
+    max-width: 420px;
+  }
+
+  .auth-points {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 auto;
+    list-style: none;
+    color: var(--forest);
+    font-weight: 500;
+  }
+
+  .auth-points li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .auth-main {
+    display: flex;
+    justify-content: center;
+  }
+
+  .auth-main > .page {
+    width: 100%;
+    max-width: 520px;
+    padding-top: 56px;
+  }
+
+  .auth-main .page .orb-hide-desktop {
+    display: none;
+  }
+
+  .auth-main .spacer {
+    flex: none;
+  }
+
+  .auth-main .sticky-cta {
+    position: static;
+    margin: 28px 0 0;
+    padding: 0;
+    background: none;
+  }
+
+  .sheet {
+    top: 50%;
+    bottom: auto;
+    width: min(560px, calc(100% - 48px));
+    max-height: 84vh;
+    border-radius: 28px;
+    transform: translate(-50%, -50%);
+    animation: fade 0.2s ease-out;
+  }
+
+  .sheet .grab {
+    display: none;
+  }
+
+  .chat-panel {
+    width: min(820px, 100%);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .chat {
+    background: var(--surface);
+  }
+
+  .voice-panel {
+    width: min(620px, 100%);
+  }
+
+  .task-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .frame.frame-landing { grid-template-columns: minmax(0, 1fr); }
+  .frame-landing > .content { width: 100%; max-width: 1080px; margin-inline: auto; }
+}
+
+@media (min-width: 900px) {
+  .frame-landing .home-choices-grid { grid-template-columns: minmax(0, 1fr); }
+  .frame-landing .home-choices-grid > .stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  .frame-landing .home-farm { grid-column: 2; grid-row: 1 / span 2; height: 100%; min-height: 380px; margin: 0; }
+  .frame-landing .home-farm > :first-child:not(.home-farm-name) { height: 100%; }
+}

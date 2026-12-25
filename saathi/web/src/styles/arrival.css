@@ -1,0 +1,37 @@
+.arrival { position: relative; width: 100%; height: 100dvh; overflow: hidden; isolation: isolate; background: #193d34; }
+.arrival-map, .arrival-veil, .arrival-words { position: absolute; inset: 0; }
+.arrival-map { z-index: 0; background: #193b31; }
+.arrival-veil, .arrival-words { background: linear-gradient(#f6f7ee, #edf1e6); }
+.arrival-veil { z-index: 2; pointer-events: none; opacity: 1; transition: opacity 1250ms cubic-bezier(.215,.61,.355,1); }
+.arrival-veil.clear { opacity: 0; }
+.arrival-words { z-index: 3; display: grid; place-items: center; transition: transform 360ms cubic-bezier(.645,.045,.355,1); }
+.arrival-words.slide { transform: translateY(-120%); }
+.arrival-word { color: #315e49; font-size: 56px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 2px 15px #10b98166; animation: arrival-word-in 140ms ease-in-out both; }
+@keyframes arrival-word-in { from { opacity: 0; } to { opacity: .85; } }
+.arrival-position { background: #c7f097; border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 0 #d7f4a999; animation: arrival-pulse 2s infinite; }
+@keyframes arrival-pulse { 70%, 100% { box-shadow: 0 0 0 20px #d7f4a900; } }
+.arrival-clinic-map { position: absolute; inset: 0; z-index: 4; animation: arrival-word-in 240ms ease-out; }
+.arrival-clinic-map .provider-map { height: 100%; border-radius: 0; }
+.arrival-clinic-map .provider-map-message { position: absolute; top: max(78px, calc(env(safe-area-inset-top) + 58px)); left: 14px; right: 14px; background: #f5f8ed; }
+.arrival-status { position: absolute; z-index: 5; top: max(16px, env(safe-area-inset-top)); left: 12px; right: auto; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 7px; background: #f5f8ee; color: #214c3d; padding: 9px 12px; border-radius: 24px; box-shadow: 0 2px 12px #10291f40; pointer-events: none; }
+.arrival-status h1 { margin: 0; font-size: .88rem; }
+.arrival-status > span { font-size: .68rem; }
+.arrival-clinic-card { display: block; width: max-content; max-width: 117px; padding: 7px 9px; color: #17382a; background: #fcfbf5; border: 1px solid #ffffff; border-inline-start: 3px solid var(--clinic-tone); border-radius: 11px; box-shadow: 0 3px 12px #0b231d80; }
+.arrival-clinic-info { display: grid; gap: 4px; }
+.arrival-clinic-card strong { font-size: 12px; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.arrival-clinic-rating { width: max-content; color: var(--clinic-tone); font-weight: 700; font-size: 10px; line-height: 1.15; }
+.arrival-clinic-address { display: none; }
+.arrival-clinic-card.is-current { max-width: min(205px, 70vw); padding: 10px 12px; outline: 2px solid var(--clinic-tone); }
+.arrival-clinic-card.is-current strong { display: block; }
+.arrival-clinic-card.is-current .arrival-clinic-address { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.35; color: #466457; }
+.arrival [data-tone="0"] { --clinic-tone: #14604d; }
+.arrival [data-tone="1"] { --clinic-tone: #174b90; }
+.arrival [data-tone="2"] { --clinic-tone: #953849; }
+.arrival [data-tone="3"] { --clinic-tone: #654293; }
+.arrival [data-tone="4"] { --clinic-tone: #915416; }
+.arrival-clinic-map .provider-map-pin { display: grid; place-items: center; background: var(--clinic-tone); color: white; border: 2px solid #fff; border-radius: 50%; width: 28px; min-width: 28px; height: 28px; font-size: 11px; font-weight: 750; box-shadow: 0 2px 9px #052419a0; }
+.arrival-clinic-map .provider-map-pin.is-current { outline: 3px solid #f2ffd8; }
+.arrival-start { position: absolute; z-index: 5; left: 50%; bottom: max(30px, calc(env(safe-area-inset-bottom) + 20px)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding-inline: 22px; min-height: 45px; box-shadow: 0 4px 18px #10291f70; }
+.arrival-handoff { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: radial-gradient(ellipse at center, #e6efda, #faf9f3 68%); animation: arrival-handoff-in 460ms cubic-bezier(.22,.8,.3,1) both; }
+@keyframes arrival-handoff-in { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .arrival-veil, .arrival-words { transition: none; } .arrival-word, .arrival-position, .arrival-clinic-map, .arrival-handoff { animation: none; } }

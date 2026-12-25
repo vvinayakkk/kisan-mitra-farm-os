@@ -1,0 +1,393 @@
+"""Everyday farm requests understood without the language model, in 11 languages, several in one sentence."""
+
+import re
+from contextlib import suppress
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+from app.agent import words
+from app.agent.lexicon import JOIN, LETTER, MONTHS, WEEKDAYS, has, pick, tables
+from app.core.clock import today
+from app.domain import crops, geo
+from app.store import Doc
+
+LONGEST = 16
+DIGITS = {ord(ch): str(n) for zero in (0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66)
+          for n, ch in enumerate(map(chr, range(zero, zero + 10)))}  # fmt: skip
+SCALE = [
+    (100000, r"lakhs?|lacs?|लाख|লাখ|লক্ষ|லட்சம்|లక్ష|ಲಕ್ಷ|ലക്ഷം|લાખ|ਲੱਖ|ଲକ୍ଷ"),
+    (1000, r"thousand|hazaa?r|hajaa?r|k|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|వేల|ಸಾವಿರ|ആയിരം|હજાર|ਹਜ਼ਾਰ|ହଜାର"),
+    (100, r"hundred|sau|सौ|शे|শো|শ|நூறு|వందలు|వందల|ನೂರು|നൂറ്|સો|ਸੌ|ଶହ"),
+]
+NUMBER = re.compile(
+    rf"(?<![\d.])(\d+(?:\.\d+)?)(?:\s*({'|'.join(unit for _, unit in SCALE)})(?![{LETTER}]))?", re.I
+)  # fmt: skip
+CLAUSE = re.compile(rf"\s*[,;.।|?!]+(?!\d)\s*|\s+(?<![{LETTER}])(?:{'|'.join(JOIN.split())})(?![{LETTER}])\s+", re.I)
+MONTH = re.compile("month|mahin|महीन|महिन|মাস|மாத|నెల|ತಿಂಗಳ|മാസ|મહિન|ਮਹੀਨ|ମାସ", re.I)
+FORMS = {
+    "income support": "pm_kisan",
+    "loan": "kcc",
+    "soil test": "soil_test",
+    "solar pump": "solar_pump",
+    "tractor": "machinery",
+}
+UNDO = re.compile(
+    r"^\s*(?:undo|undo (?:that|it)|(?:undo|remove|delete|cancel) (?:the |my )?last(?: (?:one|thing|entry|task|work|action))?|पिछला (?:वाला )?(?:हटाओ|हटा दो|रद्द करो)|आखिरी (?:वाला )?(?:हटाओ|हटा दो)|take (?:it|that) back|वापस लो|वापस करो|wapas lo|hatao|हटाओ|रद्द करो|काढून टाका|परत घ्या|"
+    r"মুছে দাও|ফিরিয়ে নাও|திரும்ப எடு|நீக்கு|వెనక్కి తీసుకో|తీసేయ్|ಹಿಂದೆ ತೆಗೆದುಕೋ|ತೆಗೆದುಹಾಕು|തിരിച്ചെടുക്കൂ|പാછું લો|પાછું લો|ਵਾਪਸ ਲਓ|ਹਟਾਓ|ଫେରାଇ ନିଅ)\s*[.!।]*\s*$",
+    re.I,
+)
+END = re.compile(
+    r"^\s*(?:(?:ok(?:ay)? )?(?:bye|goodbye|good bye|stop|that's all|thats all)|bas|बस|बाय|थांब|থামো|பை|போதும்|நிறுத்து|ఆపు|చాలు|ನಿಲ್ಲಿಸು|ಸಾಕು|നിർത്തൂ|മതി|બસ|ਬੱਸ|ବନ୍ଦ)\s*[.!।]*\s*$",
+    re.I,
+)
+THANKS = re.compile(
+    r"^\s*(?:thanks?(?: you)?(?: (?:so|very) much)?|dhanyava+d|shukriya|धन्यवाद|शुक्रिया|आभारी? आहे|ধন্যবাদ|நன்றி|ధన్యవాదాలు|ಧನ್ಯವಾದಗಳು|നന്ദി|આભાર|ਧੰਨਵਾਦ|ଧନ୍ୟବାଦ)\s*[.!।]*\s*$",
+    re.I,
+)
+FILL = re.compile(
+    rf"(?<![{LETTER}])(?:please|me|my|to|for|the|a|an|on|at|of|zara|mujhe|muje|मुझे|मला|कृपया|आमाके|আমাকে|எனக்கு|నాకు|ನನಗೆ|എനിക്ക്|મને|ਮੈਨੂੰ|ମୋତେ|"
+    rf"के लिए|ke liye|ko|को|कि|ki|a\.?m\.?|p\.?m\.?)(?![{LETTER}])",
+    re.I,
+)
+HELPER = r"(?:\s+(?:देना|दीजिए|दो|दे|dena|do|de|dijiye|द्या|দিও|দেবেন|દેજો|ਦੇਣਾ|ଦିଅ))?"
+TIME = re.compile(r"(?<!\d)(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)", re.I)
+
+
+@dataclass
+class Match:
+    kind: str
+    actions: list[Doc] = field(default_factory=list)
+
+
+def clean(text: str) -> str:
+    text = text.translate(DIGITS).replace("₹", " ").replace("\u200c", "\u200c")
+    return re.sub(r"\s+", " ", re.sub(r"(?<=\d),(?=\d)", "", text)).strip()
+
+
+def rate(text: str) -> float | None:
+    """The price in an offer such as "20 quintal at 1800": the largest number spoken."""
+    found = numbers(clean(text))
+    return max(value for value, *_ in found) if len(found) > 1 else None
+
+
+def numbers(text: str) -> list[tuple[float, int, int]]:
+    found = []
+    for hit in NUMBER.finditer(text):
+        value = float(hit.group(1))
+        if hit.group(2):
+            value *= next(scale for scale, unit in SCALE if re.fullmatch(unit, hit.group(2), re.I))
+        found.append((value, hit.start(), hit.end()))
+    return found
+
+
+def _plain(text: str) -> str:
+    return text.casefold().replace("\u0901", "\u0902").replace("\u200c", "").replace("\u200d", "")
+
+
+def _day(text: str, past: bool) -> date | None:
+    if has("overmorrow", text):
+        return today() + timedelta(days=-2 if past else 2)
+    if has("yesterday", text) and not (has("tomorrow", text) and not past):
+        return today() - timedelta(days=1)
+    if has("tomorrow", text):
+        return today() + timedelta(days=-1 if past else 1)
+    if has("today", text):
+        return today()
+    plain = _plain(text)
+    for index, names in enumerate(MONTHS, 1):
+        month = "|".join(re.escape(n) + (rf"(?![{LETTER}])" if len(n) < 4 else "") for n in _plain(names).split())
+        hit = re.search(
+            rf"(?<!\d)(\d{{1,2}})(?!\d)[^\d]{{0,6}}(?:{month})|(?:{month})[^\d]{{0,4}}(\d{{1,2}})(?!\d)", plain
+        )
+        if hit:
+            with suppress(ValueError):
+                when = date(today().year, index, int(hit.group(1) or hit.group(2)))
+                far = timedelta(days=60)
+                if past and when > today():
+                    when = when.replace(year=when.year - 1)
+                if not past and when < today() - far:
+                    when = when.replace(year=when.year + 1)
+                return when
+    for index, names in enumerate(WEEKDAYS):
+        if any(re.search(rf"(?<![{LETTER}]){re.escape(name)}", plain) for name in _plain(names).split()):
+            ahead = (index - today().weekday()) % 7
+            return today() - timedelta(days=(7 - ahead) % 7) if past else today() + timedelta(days=ahead)
+    return None
+
+
+def _clock(text: str) -> tuple[str, str]:
+    """The time asked for and the text without it."""
+    hit = TIME.search(text)
+    if hit:
+        hour = int(hit.group(1)) % 12 + (12 if hit.group(3).lower().startswith("p") else 0)
+        return f"{hour:02d}:{int(hit.group(2) or 0):02d}", text[: hit.start()] + " " + text[hit.end() :]
+    part = next((name for name in ("morning", "noon", "evening", "night") if has(name, text)), "")
+    clock = tables()[0]["oclock"].search(text)
+    if clock:
+        before = re.search(r"(\d{1,2})(?::(\d{2}))?\s*$", text[: clock.start()])
+        if before and int(before.group(1)) < 24:
+            hour = int(before.group(1))
+            if (
+                hour < 12
+                and part in ("noon", "evening", "night")
+                and not (part == "night" and hour < 4)
+                or not part
+                and hour < 5
+            ):
+                hour += 12
+            rest = text[: before.start()] + " " + text[clock.end() :]
+            return f"{hour:02d}:{int(before.group(2) or 0):02d}", rest
+    at = re.search(r"\bat (\d{1,2})(?::(\d{2}))?(?!\d)(?!\s*(?:rs|rupee|per))", text, re.I)
+    if at and int(at.group(1)) < 24:
+        hour = int(at.group(1)) + (12 if part in ("noon", "evening", "night") and int(at.group(1)) < 12 else 0)
+        return f"{hour % 24:02d}:{int(at.group(2) or 0):02d}", text[: at.start()] + " " + text[at.end() :]
+    return {"morning": "07:00", "noon": "14:00", "evening": "18:00", "night": "20:00"}.get(part, ""), text
+
+
+def _undated(text: str) -> str:
+    """The text without weekday names and dates such as "2 January"."""
+    days = "|".join(re.escape(name) for names in WEEKDAYS for name in names.split())
+    months = "|".join(re.escape(name) for names in MONTHS for name in names.split() if len(name) > 3)
+    after = rf"[{LETTER}\u200c\u200d]*(?:\s+(?:को|ko|दिन|ਨੂੰ|ਦਿਨ|ଦିନ|দিন|రోజు|ದಿನ|के दिन))?"
+    text = re.sub(rf"(?<![{LETTER}])(?:on |next |this )?(?:{days}){after}", " ", text, flags=re.I)
+    return re.sub(
+        rf"(?:on )?(?:\d{{1,2}}\s*(?:{months}){after}|(?:{months}){after}\s*\d{{1,2}})", " ", text, flags=re.I
+    )
+
+
+def _title(text: str) -> str:
+    for name in ("remind", "today", "tomorrow", "overmorrow", "daily", "morning", "noon", "evening", "night"):
+        text = re.sub(
+            rf"(?:{tables()[0][name].pattern})[{LETTER}]*{HELPER if name == 'remind' else ''}", " ", text, flags=re.I
+        )
+    text = re.sub(r"\s+", " ", text).strip(" ,.-।?!")
+    before = None
+    edge = re.compile(rf"^(?:{FILL.pattern})\s*|\s*(?:{FILL.pattern})$", re.I)
+    while before != text:
+        before, text = text, edge.sub("", text).strip(" ,.-।?!")
+    return text[:1].upper() + text[1:]
+
+
+def _place(text: str) -> str:
+    hit = re.search(r"\b(?:in|at|near|from)\s+([a-z]+(?:\s[a-z]+)?)", text, re.I)
+    for name in (hit.group(1), hit.group(1).split()[0]) if hit else ():
+        if geo.town(name):
+            return name
+    for word in re.findall(r"[A-Za-z]{4,}", text):
+        if word[0].isupper() and geo.town(word) and not crops.resolve(word):
+            return word
+    return ""
+
+
+def _money(text: str, amounts: list[tuple[float, int, int]], grown: list[str]) -> Doc | None:
+    sold = has("sold", text)
+    spent, got = has("spent", text), has("got", text)
+    if (sold or spent or got) and has("ask", text):
+        return None
+    when = _day(text, past=True)
+    day = {"day": when.isoformat()} if when else {}
+    if sold and len(grown) == 1:
+        weigh = [n for n in amounts if tables()[0]["quintal"].match(text[n[2] :].lstrip())]
+        kilos = [n for n in amounts if tables()[0]["kg"].match(text[n[2] :].lstrip())]
+        prices = [n for n in amounts if n not in weigh + kilos]
+        if len(prices) != 1 or len(weigh) + len(kilos) > 1:
+            return None
+        price, quantity = prices[0][0], (weigh + kilos)[0][0] if weigh + kilos else None
+        each = bool(quantity) and (has("each", text) or price < 15000 and quantity > 3 and price / quantity < 700)
+        if not quantity or not each:
+            return {"type": "add_money", "kind": "income", "amount": price, "category": "sale", "crop": grown[0], **day}
+        unit = "quintal" if weigh else "kg"
+        return {
+            "type": "add_money", "kind": "income", "amount": round(price * quantity), "category": "sale", "crop": grown[0],
+            "note": f"{quantity:g} {unit} × ₹{price:g}", **day,
+        }  # fmt: skip
+    if len(amounts) != 1 or amounts[0][0] < 10 or sold or spent == got and not spent:
+        return None
+    if spent:
+        kinds = pick(1, text)
+        if not kinds and not grown and len(text.split()) > 5:
+            return None
+        return {
+            "type": "add_money", "kind": "expense", "amount": amounts[0][0], "category": kinds[0] if kinds else "other",
+            **({"crop": grown[0]} if len(grown) == 1 else {}), **day,
+        }  # fmt: skip
+    return {
+        "type": "add_money", "kind": "income", "amount": amounts[0][0], "category": "sale" if grown else "other",
+        **({"crop": grown[0]} if len(grown) == 1 else {}), **day,
+    }  # fmt: skip
+
+
+def understand(text: str) -> list[Doc] | None:
+    """Actions for one plain clause, or None when it needs real thought."""
+    size = len(text.split())
+    if not size or size > LONGEST or has("listing", text) and not has("page", text):
+        return None
+    grown, amounts = crops.mentioned(text), numbers(text)
+    one = {"crop": grown[0]} if len(grown) == 1 else {}
+    if has("whereami", text) and size <= 12:
+        return [{"type": "where_am_i"}]
+    if has("trust", text) and size <= 14:
+        return [{"type": "show_trust"}]
+    if has("sample", text) and size <= 12:
+        if has("remove", text):
+            return [{"type": "clear_samples"}]
+        kinds = [name for name in pick(2, text) if name in ("market", "calendar", "diary", "money", "crops", "alerts")]
+        what = {"calendar": "tasks", "market": "market"}.get(kinds[0], kinds[0]) if len(kinds) == 1 else ""
+        return [{"type": "add_samples", "what": what or "all", "count": int(amounts[0][0]) if amounts else 3}]
+    if has("remove", text) or has("share", text) or has("move", text):
+        return None
+    if has("remind", text) and amounts and has("spent", text):
+        return None
+    if has("remind", text):
+        clock, rest = _clock(text)
+        title = _title(_undated(rest))
+        if len(title) < 3 or re.search(r"\d+\s*(?:days?|din|दिन|weeks?|hours?|minutes?|घंटे|मिनट)", text, re.I):
+            return None
+        when = _day(text, past=False) or today()
+        repeat = {"repeat": "daily"} if has("daily", text) else {}
+        return [{"type": "add_task", "title": title, "day": when.isoformat(), "time": clock or None, **repeat, **one}]
+    if has("diary", text) and not (has("open", text) and size <= 5):
+        return None
+    if has("not", text) and not has("ask", text):
+        return None
+    tongues = pick(4, text)
+    if len(tongues) == 1 and size <= 6 and not grown and not amounts:
+        return [{"type": "set_language", "language": tongues[0]}]
+    if has("camera", text) and size <= 8:
+        return [{"type": "open_camera"}]
+    if has("history", text) and not (grown and has("price", text)):
+        return None
+    if has("open", text) and not grown and size <= 7 and not amounts:
+        found = pick(2, text)
+        return [{"type": "open_screen", "screen": found[0]}] if len(found) == 1 else None
+    if grown and amounts and (has("alert", text) or has("if", text)) and (has("above", text) or has("below", text)):
+        side = "below" if has("below", text) else "above"
+        if len(grown) == 1 and len(amounts) == 1 and amounts[0][0] >= 100:
+            return [{"type": "price_alert", **one, "price": amounts[0][0], "direction": side}]
+        return None
+    if has("alert", text) and (has("above", text) or has("below", text)):
+        return None
+    if has("grow", text) and not grown and not amounts and size <= 10:
+        return [{"type": "what_to_grow"}]
+    if has("ledger", text) and not amounts and size <= 9 and not has("sell", text):
+        spent = pick(1, text)
+        only = {"category": spent[0]} if len(spent) == 1 else {}
+        return [{"type": "show_money", **one, **only, **({"days": 30} if MONTH.search(text) else {})}]
+    if amounts and (has("spent", text) or has("sold", text) or has("got", text)):
+        entry = _money(text, amounts, grown)
+        return [entry] if entry else None
+    if amounts and len(grown) == 1 and has("harvested", text) and len(amounts) == 1:
+        unit = "kg" if has("kg", text) else "quintal" if has("quintal", text) else ""
+        when = _day(text, past=True) or today()
+        return (
+            [{"type": "add_harvest", **one, "quantity": amounts[0][0], "unit": unit, "day": when.isoformat()}]
+            if unit
+            else None
+        )
+    if (
+        len(grown) == 1
+        and has("sowed", text)
+        and not has("ask", text)
+        and not re.search(r"ago|पहले|आधी|before", text, re.I)
+    ):
+        when = _day(text, past=True)
+        land = [n[0] for n in amounts if tables()[0]["acre"].match(text[n[2] :].lstrip())]
+        dated = 1 if re.search(r"\d", text) and any(n in text.casefold() for m in MONTHS for n in m.split()) else 0
+        if when and len(amounts) - dated == len(land):
+            return [{"type": "start_crop", **one, "sown": when.isoformat(), **({"acres": land[0]} if land else {})}]
+        return None
+    if has("form", text) and not amounts and size <= 12:
+        wanted = next((FORMS[name] for name in pick(3, text) if name in FORMS), None)
+        return [{"type": "fill_form", "form": wanted}] if wanted else None
+    if has("scheme", text):
+        needs = pick(3, text)
+        return [{"type": "find_scheme", "query": needs[0] if needs else ""}] if len(needs) <= 1 and size <= 12 else None
+    if amounts and not has("price", text):
+        return None
+    if has("helpline", text):
+        return [{"type": "helpline", "topic": text[:80]}] if size <= 8 else None
+    if has("price", text) and (has("weather", text) or has("rain", text)):
+        return None
+    if has("price", text) and not has("if", text):
+        if not grown or len(grown) > 4 or has("sell", text) and has("where", text):
+            return [{"type": "sell_advice", **one}] if one else None
+        place = _place(text)
+        return [{"type": "show_price", "crop": crop, **({"place": place} if place else {})} for crop in grown]
+    if one and has("sell", text) and has("where", text):
+        return [{"type": "sell_advice", **one}]
+    if has("spray", text) and (has("ask", text) or has("where", text) or has("tomorrow", text)) and size <= 10:
+        return [{"type": "spray_time"}]
+    if (has("weather", text) or has("rain", text)) and size <= 10 and not grown:
+        return [{"type": "show_weather"}]
+    if has("water", text) and has("ask", text) and size <= 11:
+        return [{"type": "water_need", **one}]
+    if has("fertiliser", text) and one and has("ask", text) and size <= 11:
+        return [{"type": "fertiliser_dose", **one}]
+    if has("stage", text) and size <= 9:
+        return [{"type": "show_crop", **one}]
+    return None
+
+
+def _shared(clauses: list[str], found: list[list[Doc] | None]) -> list[list[Doc] | None]:
+    """Let "wheat and onion price" and "500 on diesel" borrow the verb of the clause next to them."""
+    for index, part in enumerate(clauses):
+        if found[index] or len(part.split()) > 5:
+            continue
+        near = next((found[i][-1] for i in (index - 1, index + 1) if 0 <= i < len(found) and found[i]), None)
+        grown, amounts, kinds = crops.mentioned(part), numbers(part), pick(1, part)
+        if near and near["type"] == "show_price" and grown and not amounts:
+            place = {"place": near["place"]} if near.get("place") else {}
+            found[index] = [{"type": "show_price", "crop": crop, **place} for crop in grown]
+        elif (
+            near
+            and near["type"] == "add_money"
+            and near["kind"] == "expense"
+            and len(amounts) == 1
+            and amounts[0][0] >= 10
+            and kinds
+        ):
+            found[index] = [{"type": "add_money", "kind": "expense", "amount": amounts[0][0], "category": kinds[0]}]
+    return found
+
+
+def match(text: str, waiting: bool) -> Match | None:
+    reply = words.answer(text)
+    if waiting and reply is not None:
+        return Match("yes" if reply else "no")
+    if UNDO.match(text):
+        return Match("undo", [{"type": "undo_last"}])
+    if THANKS.match(text):
+        return Match("welcome")
+    if END.match(text):
+        return Match("bye", [{"type": "end_talk"}])
+    text = clean(text)
+    clauses = [part for part in CLAUSE.split(text) if part and part.strip()]
+    if len(clauses) > 1:
+        found = _shared(clauses, [understand(part) for part in clauses])
+        if all(found):
+            return Match("work", [action for part in found for action in part or []])
+        if any(found):
+            return None
+    actions = understand(text)
+    if actions and {action["type"] for action in actions} == {"show_price"} and has("weather", text):
+        actions = [*actions, {"type": "show_weather"}]
+    return Match("work", actions) if actions else None
+
+
+def rescue(text: str) -> list[Doc]:
+    """The clauses that were clear, for when the model gives nothing."""
+    parts = [part for part in CLAUSE.split(clean(text)) if part and part.strip()]
+    found = [action for part in parts for action in understand(part) or []]
+    grown = crops.mentioned(clean(text))
+    if (
+        len(grown) == 1
+        and has("sowed", text)
+        and not has("ask", text)
+        and not any(a["type"] == "start_crop" for a in found)
+    ):
+        sown = _day(clean(text), past=True) or today()
+        found.append({"type": "start_crop", "crop": grown[0], "sown": sown.isoformat()})
+    if found:
+        return found
+    text = clean(text)
+    return [{"type": "show_price", "crop": crop} for crop in crops.mentioned(text)[:3]] if has("price", text) else []

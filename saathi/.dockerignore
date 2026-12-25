@@ -1,0 +1,11 @@
+**/node_modules
+**/.venv
+**/__pycache__
+web/android
+web/dist
+**/.env
+**/.git
+backend/tests
+**/*.db-shm
+**/*.db-wal
+backend/data

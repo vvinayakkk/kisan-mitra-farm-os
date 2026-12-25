@@ -1,0 +1,155 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { api, forget, setToken, useData } from './lib/api'
+import { english, fmt, loadStrings, loadWords, type Strings } from './lib/i18n'
+import { signOutPhone } from './lib/phoneAuth'
+import { read, write } from './lib/storage'
+import type { AppConfig, CropInfo, Home, Profile } from './lib/types'
+
+export type Route =
+  | 'home' | 'market' | 'price' | 'land' | 'mark' | 'crops' | 'calendar' | 'diary' | 'money' | 'weather' | 'doctor' | 'schemes' | 'forms'
+  | 'exchange' | 'alerts' | 'tools' | 'profile'
+export type Overlay = 'voice' | 'chat' | null
+export interface Place { route: Route; crop?: string; view?: string }
+
+interface App {
+  t: Strings
+  tr: (text: string | undefined | null) => string
+  language: string
+  setLanguage: (code: string) => void
+  config: AppConfig | null
+  profile: Profile | null
+  setProfile: (profile: Profile) => void
+  token: string | null
+  signIn: (token: string, user: Profile) => void
+  signOut: () => void
+  home: Home | null
+  refresh: () => Promise<void>
+  crops: CropInfo[]
+  cropName: (id?: string | null) => string
+  place: Place
+  go: (route: Route, extra?: Omit<Place, 'route'>) => void
+  back: () => void
+  overlay: Overlay
+  show: (overlay: Overlay) => void
+  toast: (text: string) => void
+  message: string
+  touring: boolean
+  setTouring: (on: boolean) => void
+}
+
+const Context = createContext<App | null>(null)
+
+export function useApp(): App {
+  const value = useContext(Context)
+  if (!value) throw new Error('App state is missing')
+  return value
+}
+
+const deviceLanguage = () => {
+  const code = navigator.language.split('-')[0]
+  return ['hi', 'mr', 'bn', 'ta', 'te', 'kn', 'ml', 'gu', 'pa'].includes(code) ? `${code}-IN` : code === 'or' ? 'od-IN' : 'en-IN'
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [token, setTokenState] = useState<string | null>(() => read('km.token', null))
+  const [profile, setProfileState] = useState<Profile | null>(() => read('km.profile', null))
+  const [language, setLanguageState] = useState<string>(() => read('km.language', null) ?? deviceLanguage())
+  const [t, setStrings] = useState<Strings>(english)
+  const [words, setWords] = useState<Record<string, string>>({})
+  const [place, setPlace] = useState<Place>({ route: 'home' })
+  const [overlay, setOverlay] = useState<Overlay>(null)
+  const [message, setMessage] = useState('')
+  const [touring, setTouring] = useState(false)
+  const timer = useRef(0)
+  const { data: config } = useData<AppConfig>('/config')
+  const { data: crops } = useData<CropInfo[]>('/crops')
+  const { data: home, reload } = useData<Home>(token ? '/home' : null)
+
+  const setProfile = useCallback((next: Profile) => {
+    setProfileState(next)
+    write('km.profile', next)
+  }, [])
+
+  useEffect(() => {
+    if (home?.profile) setProfile(home.profile)
+  }, [home?.profile, setProfile])
+
+  useEffect(() => {
+    let live = true
+    document.documentElement.lang = language
+    void loadStrings(language).then((next) => live && setStrings(next)).catch(() => undefined)
+    void loadWords(language).then((next) => live && setWords(next)).catch(() => undefined)
+    return () => { live = false }
+  }, [language])
+
+  const setLanguage = useCallback((code: string) => {
+    setLanguageState(code)
+    write('km.language', code)
+    if (read('km.token', null)) void api.patchMe({ language: code }).then(setProfile).catch(() => undefined)
+  }, [setProfile])
+
+  const signOut = useCallback(() => {
+    signOutPhone(config?.firebase ?? null)
+    setToken(null)
+    setTokenState(null)
+    setProfileState(null)
+    write('km.profile', null)
+    forget()
+    setOverlay(null)
+    setPlace({ route: 'home' })
+  }, [config?.firebase])
+
+  useEffect(() => { setToken(read('km.token', null), signOut) }, [signOut])
+
+  const signIn = useCallback((next: string, user: Profile) => {
+    setToken(next)
+    setTokenState(next)
+    setProfile(user)
+    if (user.language !== language) void api.patchMe({ language }).then(setProfile).catch(() => undefined)
+  }, [language, setProfile])
+
+  const stateRef = useRef({ place, overlay })
+  stateRef.current = { place, overlay }
+  const move = useCallback((next: { place: Place; overlay: Overlay }, push = true) => {
+    setPlace(next.place)
+    setOverlay(next.overlay)
+    if (push) history.pushState(next, '')
+    if (next.place !== stateRef.current.place) window.scrollTo(0, 0)
+  }, [])
+  const go = useCallback((route: Route, extra: Omit<Place, 'route'> = {}) => move({ place: { route, ...extra }, overlay: null }), [move])
+  const show = useCallback((next: Overlay) => {
+    if (next === stateRef.current.overlay) return
+    move({ place: stateRef.current.place, overlay: next })
+  }, [move])
+  const back = useCallback(() => {
+    if (history.state?.place) history.back()
+    else move({ place: { route: 'home' }, overlay: null }, false)
+  }, [move])
+  useEffect(() => {
+    const pop = (event: PopStateEvent) => move(event.state?.place ? event.state : { place: { route: 'home' }, overlay: null }, false)
+    window.addEventListener('popstate', pop)
+    return () => window.removeEventListener('popstate', pop)
+  }, [move])
+
+  const toast = useCallback((text: string) => {
+    setMessage(text)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setMessage(''), 2600)
+  }, [])
+
+  const byId = useMemo(() => new Map((crops ?? []).map((crop) => [crop.id, crop])), [crops])
+  const cropName = useCallback((id?: string | null) => {
+    const crop = byId.get(id ?? '')
+    if (!crop) return id ? id[0].toUpperCase() + id.slice(1) : ''
+    return crop.names[language.split('-')[0]]?.[0] ?? crop.name.replace(/ \(.*/, '')
+  }, [byId, language])
+  const tr = useCallback((text: string | undefined | null) => (text ? words[text] ?? text : ''), [words])
+
+  const value = useMemo<App>(() => ({
+    t, tr, language, setLanguage, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
+    place, go, back, overlay, show, toast, message, touring, setTouring,
+  }), [t, tr, language, setLanguage, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
+  return <Context.Provider value={value}>{children}</Context.Provider>
+}
+
+export { fmt }

@@ -1,0 +1,109 @@
+{
+ "note": "Rs per quintal. 'rice' is paddy common; 'cotton' is medium staple; 'jowar' is hybrid.",
+ "kharif": {
+  "season": "2026-27",
+  "announced": "2026-05-13",
+  "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2260617",
+  "prices": {
+   "rice": 2441,
+   "jowar": 4023,
+   "bajra": 2900,
+   "ragi": 5205,
+   "maize": 2410,
+   "tur": 8450,
+   "moong": 8780,
+   "urad": 8200,
+   "groundnut": 7517,
+   "sunflower": 8343,
+   "soybean": 5708,
+   "sesame": 10346,
+   "cotton": 8267
+  },
+  "variants": {
+   "rice_grade_a": 2461,
+   "jowar_maldandi": 4073,
+   "cotton_long_staple": 8667
+  },
+  "previous": {
+   "season": "2025-26",
+   "prices": {
+    "rice": 2369,
+    "jowar": 3699,
+    "bajra": 2775,
+    "ragi": 4886,
+    "maize": 2400,
+    "tur": 8000,
+    "moong": 8768,
+    "urad": 7800,
+    "groundnut": 7263,
+    "sunflower": 7721,
+    "soybean": 5328,
+    "sesame": 9846,
+    "cotton": 7710
+   }
+  }
+ },
+ "rabi": {
+  "season": "2027-28",
+  "announced": "2026-09-30",
+  "source_url": "https://www.pib.gov.in/PressReleasepage.aspx?PRID=2316941&reg=48&lang=1",
+  "prices": {
+   "wheat": 2610,
+   "barley": 2286,
+   "gram": 5958,
+   "masoor": 7390,
+   "mustard": 6613
+  },
+  "previous": {
+   "season": "2026-27",
+   "prices": {
+    "wheat": 2585,
+    "barley": 2150,
+    "gram": 5875,
+    "masoor": 7000,
+    "mustard": 6200
+   },
+   "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2173566"
+  }
+ },
+ "jute": {
+  "season": "2026-27",
+  "prices": {
+   "jute": 5925
+  },
+  "previous": {
+   "season": "2025-26",
+   "prices": {
+    "jute": 5650
+   }
+  },
+  "source_url": "https://www.narendramodi.in/cabinet-approves-minimum-support-prices-for-raw-jute-for-2026-27-season"
+ },
+ "copra": {
+  "season": "2027",
+  "prices": {
+   "milling": 12428,
+   "ball": 12917
+  },
+  "previous": {
+   "season": "2026",
+   "prices": {
+    "milling": 12027,
+    "ball": 12500
+   }
+  },
+  "source_url": "https://newsonair.gov.in/cabinet-approves-msp-for-copra-for-2027-season/",
+  "note": "MSP is for copra (dried kernel), not whole coconut"
+ },
+ "frp": {
+  "crop": "sugarcane",
+  "season": "2026-27",
+  "frp": 365,
+  "basic_recovery_pct": 10.25,
+  "previous": {
+   "season": "2025-26",
+   "frp": 355
+  },
+  "source_url": "https://www.narendramodi.in/cabinet-approves-fair-and-remunerative-price-of-rs-365-qtl-for-sugarcane-farmers-for-season-2026-27"
+ }
+}
