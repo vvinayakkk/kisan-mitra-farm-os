@@ -352,7 +352,7 @@ class Turn:
             telling = True
             facts = [f"{fact.split(':')[0]}, how it moved. Since {fact.split(' Since ')[1]}" for fact in facts]
             facts.append("Say how far it moved from then to now; if asked why, give the likely reason as a usual one")
-        if lines and not telling and any(spoken.dated(r.card) for r in results if r.card):
+        if lines and not telling and any(spoken.plainly(r.card) for r in results if r.card):
             async for event in self._say(lines):
                 yield event
             return

@@ -117,6 +117,11 @@ def _managed(card: Doc, language: str) -> list[str]:
     return []
 
 
+def plainly(card: Doc) -> bool:
+    """Replies the model may not reword: it would call an old price today's, or name a disease nobody matched."""
+    return dated(card) or card["kind"] == "symptoms" and not card["data"]["rows"][0].get("sure")
+
+
 def dated(card: Doc) -> bool:
     """True when the price on a card is from an earlier day, so the reply must not call it today's."""
     data = card["data"]
