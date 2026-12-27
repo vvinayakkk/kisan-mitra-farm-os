@@ -12,6 +12,7 @@ import { fmt, useApp } from '../state'
 import { Donut, PriceChart, Ring } from './Charts'
 import { Paper } from './Paper'
 import { Change, Source } from './Ui'
+import { Show } from '../world/Show'
 import { Details, FileCard, LandScene, listTitle, Offers, PlantCamera, Rows } from './VoiceCards'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -83,7 +84,7 @@ export function Trust({ row, open }: { row: Json; open?: boolean }) {
   </details>
 }
 
-function Body({ card }: { card: Card }): ReactNode {
+function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
   const { t, tr, language, cropName, go, home } = useApp()
   const d = card.data
   switch (card.kind) {
@@ -112,7 +113,7 @@ function Body({ card }: { card: Card }): ReactNode {
     </>
     case 'diary': return <Head image={'file'} title={d.text} note={[d.crop && cropName(d.crop), dayText(d.day, language)].filter(Boolean).join(' · ')} />
     case 'harvest': return <Head image={'basket'} title={`${cropName(d.crop)} · ${d.qty} ${tr(d.unit)}`} note={d.worth ? fmt(t.worthAt, { price: rupee(d.worth), name: mandi(d.quote.name) }) : dayText(d.day, language)} />
-    case 'wallet': return <>
+    case 'ledger': case 'wallet': return <>
       <Head image={'wallet'} title={d.crop ? cropName(d.crop) : t.moneyTitle} note={fmt(t.lastDays, { n: d.days })} />
       <div className="figures"><Figure value={short(d.income)} label={t.income} /><Figure value={short(d.expense)} label={t.expense} /><Figure value={short(d.profit)} label={t.profit} tone={d.profit < 0 ? 'down' : 'up'} /></div>
       {d.categories.length > 0 && <Donut label={t.expense} centre={short(d.expense)} rows={d.categories.map((c: Json) => ({ ...c, text: t[`cat_${c.name}` as 'cat_seed'] ?? c.name }))} />}
@@ -195,7 +196,7 @@ function Body({ card }: { card: Card }): ReactNode {
       <div className="figures">{Object.entries(d.totals as Record<string, number>).map(([name, n]) => <Figure key={name} value={String(n)} label={t[COLLECTION[name] ?? 'colEntries']} />)}</div>
       {!d.removed && <p className="tiny">{t.sampleNote}</p>}
     </>
-    case 'visual': return <><Head image={hintArt(d.title)} title={d.title} /><div className={`visual ${d.style}`}>{d.items.map((item: Json, i: number) => <div key={i}>{d.style === 'steps' || hintArt(`${item.icon} ${item.label} ${item.note}`) === 'idea' ? <span className="rank">{i + 1}</span> : <Glyph of={hintArt(`${item.icon} ${item.label} ${item.note}`)} />}<div><b>{item.label}</b>{item.note && <small>{item.note}</small>}</div></div>)}</div></>
+    case 'visual': return <><Head image={hintArt(d.title)} title={d.title} />{!stage && <div className="visual">{d.items.map((item: Json, i: number) => <div key={i}><span className="rank">{i + 1}</span><div><b>{item.label}</b>{item.note && <small>{item.note}</small>}</div></div>)}</div>}</>
     default: return <Head image={'idea'} title={d.title ?? card.kind} />
   }
 }
@@ -219,14 +220,16 @@ export function SprayStrip({ hours, windows }: { hours: Json[]; windows: Json[] 
 
 const SAVED = new Set(['alert', 'task', 'done', 'money', 'diary', 'harvest', 'crop', 'form', 'listing', 'removed', 'offers'])
 
-export function FarmCard({ card }: { card: Card }) {
+/** `stage` adds the 3D drawing on top; only the newest card on the voice screen has it, so one drawing runs at a time. */
+export function FarmCard({ card, stage }: { card: Card; stage?: boolean }) {
   const { t } = useApp()
   const voice = useVoice()
   const [busy, setBusy] = useState(false)
   const act = async (step: 'confirm' | 'undo' | 'dismiss') => { setBusy(true); await voice.decide(card, step); setBusy(false) }
   return (
     <article className={`fcard k-${card.kind} ${card.status}`}>
-      <Kind.Provider value={card.kind}><Body card={card} /></Kind.Provider>
+      {stage && <Show card={card} big />}
+      <Kind.Provider value={card.kind}><Body card={card} stage={stage} /></Kind.Provider>
       {card.status === 'waiting' && <footer><button className="btn soft sm" disabled={busy} onClick={() => void act('dismiss')}><X size={16} />{t.no}</button><button className="btn sm grow" disabled={busy} onClick={() => void act('confirm')}><Check size={16} />{t.postIt}</button></footer>}
       {card.status === 'done' && SAVED.has(card.kind) && card.undo?.length > 0 && <footer className="quiet"><span><Check size={14} />{t.saved}</span><button disabled={busy} onClick={() => void act('undo')}><RotateCcw size={14} />{t.undo}</button></footer>}
       {(card.status === 'undone' || card.status === 'dismissed') && <footer className="quiet"><span>{t.takenBack}</span></footer>}

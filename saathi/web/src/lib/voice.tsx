@@ -33,6 +33,10 @@ interface Voice {
   putCard: (card: Card) => void
   decide: (card: Card, step: 'confirm' | 'undo' | 'dismiss') => Promise<void>
   latency: number | null
+  /** The part of a card being talked about right now, counted from 0; -1 for none. */
+  focus: { card: string; part: number }
+  /** What the helper says while the answer is being made. */
+  lead: string
   clear: () => void
 }
 
@@ -57,14 +61,25 @@ function pageWords(): string {
   return [notes && `Message shown now: ${notes}`, [...new Set(parts)].join(' | ').slice(0, cards ? 500 : 1500), cards && `On the voice screen: ${cards.slice(0, 900)}`].filter(Boolean).join(' | ')
 }
 
+/** The parts of the drawing on the screen, so "explain this" is about them and it stays there. */
+function shownParts(): string[] {
+  const card = [...document.querySelectorAll<HTMLElement>('.voice-cards .fcard, .chat-log .fcard')].at(-1)
+  if (!card) return []
+  const parts = [...card.querySelectorAll<HTMLElement>('[data-part]')].map((node) => node.dataset.part ?? '')
+  return (parts.length ? parts : [...card.children].map((node) => (node as HTMLElement).innerText.replace(/\s+/g, ' ').trim())).filter(Boolean).slice(0, 14)
+}
+
 export function VoiceProvider({ children }: { children: ReactNode }) {
   const app = useApp()
-  const { t, language, token, refresh, toast } = app
+  const { language, token, refresh, toast } = app
   const [phase, setPhase] = useState<Phase>('idle')
   const [level, setLevel] = useState(0)
   const [items, setItems] = useState<Item[]>([])
   const [active, setActive] = useState(false)
   const [form, setForm] = useState('')
+  const [focus, setFocus] = useState({ card: '', part: -1 })
+  const [lead, setLead] = useState('')
+  const talk = useRef<{ card: string; parts: Map<number, number> }>({ card: '', parts: new Map() })
   const [latency, setLatency] = useState<number | null>(null)
   const { data: past } = useData<Voice['past']>(token ? '/messages' : null)
   const recorder = useRef(new VoiceRecorder())
@@ -76,8 +91,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const ending = useRef(false)
   const turnRef = useRef<(input: { text?: string; step?: number; before?: string }) => Promise<void>>(async () => undefined)
   const listenRef = useRef<() => void>(() => undefined)
-  const latest = useRef({ app, form })
-  latest.current = { app, form }
+  const latest = useRef({ app, form, items })
+  latest.current = { app, form, items }
   player.current.language = language
 
   const add = useCallback((item: Item) => setItems((list) => [...list, item].slice(-80)), [])
@@ -152,16 +167,23 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     let more = false
     let work: Promise<string[]> = Promise.resolve([])
     if (input.text && !input.step) add({ id: key(), kind: 'user', text: input.text })
-    if (input.audio) window.setTimeout(() => run.current === mine && !words && player.current.playFiller(), 700)
+    const seen = latest.current.items.findLast((item) => item.kind === 'card')
+    talk.current = { card: seen?.kind === 'card' ? seen.card.id : '', parts: new Map() }
+    setLead('')
     try {
       const { app, form } = latest.current
       const speak = handsFree.current
-      const stream = streamTurn({ ...input, language: app.language, speak, screen: app.overlay ?? app.place.route, form, crop: app.place.crop, seen: pageWords(), page: app.place.route, controls: JSON.stringify(readControls()) }, control.signal)
+      const stream = streamTurn({ ...input, language: app.language, speak, screen: app.overlay ?? app.place.route, form, crop: app.place.crop, seen: pageWords(), page: app.place.route, controls: JSON.stringify(readControls()), shown: JSON.stringify(shownParts()) }, control.signal)
       for await (const event of stream) {
         if (run.current !== mine) return
         if (event.type === 'transcript' && event.text) said = event.text
         if (event.type === 'transcript' && !input.text && event.text) add({ id: key(), kind: 'user', text: event.text })
+        if (event.type === 'lead') {
+          setLead(event.text)
+          if (speak) void player.current.lead(event.audio)
+        }
         if (event.type === 'card') {
+          setFocus({ card: '', part: -1 })
           changed = true
           haptic.success()
           putCard(event.card)
@@ -175,6 +197,10 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           if (!words) setLatency(Math.round(performance.now() - began))
           words = `${words} ${event.text}`.trim()
           const text = words
+          if (event.part) {
+            talk.current.parts.set(event.index, event.part - 1)
+            if (!speak) setFocus({ card: talk.current.card, part: event.part - 1 })
+          }
           if (speak) player.current.text(event.index, event.text)
           setItems((list) => list.some((item) => item.id === reply)
             ? list.map((item) => (item.id === reply ? { id: reply, kind: 'mitra', text } : item))
@@ -251,7 +277,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const now = player.current
     const mic = recorder.current
-    now.onStart = () => setPhase('speaking')
+    now.onStart = () => { setPhase('speaking'); setLead('') }
+    now.onSegment = (index) => { const part = talk.current.parts.get(index); if (part !== undefined) setFocus({ card: talk.current.card, part }) }
     now.onIdle = after
     return () => {
       now.reset()
@@ -259,17 +286,6 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       abort.current?.abort()
     }
   }, [after])
-
-  useEffect(() => {
-    if (!active || !app.config?.voice.tts) return
-    let live = true
-    void Promise.allSettled([t.fillerA, t.fillerB].map((line) => api.speak(line, language))).then(async (found) => {
-      const urls = found.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
-      if (live) await player.current.loadFillers(language, urls).catch(() => undefined)
-      urls.forEach((url) => URL.revokeObjectURL(url))
-    })
-    return () => { live = false }
-  }, [active, language, t.fillerA, t.fillerB, app.config?.voice.tts])
 
   const begin = useCallback((seed?: string) => {
     if (active && !seed) return
@@ -342,7 +358,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => { stop(); setItems([]) }, [stop])
 
   const value = useMemo<Voice>(() => ({
-    phase, level, items, past: past ?? [], active, form, setForm, begin, end, tap, send, tell, putCard, decide, latency, clear,
-  }), [phase, level, items, past, active, form, begin, end, tap, send, tell, putCard, decide, latency, clear])
+    phase, level, items, past: past ?? [], active, form, setForm, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead,
+  }), [phase, level, items, past, active, form, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

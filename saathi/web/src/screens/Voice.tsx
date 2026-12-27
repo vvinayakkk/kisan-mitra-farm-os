@@ -18,11 +18,13 @@ function useClock() {
 
 export function Voice() {
   const { t, show, place } = useApp()
-  const { phase, level, items, end, tap } = useVoice()
+  const { phase, level, items, end, tap, lead } = useVoice()
   const clock = useClock()
   const said = items.findLast((item) => item.kind === 'user')
   const from = said ? items.indexOf(said) : 0
-  const cards = items.slice(from).filter((item) => item.kind === 'card')
+  const drawn = items.slice(from).some((item) => item.kind === 'card')
+  const older = drawn ? from : items.findLastIndex((item, i) => item.kind === 'user' && i < items.findLastIndex((row) => row.kind === 'card'))
+  const cards = items.slice(Math.max(0, older)).filter((item) => item.kind === 'card')
   const quote = items.slice(from).findLast((item) => item.kind === 'mitra')
   const notice = items.slice(from).findLast((item) => item.kind === 'notice')
   const example = { market: t.ask1, price: t.ask2, weather: t.ask7, money: t.ask6, calendar: t.ask3, crops: t.ask4, schemes: t.ask5 }[place.route as string] ?? t.ask3
@@ -43,13 +45,16 @@ export function Voice() {
         </div>
         <div className="voice-scroll">
           {cards.length === 0 && <div className="voice-headline" style={{ whiteSpace: 'pre-line' }}>{t.voiceHeadline}</div>}
-          <button className="orb-stage voice-orb" onClick={tap} aria-label={status}><Orb size={cards.length ? 120 : 220} level={level} move={move} /></button>
-          <div className="voice-timer" style={cards.length ? { marginTop: 10 } : undefined}>{clock}</div>
-          <div className="voice-status" aria-live="polite">{status}</div>
-          {said && 'text' in said && <div className="voice-said"><span className="who">{t.youSaid}</span>{said.text}</div>}
-          <div className={`voice-quote ${quote ? '' : 'dim'}`} style={said ? { marginTop: 10 } : undefined} aria-live="polite">{quote && 'text' in quote ? `“${quote.text}”` : `“${example}”`}</div>
+          <div className={cards.length ? 'voice-now' : 'voice-open'}>
+            <button className="orb-stage voice-orb" onClick={tap} aria-label={status}><Orb size={cards.length ? 84 : 220} level={level} move={move} /></button>
+            <div className="voice-words">
+              <div className="voice-status" aria-live="polite">{phase === 'thinking' && lead ? lead : status}<span className="voice-timer">{clock}</span></div>
+              {said && 'text' in said && <div className="voice-said"><span className="who">{t.youSaid}</span>{said.text}</div>}
+              <div className={`voice-quote ${quote ? '' : 'dim'}`} aria-live="polite">{quote && 'text' in quote ? quote.text : cards.length ? '' : `“${example}”`}</div>
+            </div>
+          </div>
           {notice && 'text' in notice && <div className="notice" style={{ marginTop: 10 }}>{notice.text}</div>}
-          {cards.length > 0 && <div className="voice-cards" ref={list}>{cards.map((item) => item.kind === 'card' && <FarmCard key={item.id} card={item.card} />)}</div>}
+          {cards.length > 0 && <div className="voice-cards" ref={list}>{cards.map((item, i) => item.kind === 'card' && <FarmCard key={item.id} card={item.card} stage={i === cards.length - 1} />)}</div>}
         </div>
         <div className="voice-controls">
           <button className={`round ${phase === 'listening' ? 'sage' : ''}`} onClick={tap} aria-label={status} aria-pressed={phase === 'listening'}>{phase === 'idle' ? <MicOff size={22} /> : <Mic size={22} />}</button>

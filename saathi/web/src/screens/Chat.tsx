@@ -47,7 +47,7 @@ export function Chat() {
           {hub ? <FeatureHub t={t} more={step === null ? more : step >= PRIMARY} onMore={setMore} onOpen={(route) => { setMore(false); go(route) }} onTour={() => { setMore(false); setStep(0) }} /> : <>
             {(old || items.length === 0) && past.map((item, i) => item.role === 'user' ? <div key={i} className="msg-user past">{item.text}</div> : <div key={i} className="msg-ai past">{who}<div>{item.text}</div></div>)}
             {items.map((item) => {
-              if (item.kind === 'card') return <FarmCard key={item.id} card={item.card} />
+              if (item.kind === 'card') return <FarmCard key={item.id} card={item.card} stage={item === items.findLast((row) => row.kind === 'card')} />
               if (item.kind === 'user') return <div key={item.id} className="msg-user">{item.text}</div>
               if (item.kind === 'notice') return <div key={item.id} className="notice">{item.text}</div>
               return <div key={item.id} className="msg-ai">{who}<div>{item.text}</div>

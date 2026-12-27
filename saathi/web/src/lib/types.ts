@@ -116,7 +116,8 @@ export type TurnEvent =
   | { type: 'transcript'; text: string }
   | { type: 'card'; card: Card }
   | { type: 'ui'; action: UiAction }
-  | { type: 'text'; index: number; text: string }
+  | { type: 'text'; index: number; text: string; part?: number }
+  | { type: 'lead'; text: string; audio: string | null }
   | { type: 'audio'; index: number; audio: string | null }
   | { type: 'error'; code: string }
   | { type: 'done'; timings: Record<string, number> }
