@@ -4,7 +4,7 @@ import { Orb } from '../components/Orb'
 import { api, ApiError } from '../lib/api'
 import { haptic } from '../lib/haptics'
 import { fmt } from '../lib/i18n'
-import { confirmCode, onAutoVerified, prewarm, sendCode } from '../lib/phoneAuth'
+import { confirmCode, prewarm, sendCode } from '../lib/phoneAuth'
 import { listenForCode } from '../lib/smsCode'
 import { useApp } from '../state'
 
@@ -77,12 +77,9 @@ export function Login({ onBack }: { onBack: () => void }) {
   }
   const latest = useRef(enter)
   latest.current = enter
-  const ready = useRef(attempt)
-  ready.current = attempt
   useEffect(() => {
     if (mode !== 'otp' || demo.current) return
-    const stops = [onAutoVerified((idToken) => void ready.current(() => api.firebaseLogin(idToken))), listenForCode((found) => latest.current(found.slice(0, 6)))]
-    return () => stops.forEach((stop) => stop?.())
+    return listenForCode((found) => latest.current(found.slice(0, 6)))
   }, [mode])
 
   const byName = mode === 'signin' || mode === 'signup'
