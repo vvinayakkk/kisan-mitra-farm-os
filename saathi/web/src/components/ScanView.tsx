@@ -21,13 +21,14 @@ export function ScanBoxes({ picture, scan, busy, children }: { picture: string; 
     {boxes.length > 0 && <ol className="shot-key">{boxes.map((box, i) => <li key={i}><b>{i + 1}</b>{box.label}</li>)}</ol>}</>
 }
 
-export function ScanView({ scan }: { scan: Scan }) {
+export function ScanView({ scan, children }: { scan: Scan; children?: ReactNode }) {
   const { t, tr, cropName } = useApp()
   if (!scan.plant) return <div className="card"><b>{t.notPlant}</b><p className="small">{scan.retake || t.photoHint}</p></div>
   return <div className="card scan-card">
     <div className="row between"><span><small>{scan.crop ? cropName(scan.crop) : ''}</small><h2 className="subtitle">{scan.healthy ? t.plantHealthy : scan.care ? tr(scan.care.name) : scan.problem}</h2></span><ReadAloud text={[scan.problem, scan.seen, ...(scan.care?.now ?? []).map(tr)].filter(Boolean).join('. ')} /></div>
     {!scan.healthy && <div className="figures"><div className="figure"><b>{Math.round(scan.confidence)}%</b><small>{t.sureness}</small></div><div className="figure"><b>{Math.round(scan.affected)}%</b><small>{t.leafAffected}</small></div><div className="figure"><b>{t[`severity_${scan.severity}` as 'severity_mild'] ?? scan.severity}</b><small>{t.severity}</small></div></div>}
     {scan.seen && <p className="small">{scan.seen}</p>}
+    {children}
     {scan.care && <Care care={scan.care} />}
     {scan.others.length > 0 && <p className="tiny">{t.couldAlso} {scan.others.join(', ')}</p>}
     {scan.retake && <p className="tiny">{scan.retake}</p>}

@@ -18,6 +18,52 @@ PATH = Path(__file__).parent.parent / "domain" / "diseases.json"
 DISEASES: list[Doc] = json.loads(PATH.read_text(encoding="utf-8")) if PATH.exists() else []
 BY_ID = {disease["id"]: disease for disease in DISEASES}
 
+# What a farmer can point at, read from the words of the reviewed signs, so the picture finder never goes past the book.
+PARTS = {
+    "under": r"below|under (?:leaf|leaves)|under$",
+    "root": r"root|rhizome",
+    "stem": r"stem|sheath|shoot|neck|pith|petiole|dead heart|plant base|die back|cane|crown",
+    "flower": r"flower|panicle|rosette|curd|bunches",
+    "fruit": r"fruit|pod|boll|lint|earhead|empty|grain|seeds|capsule",
+    "leaf": r"leaf(?!y)|leaves|leaflet|frond|tips dry|tips and margins|vein|mosaic|pustule|window|mines",
+    "whole": r"plants?\b(?! base)|stunt|weak|lodging|hopper burn|defoliation|dead heart|droop|wilt(?!ed shoot)",
+}
+LOOKS = {
+    "rings": r"rings",
+    "spots": r"spots?\b|lesions?|dark patches|grey patches|black dots|halo|blast|corky",
+    "yellow": r"yellow(?!ish)|pale|mosaic|mottled",
+    "powder": r"powder",
+    "mould": r"white growth|mould|white raised blisters",
+    "holes": r"holes?\b|bored|window|ragged|cuts|damaged bolls|mines",
+    "curl": r"curl|twist|folded|distorted|thick veins",
+    "wilt": r"wilt|droop|dry(?:ing)?\b|dead heart|die back|lodging|hopper burn",
+    "rot": r"\brot|ooze|sour|sunken|hollow|pith|brown inner|dark streak inside|sticky drops|dark hard",
+    "insects": r"aphids|hoppers|larva|caterpillar|colonies|webbed|frass|sticky leaves",
+    "rust": r"rust|pustules|orange",
+    "streaks": r"streaks|stripes|green veins|vein network|black veins",
+    "small": r"stunt|small(?! tan| window)|weak|leafy|crowded(?! aphids)|no (?:fruit|flowers?|capsules)|empty|rosette|few|long petioles",
+    "broken": r"crack|split|scarred|leaf fall|defoliation|flower drop",
+}
+WET = re.compile(r"humid|wet|rain|dew|moist|fogg", re.I)
+
+
+def marks(disease: Doc) -> list[Doc]:
+    """Each sign as the plant part and the look it names."""
+    rows = []
+    for index, sign in enumerate(disease["symptoms"]):
+        text = sign.lower()
+        looks = [look for look, words in LOOKS.items() if re.search(words, text)]
+        parts = [part for part, words in PARTS.items() if re.search(words, text)]
+        if "under" in parts and "leaf" in parts and "leaves with" not in text:
+            parts.remove("leaf")
+        rows += [{"part": part, "look": look, "sign": index} for part in parts or ["leaf"] for look in looks]
+    return rows
+
+
+for _disease in DISEASES:
+    _disease["marks"] = marks(_disease)
+    _disease["wet"] = bool(WET.search(_disease["spread"])) and not re.search("dry|soil|borne", _disease["spread"], re.I)
+
 PROMPT = """You are a careful plant doctor in India. Look at the photo{hint}.
 First name the crop from the leaf shape, edge and veins: long narrow leaf with parallel veins is a cereal, toothed lobed soft
 leaf is tomato or potato, broad lobed leaf is cotton or okra. Then pick a problem that really occurs on that crop.
@@ -74,7 +120,10 @@ def _box(region: object, wide: float = 1.0, tall: float = 1.0) -> Doc | None:
 def cited(disease: Doc, crop: str | None) -> Doc:
     """The entry with the page that covers it on this crop, when the official source has one."""
     page = disease.get("sources", {}).get(crop)
-    return {**{key: value for key, value in disease.items() if key != "sources"}, "source": page or disease["source"]}
+    return {
+        **{key: value for key, value in disease.items() if key not in ("sources", "marks")},
+        "source": page or disease["source"],
+    }
 
 
 VAGUE = {"bacterial", "fungal", "leaf", "spot", "brown", "yellow", "black", "white", "fruit", "root", "stem", "viru"}
@@ -102,7 +151,16 @@ def match(name: str, crop: str | None) -> Doc | None:
     return cited(max(found, key=lambda row: row[0])[1], crop) if found else None
 
 
+LOCAL = {
+    r"karpa|jhulsa|करपा|झुलसा|ঝলসা": "blight", r"bhuri|chitti rog|भुरी|छाछ्या|भभूतिया": "powdery mildew", r"tambera|ratua|geru|तांबेरा|रतुआ|गेरुआ": "rust",
+    r"mava|maava|chepa|maho|मावा|चेपा|माहू|माहो": "aphids", r"churda|murda|चुरडा|मुरडा|मरोड़": "leaf curl", r"ukhta|uktha|mar rog|उकठा|मर रोग": "wilt",
+    r"davni|kewda|केवडा|डाऊनी": "downy mildew", r"tudtude|तुडतुडे|फुदका": "hopper", r"thrips|phulkide|फुलकिडे": "thrips", r"safed makkhi|pandhri mashi|सफेद मक्खी|पांढरी माशी": "whitefly",
+}  # fmt: skip
+"""Names farmers use, and the word the disease list uses."""
+
+
 def search(text: str, crop: str | None = None) -> list[Doc]:
+    text += " " + " ".join(word for name, word in LOCAL.items() if re.search(name, text, re.I))
     words = {word for word in geo.plain(text).split() if len(word) > 3}
     rows = []
     for disease in DISEASES:
