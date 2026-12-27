@@ -57,6 +57,9 @@ function Wizard({ form, save, name, spoken, talk }: { form: FormView; save: (for
   const filled = form.fields.filter(isDone).length
   useEffect(() => { setDraft(form.fields[at]?.value ?? '') }, [at, form.fields[at]?.value])
   useEffect(() => { if (spoken) setAt(firstOpen()) }, [spoken])
+  const ask = useRef<HTMLElement>(null)
+  const moved = useRef(false)
+  useEffect(() => { if (moved.current) ask.current?.querySelector<HTMLElement>('.fm-big input')?.focus({ preventScroll: true }); moved.current = true }, [at])
   const put = (value: string) => {
     const clean = value.trim()
     if (field && clean !== field.value) save({ ...form, fields: form.fields.map((one, i) => (i === at ? { ...one, value: clean } : one)), missing: form.missing.filter((key) => key !== field.key || !clean).concat(!clean && field.kind !== 'hand' && !form.missing.includes(field.key) ? [field.key] : []) })
@@ -67,7 +70,7 @@ function Wizard({ form, save, name, spoken, talk }: { form: FormView; save: (for
   return <div className="fm-work">
     <LivePaper form={live} name={name} at={at} onPick={move} />
     <div className="fm-side">
-      {field ? <section className="fm-ask" aria-label={tr(field.label)}>
+      {field ? <section ref={ask} className="fm-ask" aria-label={tr(field.label)}>
         <div className="fm-head"><Seal done={filled} total={total} /><div className="grow"><small>{fmt(t.fm_step, { n: at + 1, total })}</small><h2 key={field.key}>{tr(field.label)}</h2></div><ReadAloud text={tr(field.label)} /></div>
         {field.kind === 'hand' ? <div className="fm-hand"><Hand size={24} /><p>{t.writeByHand}</p></div> : <>
           {field.value && draft === field.value && <p className="fm-known"><Check size={16} />{t.fm_known}</p>}

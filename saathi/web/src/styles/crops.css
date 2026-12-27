@@ -98,7 +98,7 @@
 
 .cr-picks { display: flex; gap: 10px; }
 .cr-picks > div { position: relative; flex: 1 1 0; min-width: 0; border: 1px solid var(--line); border-top: 6px solid var(--tone); border-radius: 18px; background: var(--surface); }
-.cr-pick { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 40px 4px 12px; font-size: 13.5px; }
+.cr-pick { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 4px 4px 12px; font-size: 13.5px; }
 .cr-x { position: absolute; z-index: 1; top: 0; right: 0; display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); }
 .cr-race { display: grid; padding: 4px 16px; margin-top: 6px; }
 .cr-race > button { display: grid; gap: 6px; padding: 13px 0; border-bottom: 1px solid var(--line); text-align: start; }
@@ -232,3 +232,5 @@
 @media (min-width: 960px) { .cr-road > svg { max-width: 640px; margin-inline: auto; } }
 .cl-pills, .cl-pills button, .cl-hours > div > span button { min-width: 0; max-width: 100%; }
 .cl-soon small { flex: none; }
+
+.cr-picks > div:has(.cr-x) { padding-top: 38px; }

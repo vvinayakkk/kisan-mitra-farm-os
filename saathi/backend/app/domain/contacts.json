@@ -47,35 +47,40 @@
 "number": "181",
 "hours": "",
 "for": "State scheme complaints",
-"source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=BySchemeID&pointvalue=606&Schemeid=606"
+"source_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=BySchemeID&pointvalue=606&Schemeid=606",
+"state": "Madhya Pradesh"
 },
 {
 "name": "MP SAARA help desk",
 "number": "0755-2525804",
 "hours": "10 AM to 6 PM, all days",
 "for": "Land records and crop survey",
-"source_url": "https://saara.mp.gov.in/"
+"source_url": "https://saara.mp.gov.in/",
+"state": "Madhya Pradesh"
 },
 {
 "name": "Haryana Meri Fasal Mera Byora",
 "number": "1800 180 2117",
 "hours": "",
 "for": "Crop registration",
-"source_url": "https://fasal.haryana.gov.in/"
+"source_url": "https://fasal.haryana.gov.in/",
+"state": "Haryana"
 },
 {
 "name": "Karnataka Raitha Call Centre",
 "number": "1800 425 3553",
 "hours": "",
 "for": "State agriculture queries",
-"source_url": "https://raitamitra.karnataka.gov.in/info-2/Raita+Siri/en"
+"source_url": "https://raitamitra.karnataka.gov.in/info-2/Raita+Siri/en",
+"state": "Karnataka"
 },
 {
 "name": "Tamil Nadu Agricultural Engineering",
 "number": "044-29510822",
 "hours": "",
 "for": "Solar pumps and farm machinery",
-"source_url": "https://aed.tn.gov.in/en/schemes/renewal-energy-in-agriculture/chief-ministers-scheme-of-solar-powered-pumpsets/"
+"source_url": "https://aed.tn.gov.in/en/schemes/renewal-energy-in-agriculture/chief-ministers-scheme-of-solar-powered-pumpsets/",
+"state": "Tamil Nadu"
 }
 ]
 }

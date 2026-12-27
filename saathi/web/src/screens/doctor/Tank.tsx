@@ -40,7 +40,7 @@ export function Tank({ crop }: { crop: string }) {
   const spray = home?.weather?.spray[0]
   const [day, setDay] = useState(spray?.from.slice(0, 10) ?? todayIso())
   const free = addDays(day, Math.round(num(wait)))
-  const each = mix ? measure(mix.each, unit) : '?'
+  const each = mix ? measure(mix.each, unit) : way === 'litre' && num(amount) > 0 ? measure(num(amount) * tank, unit) : '?'
   const save = () => { if (mix) void work.add([{ title: fmt(t.dr_tank_task, { n: mix.tanks, amount: each }), day, time: spray?.from.startsWith(day) ? spray.from.slice(11, 16) : '07:00', crop }, ...(num(wait) >= 1 ? [{ title: t.dr_wait_task, day: free, crop }] : [])]) }
   return <div className="dr-tank">
     <p className="dr-lead-text">{t.dr_tank_lead}</p>
@@ -55,7 +55,7 @@ export function Tank({ crop }: { crop: string }) {
       <Field label={t.dr_tank_water}><input inputMode="decimal" value={water} onChange={(event) => setWater(event.target.value)} placeholder="?" /></Field>
       <div className="dr-sizes" role="group" aria-label={t.dr_tank_size}><small>{t.dr_tank_size}</small>{[10, 12, 15, 16, 20].map((size) => <button key={size} type="button" className={tank === size ? 'on' : ''} aria-pressed={tank === size} aria-label={`${t.dr_tank_size} ${fmt(t.dr_litre, { n: size })}`} onClick={() => { haptic.tap(); setTank(size) }}>{size}</button>)}</div>
       <Stepper label={t.dr_tank_acres} value={acres} step={0.25} min={0.25} max={100} show={(value) => fmt(t.acres, { n: value })} onChange={setAcres} /></div>
-    {!mix ? <p className="soft-line dr-wide">{t.dr_tank_fill}</p> : <div className="dr-answer dr-wide" aria-live="polite">
+    {!mix ? <p className="soft-line dr-wide">{num(amount) > 0 && !num(water) ? t.dr_tank_need_water : t.dr_tank_fill}</p> : <div className="dr-answer dr-wide" aria-live="polite">
       <h3>{mix.tanks === 1 ? t.dr_tank_one : fmt(t.dr_tank_result, { n: mix.tanks })}</h3>
       <div className="dr-tanks" aria-hidden>{Array.from({ length: Math.min(30, mix.tanks) }, (_, i) => <i key={i}><b style={{ height: `${i < mix.full ? 100 : (mix.last / tank) * 100}%` }} /></i>)}{mix.tanks > 30 && <span>+{mix.tanks - 30}</span>}</div>
       {mix.full > 0 && mix.last > 0 && <p>{fmt(t.dr_tank_last, { water: Math.round(mix.last * 10) / 10, amount: measure(mix.lastAmount, unit) })}</p>}
