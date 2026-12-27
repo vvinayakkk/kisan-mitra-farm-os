@@ -29,6 +29,10 @@ const write = (language: string, options: Intl.DateTimeFormatOptions, value: Dat
 export const dayText = (day: string, language: string) => write(language, { day: 'numeric', month: 'short' }, date(day))
 export const dayLong = (day: string, language: string) => write(language, { weekday: 'long', day: 'numeric', month: 'long' }, date(day))
 export const weekday = (day: string, language: string) => write(language, { weekday: 'short' }, date(day))
+export const weekdayLetter = (day: string, language: string) => {
+  const text = write(language, { weekday: 'narrow' }, date(day))
+  return [...new Intl.Segmenter(language).segment(text)].slice(0, 1).map((part) => part.segment).join('') || text
+}
 export const monthText = (day: string, language: string) => write(language, { month: 'long', year: 'numeric' }, date(day.length === 7 ? `${day}-01` : day))
 export const monthShort = (month: number, language: string) => write(language, { month: 'short' }, new Date(2026, month - 1, 1))
 export const clock = (time: string, language: string) => {
@@ -44,4 +48,4 @@ export const addDays = (day: string, count: number) => {
   return iso(value)
 }
 export const gap = (from: string, to: string) => Math.round((date(to).getTime() - date(from).getTime()) / 864e5)
-export const mandi = (name: string) => name.replace(/\bAPMC\b/g, '').replace(/\s+/g, ' ').trim() || name
+export const mandi = (name: string) => name.replace(/\bAPMC\b/g, '').replace(/\(/g, ' (').replace(/\s+/g, ' ').trim() || name

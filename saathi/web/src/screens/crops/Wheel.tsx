@@ -91,7 +91,7 @@ export function Wheel({ picked, onPick, onMine }: { picked: string; onPick: (cro
           const from = i * 30 - turn
           const [x, y] = spot(from + 15, 160)
           const on = i + 1 === month
-          return <g key={i}><path d={arc(from + 0.7, from + 29.3, 160)} stroke={on ? 'var(--forest)' : 'var(--mist)'} strokeWidth="26" fill="none" /><text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill={on ? '#fff' : 'var(--forest)'}>{monthShort(i + 1, language).slice(0, 4)}</text>
+          return <g key={i}><path d={arc(from + 0.7, from + 29.3, 160)} stroke={on ? 'var(--forest)' : 'var(--mist)'} strokeWidth="26" fill="none" /><text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill={on ? '#fff' : 'var(--forest)'}>{monthShort(i + 1, language)}</text>
             <path d={`M${spot(from, 145).join(' ')}L${spot(from, 78).join(' ')}`} stroke="var(--line)" strokeDasharray="2 4" /></g>
         })}
       </g>
@@ -106,7 +106,7 @@ export function Wheel({ picked, onPick, onMine }: { picked: string; onPick: (cro
       })}
       <g pointerEvents="none"><path d={`M${spot(today - turn, 146).join(' ')}L${spot(today - turn, 44).join(' ')}`} stroke="var(--clay)" strokeWidth="1.6" /><circle cx={spot(today - turn, 146)[0]} cy={spot(today - turn, 146)[1]} r="4.5" fill="var(--clay)" stroke="#fff" strokeWidth="1.5" />
         <path d="M172 0h16l-8 12z" fill="var(--forest)" />
-        <text x={C} y={C - 2} textAnchor="middle" fontSize="21" fontWeight="700" fill="var(--ink)">{shown.length}</text><text x={C} y={C + 14} textAnchor="middle" fontSize="11" fill="var(--muted)">{t.cr_toSow}</text></g>
+        <text x={C} y={C - 2} textAnchor="middle" fontSize="21" fontWeight="700" fill="var(--ink)">{shown.length}</text><text x={C} y={C + 14} textAnchor="middle" fontSize="13" fill="var(--muted)">{t.cr_toSow}</text></g>
     </svg>
     <div className="cr-wheel-steps"><button type="button" className="icon-btn soft" aria-label={t.before} onClick={() => step(-1)}><ChevronLeft size={20} /></button><b aria-live="polite">{fmt(t.cr_sowIn, { month: monthShort(month, language) })}</b><button type="button" className="icon-btn soft" aria-label={t.after} onClick={() => step(1)}><ChevronRight size={20} /></button></div>
     {hint && <p className="cr-hint"><Hand size={16} />{t.cr_wheelHint}</p>}

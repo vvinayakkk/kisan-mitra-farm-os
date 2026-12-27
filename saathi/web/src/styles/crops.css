@@ -31,7 +31,6 @@
 @keyframes cr-rise { from { opacity: 0; transform: translateY(10px); } }
 .cr-below { margin-top: 22px; scroll-margin-top: 12px; }
 .cr-tab { margin-top: 18px; }
-.cr-below .tabs button { padding-inline: 10px; }
 
 
 .cr-mine { display: flex; gap: 6px; margin-bottom: 14px; padding: 2px 0 4px; overflow-x: auto; scrollbar-width: none; }
@@ -99,8 +98,8 @@
 
 .cr-picks { display: flex; gap: 10px; }
 .cr-picks > div { position: relative; flex: 1 1 0; min-width: 0; border: 1px solid var(--line); border-top: 6px solid var(--tone); border-radius: 18px; background: var(--surface); }
-.cr-pick { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 14px 4px 12px; font-size: 13.5px; }
-.cr-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); }
+.cr-pick { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 40px 4px 12px; font-size: 13.5px; }
+.cr-x { position: absolute; z-index: 1; top: 0; right: 0; display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); }
 .cr-race { display: grid; padding: 4px 16px; margin-top: 6px; }
 .cr-race > button { display: grid; gap: 6px; padding: 13px 0; border-bottom: 1px solid var(--line); text-align: start; }
 .cr-race > button:last-child { border: 0; }
@@ -124,7 +123,8 @@
 .cr-part.on { background: var(--bg); }
 .cr-part > i { width: 12px; height: 26px; border-radius: 5px; flex: none; }
 .cr-part .stepper { flex: 1; min-width: 0; font-weight: 550; }
-.cr-part .stepper b { min-width: 40px; }
+.cr-part .stepper b { min-width: 34px; }
+.cr-part .stepper { gap: 5px; }
 .cr-part .icon-btn { width: 40px; color: var(--muted); }
 .cr-addcrop { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; padding: 0 14px; border: 1.5px dashed var(--leaf); border-radius: 15px; color: var(--forest); font-weight: 600; }
 .cr-addcrop select { flex: 1; min-height: 46px; appearance: none; font-size: 15px; }
@@ -139,9 +139,10 @@
 .cr-mini { display: flex; gap: 2px; width: 100%; margin: 3px 0 5px; }
 .cr-mini i { height: 10px; border-radius: 4px; }
 
-.cl-streak { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-bottom: 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); font-size: 13.5px; font-weight: 550; line-height: 1.3; text-align: start; }
+.cl-streak { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-bottom: 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); font-size: 13.5px; font-weight: 550; line-height: 1.3; text-align: start; }
+.cl-streak .grow { flex: 1 1 110px; }
 .cl-streak > svg { flex: none; color: var(--sun); }
-.cl-dots { display: flex; gap: 3px; }
+.cl-dots { display: flex; flex: none; gap: 3px; }
 .cl-dots i { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--sand); color: var(--muted); font-size: 11px; font-style: normal; }
 .cl-dots i.on { background: var(--sage); color: #fff; }
 .cl-dots i.now { box-shadow: 0 0 0 1.5px var(--clay); }
@@ -223,10 +224,11 @@
 }
 @media (max-width: 374px) { .cr-bar { grid-template-columns: minmax(0, 1fr) 112px; } .cr-cash b { font-size: 15.5px; } .cl-dots i { width: 18px; height: 18px; } }
 @media (prefers-reduced-motion: reduce) { .cr-hint svg, .cl-flow, .cr-peek { animation: none; } }
-@media (max-width: 480px) { .cr-below > .tabs svg, .cl-page > .tabs svg { display: none; } .cr-below > .tabs button, .cl-page > .tabs button { padding-inline: 8px; } }
 .cl-sheet .chips.scroll { margin-inline: 0; padding-inline: 0; }
 .cl-sheet .two input { min-width: 0; padding-inline: 11px; font-size: 15px; }
 .cl-sheet > .btn { margin-top: 16px; }
 
 .cr-page .verdict-icon { width: 38px; height: 38px; flex: 0 0 38px; }
 @media (min-width: 960px) { .cr-road > svg { max-width: 640px; margin-inline: auto; } }
+.cl-pills, .cl-pills button, .cl-hours > div > span button { min-width: 0; max-width: 100%; }
+.cl-soon small { flex: none; }

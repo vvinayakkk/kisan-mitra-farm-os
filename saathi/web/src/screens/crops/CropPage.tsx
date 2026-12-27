@@ -109,16 +109,16 @@ function SowLine({ info, sown, setSown }: { info: CropInfo; sown: string; setSow
       <g clipPath="url(#cr-sow)">
         <rect x="6" y="98" width="348" height="78" fill="#efe6d4" />
         {months.map((day, i) => { const from = Math.max(6, x(day)); const to = Math.min(354, x(months[i + 1] ?? addDays(day, 30))); const month = monthOf(day); const sow = sowMonths(info).has(month); const cut = cutMonths(info).has(month)
-          return <g key={day}>{sow && <rect x={from} y="128" width={to - from} height="9" fill="var(--sage)" />}{cut && <rect x={from} y="139" width={to - from} height="9" fill="var(--sun)" />}<path d={`M${from} 126v24`} stroke="#d8ccb2" />{(months.length < 15 || i % 2 === 0) && to - from > (months.length < 15 ? 17 : 9) && <text x={from + 3} y="166" fontSize="11" fill="var(--muted)" fontWeight="600">{monthShort(month, language).slice(0, 3)}</text>}</g> })}
+          return <g key={day}>{sow && <rect x={from} y="128" width={to - from} height="9" fill="var(--sage)" />}{cut && <rect x={from} y="139" width={to - from} height="9" fill="var(--sun)" />}<path d={`M${from} 126v24`} stroke="#d8ccb2" />{i % 2 === 0 && to - from > 9 && <text x={from + 3} y="166" fontSize="13" fill="var(--muted)" fontWeight="600">{monthShort(month, language)}</text>}</g> })}
         {stages.map((stage, i) => { const from = x(stage.from); const to = Math.min(354, x(stage.to)); const tall = 14 + ((i + 1) / stages.length) * 40
           return to > from && <g key={i}><rect x={from} y="98" width={to - from - 1.5} height="24" rx="4" fill={info.color} opacity={0.45 + (0.55 * (i + 1)) / stages.length} />{Array.from({ length: Math.max(1, Math.floor((to - from) / 13)) }, (_, j) => { const cx = from + 7 + j * 13; return cx < to - 2 && <path key={j} d={`M${cx} 98v${-tall}M${cx} ${98 - tall * 0.45}q-6 -1 -6 -8q6 0 6 8M${cx} ${98 - tall * 0.7}q6 -1 6 -8q-6 0 -6 8`} stroke="var(--sage)" fill="var(--leaf)" strokeWidth="1.5" strokeLinecap="round" /> })}</g> })}
         <path d={`M${x(todayIso())} 60v66`} stroke="var(--clay)" strokeWidth="1.5" strokeDasharray="3 3" />
       </g>
       <text x={Math.min(300, Math.max(8, x(todayIso()) - 14))} y="54" fontSize="11" fill="var(--clay)" fontWeight="600">{x(todayIso()) + 30 < left || left + 30 < x(todayIso()) ? t.today : ''}</text>
       <g transform={`translate(${right} 98)`}><circle r="13" fill="#fff" stroke="var(--sun)" strokeWidth="2.5" /><g transform="translate(-7.5 -7.5)" color="var(--ink)"><Icon name={cropArt(info.id)} size={15} /></g></g>
-      <text x="350" y="20" textAnchor="end" fontSize="12" fontWeight="600" fill="var(--ink)">{t.harvest} {dayText(addDays(sown, info.days), language)}</text>
+      <text x="350" y="20" textAnchor="end" fontSize="13.5" fontWeight="600" fill="var(--ink)">{t.harvest} {dayText(addDays(sown, info.days), language)}</text>
       <g {...drag} aria-hidden="true"><rect x={left - 26} y="66" width="52" height="66" fill="transparent" /><circle cx={left} cy="104" r="19" fill="var(--forest)" stroke="#fff" strokeWidth="3" /><g transform={`translate(${left - 9} 95)`} color="#fff" pointerEvents="none"><MoveHorizontal size={18} /></g></g>
-      <text x="10" y="20" fontSize="12" fontWeight="600" fill="var(--forest)">{t.sowing} {dayText(sown, language)}</text>
+      <text x="10" y="20" fontSize="13.5" fontWeight="600" fill="var(--forest)">{t.sowing} {dayText(sown, language)}</text>
     </svg>
     <p className="tiny cr-key"><span><i style={{ background: 'var(--sage)' }} />{t.cr_goodSow}</span><span><i style={{ background: 'var(--sun)' }} />{t.cr_usualCut}</span></p>
     {hint && <p className="cr-hint"><MoveHorizontal size={16} />{t.cr_sowHint}</p>}
