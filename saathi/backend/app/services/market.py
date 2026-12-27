@@ -307,9 +307,9 @@ class Market:
         if not pool:
             return None
         middle = median(q["modal"] for q in pool)
-        newest = date.fromisoformat(max(q["day"] for q in pool))
+        usual = date.fromisoformat(sorted(q["day"] for q in pool)[len(pool) // 2])
         for quote in pool:
-            quote["old"] = (newest - date.fromisoformat(quote["day"])).days > STALE_DAYS
+            quote["old"] = (usual - date.fromisoformat(quote["day"])).days > STALE_DAYS
             quote["odd"] = len(pool) > 3 and not middle / 1.6 <= quote["modal"] <= middle * 1.6
         ranked = sorted(pool, key=lambda q: (q["odd"] or q["old"], -q.get("net", q["modal"])))
         closest = pool[0]

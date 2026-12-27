@@ -18,10 +18,11 @@ export function inHand(modal: number, km: number, load: Load) {
 }
 
 export type Ranked = Quote & { sum: ReturnType<typeof inHand> }
-/** Most money first. Odd prices, and prices over two days older than the newest one, never win. */
+/** Most money first. Odd prices, and prices over two days older than the middle mandi's, never win. */
 export const rank = (quotes: Quote[], load: Load): Ranked[] => {
-  const newest = quotes.map((row) => row.day ?? '').sort().at(-1)
-  const weak = (row: Quote) => Number(Boolean(row.odd) || Boolean(newest && row.day && gap(row.day, newest) > 2))
+  const days = quotes.flatMap((row) => row.day ?? []).sort()
+  const usual = days[Math.floor(days.length / 2)]
+  const weak = (row: Quote) => Number(Boolean(row.odd) || Boolean(usual && row.day && gap(row.day, usual) > 2))
   return quotes.map((row) => ({ ...row, sum: inHand(row.modal, row.km ?? 0, load) })).sort((a, b) => weak(a) - weak(b) || b.sum.hand - a.sum.hand)
 }
 
