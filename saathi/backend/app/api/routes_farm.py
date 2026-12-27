@@ -1,7 +1,9 @@
 import asyncio
 import json
 import secrets
+from collections import Counter
 from datetime import date, timedelta
+from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException, Path, Query
 from pydantic import BaseModel, Field
@@ -38,6 +40,25 @@ class OfferBody(BaseModel):
 
 class Kept(BaseModel):
     value: Doc
+
+
+class TaskChange(BaseModel):
+    day: date | None = None
+    time: str | None = Field(None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    title: str | None = Field(None, min_length=2, max_length=120)
+    status: Literal["open", "dropped"] | None = None
+
+
+class CropChange(BaseModel):
+    sown: date | None = None
+    acres: float | None = Field(None, gt=0, le=10000)
+    status: Literal["growing", "harvested"] | None = None
+
+
+class AlertChange(BaseModel):
+    price: float | None = Field(None, gt=0, le=10_000_000)
+    direction: Literal["above", "below"] | None = None
+    status: Literal["active", "paused"] | None = None
 
 
 class Device(BaseModel):
@@ -200,13 +221,98 @@ async def remove(collection: str, doc_id: str, user: UserDep, c: ContainerDep) -
     return {"ok": True}
 
 
+async def _own(c: ContainerDep, user: Doc, collection: str, doc_id: str) -> Doc:
+    doc = await c.store.get(collection, doc_id)
+    if not doc or doc["user_id"] != user["id"]:
+        raise HTTPException(404, "Not found")
+    return doc
+
+
+@router.put("/tasks/{task_id}")
+async def change_task(task_id: str, body: TaskChange, user: UserDep, c: ContainerDep) -> Doc:
+    """Move, rename, put away or bring back one piece of work."""
+    task = await _own(c, user, "tasks", task_id)
+    return await c.store.put("tasks", {**task, **body.model_dump(mode="json", exclude_none=True)})
+
+
+async def _plan_again(c: ContainerDep, user: Doc, crop: Doc) -> int:
+    """Lay the crop's open work out again from its sowing date. Work already done is not asked twice."""
+    done: Counter[str] = Counter()
+    for task in await c.store.find("tasks", user_id=user["id"], limit=1000):
+        if task.get("crop_id") != crop["id"] or not task.get("plan"):
+            continue
+        if task["status"] in ("done", "dropped"):
+            done[task["title"]] += 1
+        else:
+            await c.store.delete("tasks", task["id"])
+    begin, count = date.fromisoformat(crop["sown"]), 0
+    for stage in crops.BY_ID[crop["crop"]]["stages"]:
+        for index, work in enumerate(stage["work"][:3]):
+            day = begin + timedelta(days=index * max(1, stage["days"] // 3))
+            if done[work]:
+                done[work] -= 1
+            elif day >= today():
+                count += 1
+                await farm.add_task(c.store, user, work, day, "07:00", crop=crop["crop"], crop_id=crop["id"], plan=True)
+        begin += timedelta(days=stage["days"])
+    return count
+
+
+@router.get("/crops/past")
+async def past_crops(user: UserDep, c: ContainerDep) -> list[Doc]:
+    rows = await c.store.find("crops", user_id=user["id"], status="harvested", limit=50)
+    return sorted(rows, key=lambda row: row.get("finished") or "", reverse=True)
+
+
+@router.put("/crops/{crop_id}")
+async def change_crop(crop_id: str, body: CropChange, user: UserDep, c: ContainerDep) -> Doc:
+    """Correct the sowing date or size, close the crop after harvest, or open it again."""
+    crop = await _own(c, user, "crops", crop_id)
+    changes = body.model_dump(mode="json", exclude_none=True)
+    if changes.get("status") == "harvested":
+        changes["finished"] = today().isoformat()
+        for task in await c.store.find("tasks", user_id=user["id"], status="open", limit=400):
+            if task.get("crop_id") == crop_id:
+                await c.store.put("tasks", {**task, "status": "held"})
+    changed = await c.store.put("crops", {**crop, **changes})
+    tasks = 0
+    if changes.get("status") == "growing":
+        for task in await c.store.find("tasks", user_id=user["id"], status="held", limit=400):
+            if task.get("crop_id") == crop_id:
+                tasks += 1
+                await c.store.put("tasks", {**task, "status": "open"})
+    if changes.get("sown") and changes["sown"] != crop["sown"] and changed["status"] == "growing":
+        tasks = await _plan_again(c, user, changed)
+    return {**changed, "tasks": tasks}
+
+
+@router.get("/alerts")
+async def alert_list(user: UserDep, c: ContainerDep) -> list[Doc]:
+    """Every price alert, paused ones too, with today's price at the nearest mandi."""
+    here = (user["lat"], user["lon"]) if user.get("lat") else None
+    rows = await c.store.find("alerts", user_id=user["id"], limit=60)
+    found = []
+    for row in sorted(rows, key=lambda row: row.get("created_at", ""), reverse=True):
+        quote = next(iter(c.market.quotes(row["crop"], near=here, state=user.get("state") or "", limit=1)), None)
+        reached = bool(quote) and ((quote["modal"] >= row["price"]) == (row["direction"] == "above"))
+        found.append({**row, "now": quote, "reached": reached})
+    return found
+
+
+@router.put("/alerts/{alert_id}")
+async def change_alert(alert_id: str, body: AlertChange, user: UserDep, c: ContainerDep) -> Doc:
+    alert = await _own(c, user, "alerts", alert_id)
+    return await c.store.put("alerts", {**alert, **body.model_dump(exclude_none=True)})
+
+
 @router.post("/tasks/{task_id}/{step}")
-async def task_step(task_id: str, step: str, user: UserDep, c: ContainerDep) -> dict[str, bool]:
+async def task_step(task_id: str, step: str, user: UserDep, c: ContainerDep) -> Doc:
     task = await c.store.get("tasks", task_id)
     if not task or task["user_id"] != user["id"]:
         raise HTTPException(404, "Not found")
     if step == "done":
-        await farm.finish_task(c.store, user, task)
+        entry = await farm.finish_task(c.store, user, task)
+        return {"ok": True, "entry": entry["id"]}
     elif step == "later":
         moved = max(date.fromisoformat(task["day"]), today()) + timedelta(days=1)
         await c.store.put("tasks", {**task, "day": moved.isoformat()})
