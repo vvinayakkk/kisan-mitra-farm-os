@@ -2,7 +2,7 @@
 const LABELS = [
   '.tabs', '.dr-tabs span', '.dr-tags button', '.dr-gear h3', '.dr-gear button', '.mk-acts span', '.mk-float b', '.board .grow b', '.dy-stamp span', '.dy-count b', '.dy-count small', '.mn-side span',
   '.tl-hang b', '.pf-stamp small', '.sc-bough span', '.sc-legend span', '.sc-acts button', '.sc-sheet-main b', '.wx-job span', '.wx-need', '.cr-pick b', '.cr-part .stepper .grow', '.cr-cash small',
-  '.ex-node b', '.ex-node small', '.ex-core b', '.ex-core small', '.ex-wants b', '.ex-wants small', '.btn', '.cl-pills span', '.cl-soon .grow', '.page-head .display', '.figure b', '.figure small', '.facts b', '.land-layers button', '.mn-bars small', '.fm-card b', '.fm-head h2', '.fm-sheet li span', '.wx-cols small', '.home-tools button', '.sc-answer span',
+  '.ex-node b', '.ex-node small', '.ex-core b', '.ex-core small', '.ex-wants b', '.ex-wants small', '.btn', '.cl-pills span', '.cl-soon .grow', '.page-head .display', '.figure b', '.figure small', '.facts b', '.land-layers button', '.mn-bars small', '.fm-card b', '.fm-head h2', '.fm-sheet li span', '.wx-cols small', '.home-tools button', '.sc-answer span', '.mk-even small', '.mk-stock-name > span',
 ].join()
 const SMALLEST = 9.5
 const done = new WeakMap<Element, string>()
@@ -16,7 +16,7 @@ function fit(again = false) {
   const plans = labels.map((el) => { const size = parseFloat(getComputedStyle(el).fontSize); const inner = el.classList.contains('tabs') ? 0.94 : 1; return { el, size, next: fitSize(size, el.scrollWidth, el.clientWidth * (el.scrollWidth > el.clientWidth + 1 ? inner : 1)) } })
   plans.forEach(({ el, size, next }) => { if (next < size) el.style.fontSize = `${next}px` })
   const still = plans.filter(({ el, size, next }) => next < size && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('tabs'))
-  still.forEach(({ el, size }) => { el.style.overflowWrap = 'anywhere'; el.style.fontSize = `${Math.max(10.5, size * 0.88)}px` })
+  still.forEach(({ el, size }) => { el.style.overflowWrap = 'anywhere'; if (el.clientWidth > 110) el.style.fontSize = `${Math.max(10.5, size * 0.88)}px` })
   labels.forEach((el) => done.set(el, mark(el)))
 }
 
