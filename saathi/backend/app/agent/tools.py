@@ -84,6 +84,7 @@ class Context:
     controls: list[Doc] = field(default_factory=list)
     step: int = 0
     before: str = ""
+    known: set[float] = field(default_factory=set)
     cards: list[Doc] = field(default_factory=list)
 
     @property
@@ -785,27 +786,6 @@ async def whatsapp(ctx: Context, text: Annotated[str, Field(min_length=1, max_le
     digits = f"91{digits}" if len(digits) == 10 else digits
     card = await ctx.save("whatsapp", {"text": text, "phone": digits if len(digits) >= 11 else ""})
     return Result(card, fact="Message is ready in WhatsApp; the farmer must press send")
-
-
-@tool(
-    '{title, items: [{label, note, icon}] (3-5; label 2-4 words, note says how in 4-10 words, icon one English word), style: "steps"|"compare"|"tips"|"numbers"} picture card for any other farming answer'
-)
-async def show_visual(
-    ctx: Context,
-    title: str,
-    items: list[dict[str, Any] | str],
-    style: Literal["steps", "compare", "tips", "numbers"] = "tips",
-) -> Result:
-    clean = [item if isinstance(item, dict) else {"label": item} for item in items][:6]
-    clean = [
-        {k: str(item.get(k) or "")[:120] for k in ("label", "note", "icon")} for item in clean if item.get("label")
-    ]
-    if len(clean) < 2:
-        raise ValueError("needs at least two items")
-    told = "; ".join(f"{item['label']}: {item['note']}" for item in clean)
-    return Result(
-        await ctx.save("visual", {"title": title[:90], "items": clean, "style": style}), fact=f"{title}: {told}"
-    )
 
 
 @tool("{} tell the farmer which page is open and what is on it")

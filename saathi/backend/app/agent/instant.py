@@ -19,6 +19,119 @@ SCALE = [
     (1000, r"thousand|hazaa?r|hajaa?r|k|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|వేల|ಸಾವಿರ|ആയിരം|હજાર|ਹਜ਼ਾਰ|ହଜାର"),
     (100, r"hundred|sau|सौ|शे|শো|শ|நூறு|వందలు|వందల|ನೂರು|നൂറ്|સો|ਸੌ|ଶହ"),
 ]
+HINDI = [
+    "एक",
+    "दो",
+    "तीन",
+    "चार",
+    "पांच|पाँच",
+    "छह|छः|छे",
+    "सात",
+    "आठ",
+    "नौ",
+    "दस",
+    "ग्यारह",
+    "बारह",
+    "तेरह",
+    "चौदह",
+    "पंद्रह|पन्द्रह",
+    "सोलह",
+    "सत्रह",
+    "अठारह",
+    "उन्नीस",
+    "बीस",
+    "इक्कीस",
+    "बाईस|बाइस",
+    "तेईस|तेइस",
+    "चौबीस",
+    "पच्चीस",
+    "छब्बीस",
+    "सत्ताईस|सत्ताइस",
+    "अट्ठाईस|अठ्ठाईस|अट्ठाइस",
+    "उनतीस",
+    "तीस",
+    "इकतीस",
+    "बत्तीस",
+    "तैंतीस",
+    "चौंतीस",
+    "पैंतीस",
+    "छत्तीस",
+    "सैंतीस",
+    "अड़तीस",
+    "उनतालीस",
+    "चालीस",
+    "इकतालीस",
+    "बयालीस",
+    "तैंतालीस",
+    "चौवालीस",
+    "पैंतालीस",
+    "छियालीस",
+    "सैंतालीस",
+    "अड़तालीस",
+    "उनचास",
+    "पचास",
+    "इक्यावन",
+    "बावन",
+    "तिरपन",
+    "चौवन",
+    "पचपन",
+    "छप्पन",
+    "सत्तावन",
+    "अट्ठावन",
+    "उनसठ",
+    "साठ",
+    "इकसठ",
+    "बासठ",
+    "तिरसठ",
+    "चौंसठ",
+    "पैंसठ",
+    "छियासठ",
+    "सड़सठ",
+    "अड़सठ",
+    "उनहत्तर",
+    "सत्तर",
+    "इकहत्तर",
+    "बहत्तर",
+    "तिहत्तर",
+    "चौहत्तर",
+    "पचहत्तर",
+    "छिहत्तर",
+    "सतहत्तर",
+    "अठहत्तर",
+    "उन्यासी",
+    "अस्सी",
+    "इक्यासी",
+    "बयासी",
+    "तिरासी",
+    "चौरासी",
+    "पचासी",
+    "छियासी",
+    "सत्तासी",
+    "अट्ठासी",
+    "नवासी",
+    "नब्बे",
+    "इक्यानवे",
+    "बानवे",
+    "तिरानवे",
+    "चौरानवे",
+    "पचानवे",
+    "छियानवे",
+    "सत्तानवे",
+    "अट्ठानवे",
+    "निन्यानवे",
+]
+SPOKEN = {word: count for count, words in enumerate(HINDI, 1) for word in words.split("|")}
+ONES = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+SPOKEN |= {word: count for count, word in enumerate(ONES, 1)}
+SPOKEN |= {ten: tens * 10 for tens, ten in enumerate(TENS, 2)}
+SPOKEN |= {
+    f"{ten} {one}": tens * 10 + count for tens, ten in enumerate(TENS, 2) for count, one in enumerate(ONES[:9], 1)
+}
+SPELT = re.compile(
+    rf"(?<![{LETTER}])({'|'.join(sorted(SPOKEN, key=len, reverse=True))})(?=\s+(?:{'|'.join(unit for _, unit in SCALE)})(?![{LETTER}]))",
+    re.I,
+)  # fmt: skip
 NUMBER = re.compile(
     rf"(?<![\d.])(\d+(?:\.\d+)?)(?:\s*({'|'.join(unit for _, unit in SCALE)})(?![{LETTER}]))?", re.I
 )  # fmt: skip
@@ -49,6 +162,11 @@ FILL = re.compile(
     rf"के लिए|ke liye|ko|को|कि|ki|a\.?m\.?|p\.?m\.?)(?![{LETTER}])",
     re.I,
 )
+THINK = re.compile(
+    r"\b(?:how (?:does|do|to|can|should)|why|what is|what are|difference|benefits?|advantages?|kaise|kyon|kyu)\b|कैसे|क्यों|फायदे|फ़ायदे|अंतर|कसे|कसा करा|फायदा|कीভাবে|কেন|"
+    r"எப்படி|ஏன்|ఎలా|ఎందుకు|ಹೇಗೆ|ಏಕೆ|ಯಾಕೆ|എങ്ങനെ|എന്തുകൊണ്ട്|કેવી રીતે|કેમ|ਕਿਵੇਂ|ਕਿਉਂ|କିପରି|କେମିତି|କାହିଁକି",
+    re.I,
+)
 HELPER = r"(?:\s+(?:देना|दीजिए|दो|दे|dena|do|de|dijiye|द्या|দিও|দেবেন|દેજો|ਦੇਣਾ|ଦିଅ))?"
 TIME = re.compile(r"(?<!\d)(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)", re.I)
 
@@ -61,6 +179,7 @@ class Match:
 
 def clean(text: str) -> str:
     text = text.translate(DIGITS).replace("₹", " ").replace("\u200c", "\u200c")
+    text = SPELT.sub(lambda found: str(SPOKEN[found[1].lower()]), text)
     return re.sub(r"\s+", " ", re.sub(r"(?<=\d),(?=\d)", "", text)).strip()
 
 
@@ -71,12 +190,16 @@ def rate(text: str) -> float | None:
 
 
 def numbers(text: str) -> list[tuple[float, int, int]]:
-    found = []
+    found: list[tuple[float, int, int]] = []
+    below = 0
     for hit in NUMBER.finditer(text):
-        value = float(hit.group(1))
-        if hit.group(2):
-            value *= next(scale for scale, unit in SCALE if re.fullmatch(unit, hit.group(2), re.I))
-        found.append((value, hit.start(), hit.end()))
+        scale = next((size for size, unit in SCALE if re.fullmatch(unit, hit.group(2), re.I)), 1) if hit.group(2) else 1
+        value = float(hit.group(1)) * scale
+        if found and below > value and scale < below and not text[found[-1][2] : hit.start()].strip():
+            found[-1] = (found[-1][0] + value, found[-1][1], hit.end())
+        else:
+            found.append((value, hit.start(), hit.end()))
+        below = scale if scale > 1 else 0
     return found
 
 
@@ -217,10 +340,17 @@ def _money(text: str, amounts: list[tuple[float, int, int]], grown: list[str]) -
     }  # fmt: skip
 
 
+def money(text: str) -> Doc | None:
+    """The one income or expense in a sentence, when it is plain."""
+    return _money(text, numbers(text), crops.mentioned(text))
+
+
 def understand(text: str) -> list[Doc] | None:
     """Actions for one plain clause, or None when it needs real thought."""
     size = len(text.split())
     if not size or size > LONGEST or has("listing", text) and not has("page", text):
+        return None
+    if THINK.search(text) and not has("price", text) and not has("weather", text):
         return None
     grown, amounts = crops.mentioned(text), numbers(text)
     one = {"crop": grown[0]} if len(grown) == 1 else {}

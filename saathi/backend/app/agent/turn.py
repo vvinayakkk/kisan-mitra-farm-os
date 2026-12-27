@@ -6,16 +6,18 @@ import json
 import re
 import time
 import unicodedata
+from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import instant, prompt, spoken, tools, touch, words
+from app.agent import instant, prompt, scene, spoken, tools, touch, words
 from app.agent.lexicon import has
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
 from app.core.ids import new_id
+from app.domain import crops
 from app.providers.errors import ProviderNotConfigured, ProviderUnavailable
 from app.services import farm, weather
 from app.services.container import Container
@@ -47,11 +49,14 @@ FORCED = {
     "water_need",
     "what_to_grow",
 }
-EXPLAIN = re.compile(
-    r"explain|what (?:is|does|are) (?:this|these)|tell me about this|this page|यह क्या|ये क्या|इसके बारे|इसका मतलब|समझाओ|समझा दो|हे काय|"
-    r"এটা কী|இது என்ன|ఇది ఏమి|ಇದು ಏನು|ഇത് എന്ത|આ શું|ਇਹ ਕੀ|ଏହା କଣ",
+DOSE = re.compile(
+    r"\d[\d.,]*\s*(?:-|to|से|ते)?\s*[\d.]*\s*(?:ml|m\.l\.|millilit\w*|gm?|grams?|मि\.?ली\.?|मिली\w*|एमएल|ग्राम|ग्रॅम|মিলি|গ্রাম|மில்லி|மி\.?லி|கிராம்|మి\.?లీ|మిల్లీ|గ్రా\w*|"
+    r"ಮಿ\.?ಲೀ|ಮಿಲಿ|ಗ್ರಾಂ|മില്ലി|മി\.?ലി|ഗ്രാം|મિલી|મિ\.?લી|ગ્રામ|ਮਿਲੀ|ਗ੍ਰਾਮ|ମିଲି|ଗ୍ରାମ)(?!\w)",
     re.I,
 )
+LEADS: dict[str, deque[str]] = defaultdict(lambda: deque(maxlen=8))
+LEAD_AFTER = 1.9
+DRAWING_LIMIT = 6.0
 LOST = re.compile(
     r"(?:not|n't|unable to|cannot) (?:quite )?(?:understand|catch|get that|hear)|"
     r"did ?n.t (?:get|catch)|repeat that|say (?:it|that) again|समझ (?:नहीं|में नहीं|पाय)|फिर से (?:बोल|कह|बता)|समजल[ें]* नाही|পুনরায় বল|"
@@ -91,6 +96,7 @@ class TurnInput:
     controls: list[Doc] = field(default_factory=list)
     step: int = 0
     before: str = ""
+    shown: list[str] = field(default_factory=list)
 
 
 class Turn:
@@ -107,11 +113,59 @@ class Turn:
         self.pictured = False
         self.did: list[list[str]] = []
         self.done_before: list[list[str]] = []
+        self.openings: list[str] = []
+        self.known: set[float] = set()
 
     def _mark(self, name: str) -> None:
         self.marks.setdefault(name, round((time.perf_counter() - self.began) * 1000))
 
     async def run(self) -> AsyncIterator[Event]:
+        """The turn's events, with a few words about the request first when the answer takes long."""
+        queue: asyncio.Queue[Event | None] = asyncio.Queue()
+
+        async def pump() -> None:
+            try:
+                async for event in self._work():
+                    await queue.put(event)
+            finally:
+                await queue.put(None)
+
+        work = asyncio.create_task(pump())
+        lead: asyncio.Task[None] | None = None
+        try:
+            while (event := await queue.get()) is not None:
+                if event["type"] == "transcript" and event["text"] and self.data.speak and not self.data.step:
+                    lead = asyncio.create_task(self._lead(str(event["text"]), queue))
+                if event["type"] in ("audio", "done") and lead:
+                    lead.cancel()
+                yield event
+            await work
+        finally:
+            for job in (work, lead):
+                if job and not job.done():
+                    job.cancel()
+            await asyncio.gather(*(job for job in (work, lead) if job), return_exceptions=True)
+
+    async def _lead(self, said: str, queue: asyncio.Queue[Event | None]) -> None:
+        began, used = time.perf_counter(), LEADS[self.user["id"]]
+        model = self.c.settings.llm_model
+        payload = {
+            "model": model, "messages": scene.lead(said, self.language, list(used)), "temperature": 1.0,
+            "max_completion_tokens": 200, **prompt.model_options(model),
+        }  # fmt: skip
+        with suppress(ProviderUnavailable, ProviderNotConfigured):
+            line = JUNK.sub("", (await self.c.groq.complete(payload)).strip().split("\n")[0]).strip(" \"'")
+            if not line or len(line) > 90 or re.search(r"\d", line):
+                return
+            audio = await self.c.tts.speak(line, self.language) if self.c.tts.configured else None
+            await asyncio.sleep(max(0.0, LEAD_AFTER - (time.perf_counter() - began)))
+            if not self.spoken:
+                used.append(line)
+                await queue.put(
+                    {"type": "lead", "text": line, "audio": base64.b64encode(audio).decode() if audio else None}
+                )
+
+    async def _work(self) -> AsyncIterator[Event]:
         store, uid = self.c.store, self.user["id"]
         kept = asyncio.create_task(farm.snapshot(store, self.user))
         recent = asyncio.create_task(store.find("messages", user_id=uid, limit=HISTORY + 12))
@@ -132,12 +186,20 @@ class Turn:
                 self.data.page, self.data.controls, self.data.step, self.data.before,
             )  # fmt: skip
             waiting = self._fresh(await cards)
+            latest = self._latest(await recent)
+            replies = [row["text"] for row in latest if row.get("role") == "assistant" and row.get("text")]
+            self.openings = [" ".join(line.split()[:4]) for line in replies[:4]]
+            self.known = numbers(f"{text} {' '.join(self.data.shown)}")
+            ctx.known = self.known
             found = self._quick(ctx, bool(waiting))
-            if found:
+            if self.data.shown and not self.data.step and not found and self._wants_more(text):
+                async for event in self._explain(ctx, latest, sky):
+                    yield event
+            elif found:
                 async for event in self._instant(ctx, found, waiting):
                     yield event
             else:
-                async for event in self._think(ctx, self._latest(await recent), waiting, sky):
+                async for event in self._think(ctx, latest, waiting, sky):
                     yield event
             if not self.spoken and not self.pictured and not self.data.step:
                 async for event in self._say([spoken.say(self.language, "help")]):
@@ -154,6 +216,47 @@ class Turn:
                 if not job.done():
                     job.cancel()
             await asyncio.gather(*jobs, *self.voices, return_exceptions=True)
+
+    @staticmethod
+    def _wants_more(said: str) -> bool:
+        """True for "explain this in detail", false when the words bring a new subject."""
+        return bool(scene.MORE.search(said)) and len(said.split()) <= 14 and not crops.mentioned(said)
+
+    async def _explain(
+        self, ctx: tools.Context, recent: list[Doc], sky: asyncio.Task[Doc | None]
+    ) -> AsyncIterator[Event]:
+        """Keeps the picture on the screen and talks through it; each sentence says which part it is about."""
+        self.pictured = True
+        facts, _ = prompt.context(ctx, sky.result() if sky.done() else None, None, None)
+        self.known |= numbers(facts)
+        talk = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
+        payload = {
+            "messages": scene.explain(ctx, self.data.shown, facts, talk), "temperature": 0.6, "max_completion_tokens": 900,
+        }  # fmt: skip
+        model = self.c.settings.llm_model
+        payload = {"model": model, **payload, **prompt.model_options(model)}
+        rest, part = "", 0
+        with suppress(ProviderUnavailable):
+            async for delta in self._worded(payload):
+                rest += delta
+                *lines, rest = rest.split("\n")
+                for line in lines:
+                    part = self._part(line, part)
+                    async for event in self._say(self._sentences(line), part):
+                        yield event
+        async for event in self._say(self._sentences(rest), self._part(rest, part)):
+            yield event
+
+    def _part(self, line: str, now: int) -> int:
+        found = scene.TAG.search(line)
+        number = int(found[1]) if found else now
+        return number if 0 < number <= len(self.data.shown) else now
+
+    @staticmethod
+    def _sentences(line: str) -> list[str]:
+        buffer = SentenceBuffer()
+        plain = scene.TAG.sub("", line).strip(" -•")
+        return [*buffer.feed(plain), *buffer.flush()] if plain else []
 
     @staticmethod
     def _quick(ctx: tools.Context, waiting: bool) -> instant.Match | None:
@@ -242,8 +345,9 @@ class Turn:
         form = await self.c.store.get("forms", f"frm_{self.user['id']}_{self.data.form}") if self.data.form else None
         self.done_before = [did for row in recent[:HISTORY] for did in map(json.loads, row.get("did") or [])]
         facts, known = prompt.context(ctx, sky.result() if sky.done() else None, waiting, form)
+        self.known |= numbers(facts)
         history = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
-        if self.data.seen and EXPLAIN.search(ctx.said):
+        if self.data.seen and scene.MORE.search(ctx.said):
             history = []
         model = self.c.settings.llm_model
         payload = {
@@ -315,7 +419,10 @@ class Turn:
                     yield event
             if fixed:
                 results = failed = [*(r for r in results if r not in failed), *fixed]
-        if not results and not self.spoken:
+        if any(result.fact == "explain" for result in results):
+            async for event in self._explain(ctx, recent, sky):
+                yield event
+        elif not results and not self.spoken:
             async for event in self._say([spoken.say(self.language, "busy" if down else "help")]):
                 yield event
         elif speak_after or not self.spoken:
@@ -355,7 +462,11 @@ class Turn:
         raw = splitter.actions()
         rows = raw.get("actions") if isinstance(raw, dict) else raw
         rows = [tools.plain(row) for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
-        actions = [row for row in rows if row.get("type")][:MAX_ACTIONS]
+        actions = [self._right_amount(ctx, row) for row in rows if row.get("type")][:MAX_ACTIONS]
+        if any(row["type"] == "explain_card" for row in actions):
+            actions = (
+                [{"type": "explain_card"}] if self.data.shown else [a for a in actions if a["type"] != "explain_card"]
+            )
         unique = list({repr(sorted(action.items(), key=str)): action for action in actions}.values())
         listed = any(row.get("type") == "post_listing" for row in unique)
         if has("sell", ctx.said) and not has("sold", ctx.said) and not listed:
@@ -412,6 +523,23 @@ class Turn:
         rest = [*lookups, *(asyncio.create_task(share(action)) for action in sends)]
         return [first, *rest] if first else rest, need
 
+    @staticmethod
+    def _right_amount(ctx: tools.Context, action: Doc) -> Doc:
+        """The rupees that were spoken win over the ones the model wrote."""
+        if action.get("type") != "add_money":
+            return action
+        text = instant.clean(ctx.said)
+        entry = instant.money(text)
+        if entry and entry["kind"] == action.get("kind"):
+            return {**action, "amount": entry["amount"], **({"note": entry["note"]} if entry.get("note") else {})}
+        heard = [value for value, *_ in instant.numbers(text)]
+        try:
+            amount = float(action.get("amount") or 0)
+        except (TypeError, ValueError):
+            return action
+        near = next((v for v in heard if amount and v != amount and v / amount in (10, 100, 1000, 0.1, 0.01)), None)
+        return {**action, "amount": near} if near and amount not in heard else action
+
     def _again(self, said: str, action: Doc) -> bool:
         """True when the model redoes work from an earlier message that this message does not mention."""
         if action.get("type") in REPEATABLE:
@@ -430,11 +558,12 @@ class Turn:
     ) -> AsyncIterator[Event]:
         model = self.c.settings.llm_model
         payload = {
-            "model": model, "messages": prompt.after_tools(ctx, facts), "temperature": 0.5,
+            "model": model, "messages": prompt.after_tools(ctx, facts, self.openings), "temperature": 0.8,
             "max_completion_tokens": 500, **prompt.model_options(model),
         }  # fmt: skip
         buffer, wrong = SentenceBuffer(), False
         known = numbers(" ".join([*facts, *(plain or []), ctx.said]))
+        self.known |= known
         begun = len(self.spoken)
         stream = self._worded(payload)
         try:
@@ -476,15 +605,22 @@ class Turn:
     # ---- output
 
     async def _picture(self, ctx: tools.Context) -> Event:
-        """Every answer gets a picture; build one from the spoken words when no tool drew it."""
-        parts = [
-            part.strip() for line in self.spoken for part in re.split(r"(?<=[.!?।])\s+|;\s+", line) if part.strip()
-        ]
-        items = [{"label": part[:120], "note": "", "icon": ""} for part in parts[:5]]
-        return {
-            "type": "card",
-            "card": await ctx.save("visual", {"title": ctx.said[:90], "items": items, "style": "tips"}),
-        }
+        """Every answer gets a picture; one is drawn from the spoken words when no tool made it."""
+        used, answer = scene.LOOKED[self.user["id"]], " ".join(self.spoken)
+        model = self.c.settings.llm_model
+        payload = {
+            "model": model, "messages": scene.draw(ctx, answer, list(used)), "temperature": 0.7,
+            "max_completion_tokens": 900, **prompt.model_options(model),
+        }  # fmt: skip
+        drawn = None
+        with suppress(ProviderUnavailable, TimeoutError):
+            async with asyncio.timeout(DRAWING_LIMIT):
+                drawn = scene.read(await self.c.groq.complete(payload), self.known | numbers(answer))
+        if not drawn:
+            parts = [part.strip() for part in re.split(r"(?<=[.!?।])\s+|;\s+", answer) if part.strip()]
+            drawn = scene.tidy({"title": ctx.said, "items": parts[:5]})
+        used.append(str(drawn["look"]))
+        return {"type": "card", "card": await ctx.save("visual", drawn)}
 
     def _shown(self, result: tools.Result) -> list[Event]:
         events: list[Event] = []
@@ -495,19 +631,23 @@ class Turn:
             events.append({"type": "ui", "action": result.ui})
         return events
 
-    async def _say(self, lines: list[str]) -> AsyncIterator[Event]:
+    async def _say(self, lines: list[str], part: int = 0) -> AsyncIterator[Event]:
         for line in lines:
             clean = JUNK.sub("", line).strip()
-            if not clean or LOST.search(clean):
+            if not clean or LOST.search(clean) or self._made_up_dose(clean):
                 continue
             self._mark("words")
             index = len(self.spoken)
             self.spoken.append(clean)
-            yield {"type": "text", "index": index, "text": clean}
+            yield {"type": "text", "index": index, "text": clean, **({"part": part} if part else {})}
             if self.data.speak and self.c.tts.configured:
                 self.voices.append(asyncio.create_task(self.c.tts.speak(clean, self.language)))
         while self.sent < len(self.voices) and self.voices[self.sent].done():
             yield self._audio()
+
+    def _made_up_dose(self, line: str) -> bool:
+        """Medicine amounts are only said when they come from the app's own data."""
+        return any(not numbers(found[0]) <= self.known for found in DOSE.finditer(line))
 
     async def _drain(self) -> AsyncIterator[Event]:
         while self.sent < len(self.voices):

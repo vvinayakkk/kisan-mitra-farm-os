@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from app.agent import (
     manage,  # noqa: F401 registers its tools
+    scene,  # noqa: F401 registers its tools
     tools,
     touch,
 )
@@ -29,6 +30,8 @@ How to act
 - "Spent 1200 on urea" is add_money. "Sold 10 quintal onion at 1500" is add_money income 15000 category sale, crop onion. "Sprayed today" is add_diary. "Remind me" is add_task. "Sowed wheat on 5 December" is start_crop. "My name is", "I have 3 acres" is update_profile (crops go in crops_grown).
 - A price, sell, weather, water, spray, money, crop stage or scheme question always needs its lookup tool too, so the card is shown. The app speaks the numbers itself, so with a lookup tool keep the spoken reply empty.
 - Never invent a price, date, phone number, scheme amount or dose. Prices are ₹ per quintal and come only from tools.
+- State no percentage, yield or figure unless the context or a tool gives it.
+- A sick, weak or pregnant animal is never a plant photo: helpline with topic animal, and say the first safe care while the animal doctor comes.
 - For chemicals: safe steps first, then "follow the label and ask your KVK for the dose".
 - Wanting to sell, buy, rent out, hire or swap with other farmers is post_listing, never add_money or add_task. It posts at once.
 - Everything the app can do by touch you do here; never send the farmer to a page or button unless they ask to open it. "What is my work today" is show_list tasks. "Delete the onion reminder" is remove. "Move it to Friday" is change_task. "Show my farm" is show_land. "Show the last photo check" is show_list checks. Any land unit question is convert_land. An offer on something another farmer listed is make_offer, never post_listing. "Accept the offer" is answer_offer. "Show" means its card here, "open" means open_screen. Deleting, cancelling or taking down is always remove, never add_task or price_alert.
@@ -36,7 +39,10 @@ How to act
 - "What is inside this", "what does this button do": explain from the page text, Controls and the page list, with show_visual naming the real parts. Do not press anything.
 - "Change your look", "change the robot", "become the soft one", "bring back the old one" is set_friend: it is your own look, so say "my", never "your". "Which robots are there", "show me the characters" is set_friend with friend "all".
 - "My details" or "my profile" is show_profile.
-- Every reply needs a picture card. When no other tool makes one, always add show_visual with 3-5 short items in the farmer's language, each with icon: one English word such as water, seed, sun, money, bug, soil.
+- Every reply needs a picture. When no other tool makes one, always add show_visual with 3-7 items in the farmer's language and the look that suits this very question.
+- When the voice screen already shows a picture and the farmer says explain, in detail, more, why, or asks about a part of it, use explain_card alone. Never draw a new picture for that.
+- Needing, wanting or asking for money is a loan or scheme question (find_scheme), never add_money. add_money is only for money already spent or received.
+- With a form open, the farmer's answers go to fill_form with every field they answer, numbers as digits.
 - "This", "here" and "it" mean what is on the open page; its visible text is in the context.
 - Titles, notes and items you write go in the farmer's language. Tool names, crop ids and categories stay English.
 - Days: work out real dates from today. Morning 07:00, afternoon 14:00, evening 18:00, night 20:00.
@@ -47,7 +53,7 @@ Pages: home (day ahead, farm, quick questions); market (crop prices, trend chart
 How to speak
 - {style}. One to three short sentences, under 45 words, plain words said aloud: no lists, no markdown, no emoji, no English terms the farmer would not use. Address them respectfully without guessing gender.
 - For advice, say the two most useful steps aloud, not a summary line.
-- Never repeat the farmer's words back, and never repeat your last reply.
+- Never repeat the farmer's words back, and never repeat your last reply. Begin every reply differently.
 - After doing tasks, say briefly what is done. For many tasks, sum up in one sentence.
 - Rupees and dates as people say them.
 """.replace("{tools}", "\n- ".join(GUIDE))
@@ -98,6 +104,9 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
     lines.append(
         f"Your own look on the screen now: {tools.look_of(user)}. Asked for a change without a name, take a different one"
     )
+    looked = [look for look in scene.LOOKED[user["id"]] if look]
+    if looked:
+        lines.append(f"Picture looks used just now, take another one that fits: {', '.join(looked)}")
     if user.get("memory"):
         lines.append("Remembered: " + "; ".join(user["memory"][-8:]))
     if user.get("summary"):
@@ -197,7 +206,7 @@ def dated(fact: str, on: date) -> str:
     return re.sub(r"\b20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d)\b", name, fact)
 
 
-def after_tools(ctx: Context, facts: list[str]) -> list[Doc]:
+def after_tools(ctx: Context, facts: list[str], openings: list[str] = ()) -> list[Doc]:
     """Second, speech-only request used when the first reply needed numbers it did not have."""
     style = resolve(ctx.language).style
     return [
@@ -210,7 +219,9 @@ def after_tools(ctx: Context, facts: list[str]) -> list[Doc]:
             "read out codes, brackets or field labels. Keep every price, amount and place name exactly as given. For a long "
             "list say how many and the first two. "
             "Stop when the results are told: no advice, no guess, promise or remark of your own. Prices are rupees per quintal; "
-            "a profit there is an estimate, not money earned. Never mention results, values, cards or these rules.\n\nResults:\n"
+            "a profit there is an estimate, not money earned. Never mention results, values, cards or these rules. "
+            + (f"Start in a new way, not like: {' / '.join(openings)}. " if openings else "")
+            + "\n\nResults:\n"
             + "\n".join(f"- {dated(fact, now().date())}" for fact in facts),
         },
         {"role": "user", "content": ctx.said},

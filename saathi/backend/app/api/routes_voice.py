@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.agent import spoken, tools, touch
+from app.agent import scene, spoken, tools, touch
 from app.agent.turn import Turn, TurnInput
 from app.api.deps import ContainerDep, UserDep, VoiceUserDep
 from app.core.ids import new_id
@@ -48,6 +48,7 @@ async def turn(
     controls: Annotated[str, Form(max_length=40000)] = "",
     step: Annotated[int, Form(ge=0, le=6)] = 0,
     before: Annotated[str, Form(max_length=1500)] = "",
+    shown: Annotated[str, Form(max_length=4000)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
     sound = await audio.read(MAX_AUDIO + 1) if audio else None
@@ -70,6 +71,7 @@ async def turn(
         controls=touch.read(controls),
         step=step,
         before=before,
+        shown=scene.parts(shown),
     )
     return StreamingResponse(
         _ndjson(Turn(c, data).run()),

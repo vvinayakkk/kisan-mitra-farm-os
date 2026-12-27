@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.agent import instant, manage, prompt, spoken, tools, touch
+from app.agent import instant, manage, prompt, scene, spoken, tools, touch
 from app.agent.splitter import ReplySplitter
 from app.agent.turn import LOST, Turn, numbers, true_to
 from app.core.clock import today
@@ -285,3 +285,23 @@ def test_every_character_exists_on_the_phone_and_can_be_chosen_by_voice():
     }
     assert user["scarf"] is False
     assert spoken.answer([result], "hi-IN") == [spoken.say("hi-IN", "friend")]
+
+
+def test_amounts_spoken_in_words():
+    heard = {
+        "बाईस सौ रुपये खाद पर खर्च किए": 2200, "दो हजार पांच सौ रुपये डीजल पर खर्च": 2500, "twenty two hundred spent on seed": 2200,
+        "1,200 spent on urea": 1200, "sold 5 quintal onion at 1500": 7500, "I sold 5 quintal tomato for 7500": 7500,
+    }  # fmt: skip
+    assert {text: instant.money(instant.clean(text))["amount"] for text in heard} == heard
+
+
+def test_drawings_are_always_safe_to_show():
+    drawn = scene.tidy(
+        {
+            "title": "x",
+            "look": "pie",
+            "items": [{"label": "a", "value": "₹1,200", "to": [2, 9]}, "b", {"note": "no label"}],
+        }
+    )
+    assert drawn["look"] == "" and drawn["items"][0]["value"] == 1200 and drawn["items"][0]["to"] == [2]
+    assert scene.MORE.search("इसे विस्तार से समझाओ") and not scene.MORE.search("tomato price today")
