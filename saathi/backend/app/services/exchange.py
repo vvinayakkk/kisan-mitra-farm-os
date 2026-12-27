@@ -23,6 +23,12 @@ def item_key(name: str) -> str:
     return " ".join(words[:3])
 
 
+def unit_of(data: Doc) -> str:
+    """What the price is for; a currency written there by mistake falls back to the unit of the goods."""
+    per = str(data.get("per") or "").strip()
+    return str(data.get("unit") or "") if re.fullmatch(r"\W*|rs\.?|inr|rupees?|total", per, re.I) else per
+
+
 async def post(store: DocumentStore, user: Doc, **data: object) -> Doc:
     crop = crops.resolve(str(data.get("item") or ""))
     listing = {
@@ -30,7 +36,8 @@ async def post(store: DocumentStore, user: Doc, **data: object) -> Doc:
         "village": user.get("village") or "", "district": user.get("district") or "",
         "state": user.get("state") or "", "lat": user.get("lat"), "lon": user.get("lon"), "crop": crop,
         "key": item_key(str(data.get("item") or "")), "day": today().isoformat(),
-        **{key: data.get(key) for key in ("kind", "item", "qty", "unit", "price", "per", "want", "note")},
+        **{key: data.get(key) for key in ("kind", "item", "qty", "unit", "price", "want", "note")},
+        "per": unit_of(data),
     }  # fmt: skip
     if listing["want"]:
         listing["want_key"] = item_key(str(listing["want"]))

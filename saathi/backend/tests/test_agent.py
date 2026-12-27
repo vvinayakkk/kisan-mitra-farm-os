@@ -14,7 +14,7 @@ from app.agent.turn import LOST, Turn, numbers, true_to
 from app.core.clock import today
 from app.domain import crops
 from app.providers.sarvam_chat import arrange
-from app.services import doctor
+from app.services import doctor, exchange
 from app.services.market import Market
 
 APP = Path(__file__).parent.parent / "app"
@@ -305,3 +305,19 @@ def test_drawings_are_always_safe_to_show():
     )
     assert drawn["look"] == "" and drawn["items"][0]["value"] == 1200 and drawn["items"][0]["to"] == [2]
     assert scene.MORE.search("इसे विस्तार से समझाओ") and not scene.MORE.search("tomato price today")
+
+
+def test_a_total_is_not_multiplied_again():
+    def amount(said: str, wrote: int) -> float:
+        action = {"type": "add_money", "kind": "income", "amount": wrote}
+        return Turn._right_amount(SimpleNamespace(said=said), action)["amount"]
+
+    assert amount("मैंने 5 क्रेट टमाटर 3000 रुपये में बेचे", 15000) == 3000
+    assert amount("I sold 5 crates tomato for 3000 rupees", 15000) == 3000
+    assert amount("sold 5 crates tomato, 1200 each", 6000) == 6000
+
+
+def test_price_unit_is_never_a_currency():
+    assert exchange.unit_of({"per": "₹", "unit": "quintal"}) == "quintal"
+    assert exchange.unit_of({"per": "", "unit": "kg"}) == "kg"
+    assert exchange.unit_of({"per": "hour", "unit": ""}) == "hour"

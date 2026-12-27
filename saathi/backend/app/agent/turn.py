@@ -557,6 +557,8 @@ class Turn:
             amount = float(action.get("amount") or 0)
         except (TypeError, ValueError):
             return action
+        if len(heard) == 2 and amount == heard[0] * heard[1] and max(heard) >= 1000 and not has("each", ctx.said):
+            return {**action, "amount": max(heard)}
         near = next((v for v in heard if amount and v != amount and v / amount in (10, 100, 1000, 0.1, 0.01)), None)
         return {**action, "amount": near} if near and amount not in heard else action
 

@@ -617,7 +617,7 @@ async def post_listing(
         "qty": quantity,
         "unit": unit,
         "price": price,
-        "per": per or unit,
+        "per": exchange.unit_of({"per": per, "unit": unit}),
         "want": want,
         "note": note[:200],
     }
