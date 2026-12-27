@@ -40,6 +40,7 @@ async def post(store: DocumentStore, user: Doc, **data: object) -> Doc:
 async def browse(
     store: DocumentStore, market: Market, user: Doc, *, kind: str = "", query: str = "", radius: float = 0
 ) -> list[Doc]:
+    """Open listings around the farmer. Other farmers' spots are blurred to about a kilometre."""
     rows = [row for row in await store.find("listings", status="open", limit=400)]
     rows += examples(market, user)
     here = (user["lat"], user["lon"]) if user.get("lat") else None
@@ -52,8 +53,10 @@ async def browse(
         if wanted and wanted not in (row.get("key"), row.get("want_key")) and query.casefold() not in text:
             continue
         item = {**row, "mine": row["user_id"] == user["id"]}
+        if row.get("lat") and not item["mine"]:
+            item |= {"lat": round(row["lat"], 2), "lon": round(row["lon"], 2)}
         if here and row.get("lat"):
-            item["km"] = round(geo.distance_km(here, (row["lat"], row["lon"])), 1)
+            item["km"] = round(geo.distance_km(here, (item["lat"], item["lon"])), 1)
         if radius and item.get("km", 10**6) > radius:
             continue
         if row.get("crop") and row["kind"] in ("sell", "buy") and row.get("price"):
