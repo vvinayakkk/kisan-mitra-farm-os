@@ -532,6 +532,34 @@
   background: var(--mist);
 }
 
+.friend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.friend-tile {
+  align-items: center;
+  padding: 24px 10px 14px;
+  text-align: center;
+}
+
+.friend-tile b {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+@media (min-width: 700px) {
+  .friend-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.friend-tile small {
+  color: var(--muted);
+  line-height: 1.35;
+}
+
 .lang-native {
   font-size: 17px;
   font-weight: 600;

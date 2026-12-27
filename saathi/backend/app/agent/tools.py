@@ -685,6 +685,35 @@ async def set_language(ctx: Context, language: str) -> Result:
     return Result(ui={"type": "language", "language": language}, fact="Language changed")
 
 
+FRIENDS = {
+    "mitra": "green sprout", "kapas": "fluffy cotton ball", "chip": "robot", "nandi": "calf or cow", "mithu": "parrot",
+    "udan": "drone", "tara": "star or space traveller", "gajju": "elephant",
+}  # fmt: skip
+
+
+def look_of(user: Doc) -> str:
+    return user["friend"] if user.get("friend") in FRIENDS else "mitra"
+
+
+@tool(
+    "{friend?: "
+    + "|".join(f'"{name}" ({look})' for name, look in FRIENDS.items())
+    + '} change how the assistant on the screen looks (its character, robot, avatar, face); no character named: leave friend out and the next one comes; to show or list which ones there are: friend "all"'
+)
+async def set_friend(ctx: Context, friend: str = "") -> Result:
+    if friend.casefold() == "all":
+        return Result(
+            ui={"type": "open", "screen": "profile", "view": "friend"},
+            fact=f"All my looks are on the screen, tap one or say its name: {', '.join(FRIENDS.values())}",
+        )
+    names = list(FRIENDS)
+    chosen = friend.casefold() or names[(names.index(look_of(ctx.user)) + 1) % len(names)]
+    if chosen not in FRIENDS:
+        raise LookupError(f"no such character; there are {', '.join(names)}")
+    await users.update(ctx.c.store, ctx.user, {"friend": chosen})
+    return Result(ui={"type": "friend", "friend": chosen}, fact=f"I, the assistant, look like a {FRIENDS[chosen]} now")
+
+
 @tool(
     "{name?, village?, district?, state?, land_acres?, crops?: [..], irrigation?, age?, gender?, owner?: bool, livestock?, equipment?} save facts the farmer tells about themself"
 )

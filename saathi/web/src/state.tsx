@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, forget, setToken, useData } from './lib/api'
 import { english, fmt, loadStrings, loadWords, type Strings } from './lib/i18n'
 import { signOutPhone } from './lib/phoneAuth'
+import { isFriend, type Friend } from './components/friends'
 import { read, write } from './lib/storage'
 import type { AppConfig, CropInfo, Home, Profile } from './lib/types'
 
@@ -16,6 +17,8 @@ interface App {
   tr: (text: string | undefined | null) => string
   language: string
   setLanguage: (code: string) => void
+  friend: Friend
+  setFriend: (friend: Friend) => void
   config: AppConfig | null
   profile: Profile | null
   setProfile: (profile: Profile) => void
@@ -54,6 +57,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [token, setTokenState] = useState<string | null>(() => read('km.token', null))
   const [profile, setProfileState] = useState<Profile | null>(() => read('km.profile', null))
   const [language, setLanguageState] = useState<string>(() => read('km.language', null) ?? deviceLanguage())
+  const [look, setLook] = useState<Friend>(() => { const kept = read<unknown>('km.friend', null); return isFriend(kept) ? kept : 'mitra' })
   const [t, setStrings] = useState<Strings>(english)
   const [words, setWords] = useState<Record<string, string>>({})
   const [place, setPlace] = useState<Place>({ route: 'home' })
@@ -86,6 +90,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLanguageState(code)
     write('km.language', code)
     if (read('km.token', null)) void api.patchMe({ language: code }).then(setProfile).catch(() => undefined)
+  }, [setProfile])
+
+  const saved = profile?.friend
+  const friend = isFriend(saved) ? saved : look
+  const setFriend = useCallback((next: Friend) => {
+    setLook(next)
+    write('km.friend', next)
+    setProfileState((old) => old && { ...old, friend: next })
+    if (read('km.token', null)) void api.patchMe({ friend: next }).then(setProfile).catch(() => undefined)
   }, [setProfile])
 
   const signOut = useCallback(() => {
@@ -146,9 +159,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const tr = useCallback((text: string | undefined | null) => (text ? words[text] ?? text : ''), [words])
 
   const value = useMemo<App>(() => ({
-    t, tr, language, setLanguage, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
+    t, tr, language, setLanguage, friend, setFriend, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
     place, go, back, overlay, show, toast, message, touring, setTouring,
-  }), [t, tr, language, setLanguage, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
+  }), [t, tr, language, setLanguage, friend, setFriend, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

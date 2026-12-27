@@ -213,6 +213,7 @@ UI = {
     "open_camera": "camera",
     "open": "open",
     "language": "language",
+    "friend": "friend",
     "profile": "profile",
     "tour": "tour",
     "end": "bye",

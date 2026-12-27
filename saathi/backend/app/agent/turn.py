@@ -32,11 +32,11 @@ REPEATABLE = {"open_screen", "whatsapp", "undo", "show_visual"} | tools.LOOKUPS
 SAVES = {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
 TOLD = {
     "whatsapp", "post_listing", "remove", "change_task", "make_offer", "answer_offer", "call", "show_paper", "download",
-    "open_camera", "use_screen", "open_screen",
+    "open_camera", "use_screen", "open_screen", "set_friend",
 }  # fmt: skip
 FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact"}
 BARE = {"type": "update_profile"}
-WORK_WORDS = ("remove", "whatsapp", "listing", "press", "move")
+WORK_WORDS = ("remove", "whatsapp", "listing", "press", "move", "look")
 FORCED = {
     "start_crop",
     "show_price",

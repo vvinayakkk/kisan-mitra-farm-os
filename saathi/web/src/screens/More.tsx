@@ -1,9 +1,10 @@
 import { ChevronRight, Download, Languages, LogOut, Package, Sprout, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Glyph } from '../components/Glyph'
 import { FarmCard } from '../components/Cards'
 import { LanguageOptions } from '../components/LanguageOptions'
-import { OrbBadge } from '../components/Orb'
+import { FriendOptions } from '../components/FriendOptions'
+import { Orb, OrbBadge } from '../components/Orb'
 import { Sheet } from '../components/Sheet'
 import { Empty, Field, Page, Section } from '../components/Ui'
 import { api, useData } from '../lib/api'
@@ -62,8 +63,9 @@ export function Tools() {
 }
 
 export function Profile() {
-  const { t, profile, setProfile, language, setLanguage, signOut, toast, refresh, crops, cropName } = useApp()
-  const [edit, setEdit] = useState<'about' | 'language' | 'crops' | null>(null)
+  const { place, t, profile, setProfile, friend, language, setLanguage, signOut, toast, refresh, crops, cropName } = useApp()
+  const [edit, setEdit] = useState<'about' | 'language' | 'friend' | 'crops' | null>(null)
+  useEffect(() => { if (place.view === 'friend') setEdit('friend') }, [place])
   const [form, setForm] = useState<Partial<Person>>({})
   const { data: history } = useData<Card[]>('/cards')
   const names = useApp().config?.languages.find((item) => item.code === language)?.native
@@ -74,6 +76,7 @@ export function Profile() {
     <div className="person"><OrbBadge size={56} /><span className="grow"><b>{profile?.phone ?? profile?.username}</b><small>{[profile?.village, profile?.district].filter(Boolean).join(', ')}</small></span><button className="btn soft sm" onClick={() => { setForm(profile ?? {}); setEdit('about') }}>{t.edit}</button></div>
     <div className="menu" style={{ marginTop: 16 }}>
       <button onClick={() => setEdit('language')}><span className="glyph-sm"><Languages size={18} /></span><span className="grow"><b>{t.language}</b><small>{names}</small></span><ChevronRight size={17} /></button>
+      <button onClick={() => setEdit('friend')}><span className="glyph-sm"><Orb size={24} still label="" /></span><span className="grow"><b>{t.friendTitle}</b><small>{t[`friend_${friend}`]}</small></span><ChevronRight size={17} /></button>
       <button onClick={() => setEdit('crops')}><span className="glyph-sm"><Sprout size={18} /></span><span className="grow"><b>{t.cropsIGrow}</b><small>{own.map(cropName).join(', ') || t.cropsTitle}</small></span><ChevronRight size={17} /></button>
       <button onClick={() => void saveRecords().catch(() => toast(t.tryAgain))}><span className="glyph-sm"><Package size={18} /></span><span className="grow"><b>{t.myData}</b><small>{t.myDataNote}</small></span><Download size={17} /></button>
     </div>
@@ -83,6 +86,7 @@ export function Profile() {
     <Sheet open={edit === 'about'} onClose={() => setEdit(null)} label={t.profile}><h2 className="subtitle">{t.profile}</h2><div className="stack" style={{ marginTop: 12 }}>{text('name', t.yourName)}{text('village', t.village)}<div className="two">{text('district', t.district)}{text('state', t.state)}</div><Field label={t.landAcres}><input inputMode="decimal" value={form.land_acres ?? ''} onChange={(event) => setForm({ ...form, land_acres: Number(event.target.value.replace(/[^\d.]/g, '')) || undefined })} /></Field>{text('irrigation', t.irrigation)}{text('livestock', t.livestock)}{text('equipment', t.equipment)}
       <button className="btn block" onClick={() => void save(Object.fromEntries((['name', 'village', 'district', 'state', 'land_acres', 'irrigation', 'livestock', 'equipment'] as const).filter((key) => form[key] !== undefined && form[key] !== null).map((key) => [key, form[key]])))}>{t.save}</button></div></Sheet>
     <Sheet open={edit === 'language'} onClose={() => setEdit(null)} label={t.language}><h2 className="subtitle" style={{ marginBottom: 12 }}>{t.langTitle}</h2><LanguageOptions selected={language} onSelect={setLanguage} /></Sheet>
+    <Sheet open={edit === 'friend'} onClose={() => setEdit(null)} label={t.friendTitle}><h2 className="subtitle">{t.friendTitle}</h2><p className="body" style={{ margin: '4px 0 14px' }}>{t.friendNote}</p><FriendOptions /></Sheet>
     <Sheet open={edit === 'crops'} onClose={() => setEdit(null)} label={t.cropsIGrow}><h2 className="subtitle">{t.cropsIGrow}</h2><div className="crop-pick">{crops.map((crop) => { const on = own.includes(crop.id); return <button key={crop.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => void api.patchMe({ crops: on ? own.filter((id) => id !== crop.id) : [...own, crop.id] }).then(setProfile).catch(() => toast(t.tryAgain))}><Glyph of={cropArt(crop.id)} /><span>{cropName(crop.id)}</span></button> })}</div></Sheet>
   </Page>
 }

@@ -8,7 +8,8 @@
 }
 
 .orb .orb-eyes {
-  transform-origin: 100px 96px;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: blink 5s infinite;
 }
 
@@ -18,7 +19,26 @@
 
 .orb.speaking .orb-mouth {
   animation: talk 0.28s ease-in-out infinite alternate;
-  transform-origin: 100px 108px;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.orb-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rotor 0.16s linear infinite alternate;
+}
+
+@keyframes rotor {
+  to {
+    transform: scaleX(0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-spin {
+    animation: none;
+  }
 }
 
 @keyframes talk {

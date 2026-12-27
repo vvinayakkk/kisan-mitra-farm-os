@@ -259,3 +259,21 @@ def test_boxes_are_undone_from_the_longer_side() -> None:
     assert wide == 1 and round(510 * tall) == 605
     assert doctor.stretch(b"not a photo") == (1.0, 1.0)
     assert round(doctor._box({"bbox_2d": [400, 480, 600, 540]}, wide, tall)["y"]) == 569
+
+
+def test_every_character_exists_on_the_phone_and_can_be_chosen_by_voice():
+    code = (WEB.parent / "components" / "friends.tsx").read_text(encoding="utf-8")
+    listed = code.split("FRIENDS = [")[1].split("]")[0]
+    assert [name.strip(" '") for name in listed.split(",")] == list(tools.FRIENDS)
+
+    async def put(_: str, doc: dict) -> dict:
+        return doc
+
+    user = {"id": "u", "friend": "gajju"}
+    ctx = SimpleNamespace(c=SimpleNamespace(store=SimpleNamespace(put=put)), user=user)
+    result = asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "nandi"}))
+    assert result.ui == {"type": "friend", "friend": "nandi"} and user["friend"] == "nandi"
+    user["friend"] = "gajju"
+    assert asyncio.run(tools.run(ctx, {"type": "set_friend"})).ui["friend"] == "mitra"
+    assert asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "all"})).ui["view"] == "friend"
+    assert spoken.answer([result], "hi-IN") == [spoken.say("hi-IN", "friend")]

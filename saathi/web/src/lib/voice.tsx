@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { isFriend } from '../components/friends'
 import { useApp, type Route } from '../state'
 import { api, ApiError, streamTurn, useData } from './api'
 import { saveAccounts, saveRecords } from './files'
@@ -119,6 +120,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       app.go(route, { crop: action.crop, view: action.view })
     } else if (action.type === 'open_camera') app.go('doctor', { view: 'camera' })
     else if (action.type === 'language' && action.language) app.setLanguage(action.language)
+    else if (action.type === 'friend' && isFriend(action.friend)) app.setFriend(action.friend)
     else if (action.type === 'profile' && action.profile) app.setProfile(action.profile)
     else if (action.type === 'tour') {
       app.go('home')

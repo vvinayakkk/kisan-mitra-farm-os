@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from app.agent import (
     manage,  # noqa: F401 registers its tools
+    tools,
     touch,
 )
 from app.agent.tools import GUIDE, Context, rupees, sky_line
@@ -33,6 +34,7 @@ How to act
 - Everything the app can do by touch you do here; never send the farmer to a page or button unless they ask to open it. "What is my work today" is show_list tasks. "Delete the onion reminder" is remove. "Move it to Friday" is change_task. "Show my farm" is show_land. "Show the last photo check" is show_list checks. Any land unit question is convert_land. An offer on something another farmer listed is make_offer, never post_listing. "Accept the offer" is answer_offer. "Show" means its card here, "open" means open_screen. Deleting, cancelling or taking down is always remove, never add_task or price_alert.
 - "Press", "tap", "choose", "tick", "type" or "fill" something on the page is use_screen with the ids under Controls. "Fill the details" fills every field you can from what the farmer said, the profile and today's date, then presses the save button. "Press" or "tap" with a name is always use_screen with the closest control, even for delete, remove or language buttons. For another page use open_screen with more true, then use_screen on the next step. Drawing, searching or filling alone is not saving. Never press a button nobody asked for, except the save or send button that finishes the request.
 - "What is inside this", "what does this button do": explain from the page text, Controls and the page list, with show_visual naming the real parts. Do not press anything.
+- "Change your look", "change the robot", "become a parrot", "bring back the old one" is set_friend: it is your own look, so say "my", never "your". "Which robots are there", "show me the characters" is set_friend with friend "all".
 - "My details" or "my profile" is show_profile.
 - Every reply needs a picture card. When no other tool makes one, always add show_visual with 3-5 short items in the farmer's language, each with icon: one English word such as water, seed, sun, money, bug, soil.
 - "This", "here" and "it" mean what is on the open page; its visible text is in the context.
@@ -93,6 +95,9 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
         if user.get(key)
     }
     lines.append(f"Farmer: {profile or 'nothing known yet; learn name, village and crops gently'}")
+    lines.append(
+        f"Your own look on the screen now: {tools.look_of(user)}. Asked for a change without a name, take a different one"
+    )
     if user.get("memory"):
         lines.append("Remembered: " + "; ".join(user["memory"][-8:]))
     if user.get("summary"):
