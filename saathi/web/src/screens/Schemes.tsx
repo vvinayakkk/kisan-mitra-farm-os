@@ -69,7 +69,7 @@ export function Schemes() {
   const showOnly = (state: State | 'all') => { setTab('list'); setBranch(null); setOnly(only === state ? 'all' : state); jump() }
   const open = (row: Fit) => { setPair(null); setOpenId(row.plan.id) }
   const kinds = BRANCHES.find(([key]) => key === branch)?.[1]
-  const shown = rows.filter((row) => (only === 'all' || row.state === only) && (!kinds || kinds.includes(row.plan.category)) && `${row.plan.name} ${tr(row.plan.name)} ${row.plan.benefit} ${tr(row.plan.benefit)}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const shown = rows.filter((row) => (only === 'all' || row.state === only) && (!kinds || kinds.includes(row.plan.category)) && `${row.plan.name} ${tr(row.plan.name)} ${row.plan.benefit} ${tr(row.plan.benefit)}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => Number(b.plan.id === 'pm-kisan') - Number(a.plan.id === 'pm-kisan'))
   const tracked = claims.list.filter((claim) => claim.status).map((claim) => ({ claim, plan: all.find((row) => row.plan.id === claim.key)?.plan })).filter((row): row is { claim: typeof row.claim; plan: Plan } => Boolean(row.plan))
   const current = all.find((row) => row.plan.id === openId) ?? null
 
