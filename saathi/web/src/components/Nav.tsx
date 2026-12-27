@@ -21,28 +21,23 @@ export function Sidebar() {
   </aside>
 }
 
-/** True while the reader is moving down a page, so floating things can step aside. */
-function useScrolled() {
-  const [down, setDown] = useState(false)
+/** Opens wide for a moment on each page, then steps aside so it never covers a control. */
+function useAside(page: string) {
+  const [aside, setAside] = useState(false)
   useEffect(() => {
-    let last = window.scrollY
-    const read = () => {
-      const now = window.scrollY
-      if (now < 40) setDown(false)
-      else if (Math.abs(now - last) > 6) setDown(now > last)
-      else return
-      last = now
-    }
-    window.addEventListener('scroll', read, { passive: true })
-    return () => window.removeEventListener('scroll', read)
-  }, [])
-  return down
+    setAside(false)
+    const tuck = () => setAside(true)
+    const timer = window.setTimeout(tuck, page === 'home' ? 6000 : 2200)
+    window.addEventListener('scroll', tuck, { passive: true, once: true })
+    return () => { window.clearTimeout(timer); window.removeEventListener('scroll', tuck) }
+  }, [page])
+  return aside
 }
 
 export function MiniVoice({ docked = false, arriving = false }: { docked?: boolean; arriving?: boolean }) {
   const { t, show, overlay, place } = useApp()
   const { phase, level, items, end, tap, active } = useVoice()
-  const small = useScrolled()
+  const small = useAside(place.route)
   if (docked ? !active : overlay) return null
   if (!active && place.route === 'forms' && place.view) return null
   if (!active) return (
