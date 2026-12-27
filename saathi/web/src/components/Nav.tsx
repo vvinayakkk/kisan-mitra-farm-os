@@ -47,7 +47,7 @@ export function MiniVoice({ docked = false, arriving = false }: { docked?: boole
   if (!active && place.route === 'forms' && place.view) return null
   if (!active) return (
     <button className={`voice-fab ${arriving ? 'arriving' : small ? 'small' : ''}`} data-tour="voice-fab" aria-label={t.askMitra} onClick={() => { haptic.press(); tap() }}>
-      <span className="fab-orb"><Orb size={44} still /></span>
+      <span className="fab-orb"><Orb size={44} /></span>
       <span className="fab-text"><span className="fab-title">{t.askMitra}</span><span className="fab-hint">{t.fabHint}</span></span>
       <span className="fab-mic"><Mic size={19} /></span>
     </button>

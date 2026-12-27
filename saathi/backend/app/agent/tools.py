@@ -685,10 +685,7 @@ async def set_language(ctx: Context, language: str) -> Result:
     return Result(ui={"type": "language", "language": language}, fact="Language changed")
 
 
-FRIENDS = {
-    "mitra": "green sprout", "kapas": "fluffy cotton ball", "chip": "robot", "nandi": "calf or cow", "mithu": "parrot",
-    "udan": "drone", "tara": "star or space traveller", "gajju": "elephant",
-}  # fmt: skip
+FRIENDS = {"mitra": "green sprout", "bholu": "soft plush cub with a red scarf"}
 
 
 def look_of(user: Doc) -> str:
@@ -701,6 +698,8 @@ def look_of(user: Doc) -> str:
     + '} change how the assistant on the screen looks (its character, robot, avatar, face); no character named: leave friend out and the next one comes; to show or list which ones there are: friend "all"'
 )
 async def set_friend(ctx: Context, friend: str = "") -> Result:
+    if ctx.user.get("friend") not in FRIENDS:
+        raise LookupError("I have only this one look")
     if friend.casefold() == "all":
         return Result(
             ui={"type": "open", "screen": "profile", "view": "friend"},

@@ -102,7 +102,7 @@ export function Login({ onBack }: { onBack: () => void }) {
     }}>
       <div className="topbar"><button type="button" className="icon-btn" onClick={goBack} aria-label={t.back}><ArrowLeft size={22} /></button></div>
       <div className="head">
-        <div className="orb-hide-desktop"><Orb size={88} /></div>
+        <div className="orb-hide-desktop"><Orb size={88} move="wave" /></div>
         <h1 className="display">{title}</h1>
         <p className="body">{mode === 'otp' ? fmt(t.codeSent, { phone: `+91 ${phone}` }) : mode === 'phone' ? t.loginBody : t.passwordBody}</p>
       </div>

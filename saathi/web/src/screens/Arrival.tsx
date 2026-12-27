@@ -83,7 +83,7 @@ export function Arrival({ onDone }: { onDone: () => void }) {
   )
   if (step === 'place') return (
     <div className="page fill arrival-ask">
-      <div className="head"><Orb size={104} /><h1 className="display">{t.whereTitle}</h1><p className="body">{t.whereBody}</p></div>
+      <div className="head"><Orb size={104} move="run" /><h1 className="display">{t.whereTitle}</h1><p className="body">{t.whereBody}</p></div>
       <button className="btn block" disabled={asking} onClick={() => void locate()}>{asking ? <span className="spinner" /> : <MapPin size={19} />}{t.useLocation}</button>
       <div className="or"><span>{t.or}</span></div>
       <form className="search" onSubmit={(event) => { event.preventDefault(); void search() }}><Search size={18} /><input value={town} onChange={(event) => setTown(event.target.value)} placeholder={t.villageOrTown} aria-label={t.villageOrTown} enterKeyHint="search" /><button className="btn sm" disabled={town.trim().length < 3 || asking}>{t.find}</button></form>

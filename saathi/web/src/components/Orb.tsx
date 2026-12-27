@@ -1,58 +1,44 @@
-import { useId } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useApp } from '../state'
-import { BODIES, type Friend } from './friends'
+import { picture, type Friend, type Move } from './friends'
 
 interface Props {
   size?: number
   level?: number
-  speaking?: boolean
+  /** Only the face, not moving; for small places. */
   still?: boolean
   label?: string
-  /** Which look to draw; the farmer's own choice when left out. */
+  move?: Move
+  /** Which character to show; the farmer's own choice when left out. */
   friend?: Friend
 }
 
-export function Orb({ size = 200, level = 0, speaking = false, still = false, label = 'Mitra', friend }: Props) {
-  const { friend: chosen, face } = useApp()
-  const look = friend ?? chosen
-  const id = useId().replace(/:/g, '')
-  const halo = 1 + Math.min(level, 1) * 0.08
-  return (
-    <svg
-      className={`orb ${still ? '' : 'floating'} ${speaking ? 'speaking' : ''}`}
-      width={size}
-      height={size}
-      viewBox="0 0 200 200"
-      role="img"
-      aria-label={label}
-    >
-      <defs>
-        <filter id={`${id}b`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
-      </defs>
-      <ellipse cx="100" cy="190" rx="60" ry="6" fill="#52734D" opacity="0.14" filter={`url(#${id}b)`} />
-      <circle
-        className="orb-halo"
-        cx="100"
-        cy="100"
-        r="95"
-        fill="#52734D"
-        opacity="0.07"
-        style={{ transform: `scale(${halo})`, transformOrigin: '100px 100px' }}
-      />
-      <g className="orb-body">{look !== 'own' ? BODIES[look](id) : <>
-        <clipPath id={`${id}c`}><circle cx="100" cy="100" r="88" /></clipPath>
-        <image className="orb-own" href={face ?? undefined} x="12" y="12" width="176" height="176" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}c)`} />
-      </>}</g>
-    </svg>
-  )
+const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+export function Orb({ size = 200, level = 0, still = false, label = 'Mitra', move = 'idle', friend }: Props) {
+  const chosen = useApp().friend
+  const who = friend ?? chosen
+  const first = picture(who, still ? 'face' : 'still')
+  const wanted = still || calm ? first : picture(who, move)
+  const [ready, setReady] = useState(first)
+  useEffect(() => {
+    let live = true
+    const next = new Image()
+    next.src = wanted
+    void next.decode().then(() => live && setReady(wanted)).catch(() => undefined)
+    return () => { live = false }
+  }, [wanted])
+  const shown = ready.includes(`${who}_`) ? ready : first
+  return <span className={`orb ${still ? 'face' : ''}`} role="img" aria-label={label} style={{ '--size': `${size}px` } as CSSProperties}>
+    {!still && <i className="orb-halo" style={{ transform: `scale(${1 + Math.min(level, 1) * 0.08})` }} />}
+    <img key={shown} src={shown} alt="" draggable={false} />
+  </span>
 }
 
 export function OrbBadge({ size = 30 }: { size?: number }) {
   return (
     <span className="orb-badge" style={{ width: size, height: size }}>
-      <Orb size={size + 10} still />
+      <Orb size={size} still />
     </span>
   )
 }

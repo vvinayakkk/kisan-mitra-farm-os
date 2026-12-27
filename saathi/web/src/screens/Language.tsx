@@ -8,7 +8,7 @@ export function Language({ onNext }: { onNext: () => void }) {
   return (
     <div className="page fill">
       <div className="head">
-        <div className="orb-hide-desktop"><Orb size={88} /></div>
+        <div className="orb-hide-desktop"><Orb size={88} move="wave" /></div>
         <h1 className="display">{t.langTitle}</h1>
         <p className="body">{t.langSubtitle}</p>
       </div>

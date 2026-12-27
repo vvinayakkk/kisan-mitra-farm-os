@@ -1,5 +1,5 @@
 import { ChevronRight, Download, Languages, LogOut, Package, Sprout, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Glyph } from '../components/Glyph'
 import { FarmCard } from '../components/Cards'
 import { LanguageOptions } from '../components/LanguageOptions'
@@ -63,9 +63,17 @@ export function Tools() {
 }
 
 export function Profile() {
-  const { place, t, profile, setProfile, friend, language, setLanguage, signOut, toast, refresh, crops, cropName } = useApp()
+  const { place, t, profile, setProfile, friend, setFriend, foundFriends, language, setLanguage, signOut, toast, refresh, crops, cropName } = useApp()
   const [edit, setEdit] = useState<'about' | 'language' | 'friend' | 'crops' | null>(null)
-  useEffect(() => { if (place.view === 'friend') setEdit('friend') }, [place])
+  useEffect(() => { if (place.view === 'friend' && foundFriends) setEdit('friend') }, [place, foundFriends])
+  const taps = useRef<number[]>([])
+  const knock = () => {
+    taps.current = [...taps.current.filter((at) => Date.now() - at < 3000), Date.now()]
+    if (taps.current.length < 5) return
+    taps.current = []
+    setFriend(friend)
+    setEdit('friend')
+  }
   const [form, setForm] = useState<Partial<Person>>({})
   const { data: history } = useData<Card[]>('/cards')
   const names = useApp().config?.languages.find((item) => item.code === language)?.native
@@ -73,10 +81,10 @@ export function Profile() {
   const text = (key: 'name' | 'village' | 'district' | 'state' | 'irrigation' | 'livestock' | 'equipment', label: string) => <Field label={label}><input value={String(form[key] ?? '')} onChange={(event) => setForm({ ...form, [key]: event.target.value })} maxLength={80} /></Field>
   const own = profile?.crops ?? []
   return <Page eyebrow={t.profile} title={profile?.name || t.farmerFriend}>
-    <div className="person"><OrbBadge size={56} /><span className="grow"><b>{profile?.phone ?? profile?.username}</b><small>{[profile?.village, profile?.district].filter(Boolean).join(', ')}</small></span><button className="btn soft sm" onClick={() => { setForm(profile ?? {}); setEdit('about') }}>{t.edit}</button></div>
+    <div className="person"><span onClick={knock}><OrbBadge size={56} /></span><span className="grow"><b>{profile?.phone ?? profile?.username}</b><small>{[profile?.village, profile?.district].filter(Boolean).join(', ')}</small></span><button className="btn soft sm" onClick={() => { setForm(profile ?? {}); setEdit('about') }}>{t.edit}</button></div>
     <div className="menu" style={{ marginTop: 16 }}>
       <button onClick={() => setEdit('language')}><span className="glyph-sm"><Languages size={18} /></span><span className="grow"><b>{t.language}</b><small>{names}</small></span><ChevronRight size={17} /></button>
-      <button onClick={() => setEdit('friend')}><span className="glyph-sm"><Orb size={24} still label="" /></span><span className="grow"><b>{t.friendTitle}</b><small>{t[`friend_${friend}`]}</small></span><ChevronRight size={17} /></button>
+      {foundFriends && <button onClick={() => setEdit('friend')}><span className="glyph-sm"><Orb size={24} still label="" /></span><span className="grow"><b>{t.friendTitle}</b><small>{t[`friend_${friend}`]}</small></span><ChevronRight size={17} /></button>}
       <button onClick={() => setEdit('crops')}><span className="glyph-sm"><Sprout size={18} /></span><span className="grow"><b>{t.cropsIGrow}</b><small>{own.map(cropName).join(', ') || t.cropsTitle}</small></span><ChevronRight size={17} /></button>
       <button onClick={() => void saveRecords().catch(() => toast(t.tryAgain))}><span className="glyph-sm"><Package size={18} /></span><span className="grow"><b>{t.myData}</b><small>{t.myDataNote}</small></span><Download size={17} /></button>
     </div>

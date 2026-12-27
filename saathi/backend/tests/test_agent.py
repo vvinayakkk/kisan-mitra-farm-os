@@ -262,18 +262,19 @@ def test_boxes_are_undone_from_the_longer_side() -> None:
 
 
 def test_every_character_exists_on_the_phone_and_can_be_chosen_by_voice():
-    code = (WEB.parent / "components" / "friends.tsx").read_text(encoding="utf-8")
+    code = (WEB.parent / "components" / "friends.ts").read_text(encoding="utf-8")
     listed = code.split("FRIENDS = [")[1].split("]")[0]
     assert [name.strip(" '") for name in listed.split(",")] == list(tools.FRIENDS)
 
     async def put(_: str, doc: dict) -> dict:
         return doc
 
-    user = {"id": "u", "friend": "gajju"}
+    user = {"id": "u"}
     ctx = SimpleNamespace(c=SimpleNamespace(store=SimpleNamespace(put=put)), user=user)
-    result = asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "nandi"}))
-    assert result.ui == {"type": "friend", "friend": "nandi"} and user["friend"] == "nandi"
-    user["friend"] = "gajju"
+    assert asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "bholu"})).ui is None and "friend" not in user
+    user["friend"] = "mitra"
+    result = asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "bholu"}))
+    assert result.ui == {"type": "friend", "friend": "bholu"} and user["friend"] == "bholu"
     assert asyncio.run(tools.run(ctx, {"type": "set_friend"})).ui["friend"] == "mitra"
     assert asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "all"})).ui["view"] == "friend"
     assert spoken.answer([result], "hi-IN") == [spoken.say("hi-IN", "friend")]

@@ -2,6 +2,7 @@ import { MessageCircle, Mic, MicOff, Minimize2, PhoneOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { FarmCard } from '../components/Cards'
 import { DayAhead } from '../components/DayAhead'
+import { moveFor } from '../components/friends'
 import { Orb } from '../components/Orb'
 import { useVoice } from '../lib/voice'
 import { useApp } from '../state'
@@ -28,6 +29,8 @@ export function Voice() {
   const status = t[`status_${phase}`]
   const list = useRef<HTMLDivElement>(null)
   const latest = cards.at(-1)?.id
+  const topic = cards.at(-1)
+  const move = phase === 'listening' ? 'listen' : phase === 'thinking' ? 'think' : phase === 'speaking' ? moveFor(topic?.kind === 'card' ? topic.card.kind : undefined) : 'wave'
   useEffect(() => { if (latest) list.current?.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [latest])
   return (
     <div className="voice" role="dialog" aria-modal="true" aria-label={t.voiceEyebrow}>
@@ -40,7 +43,7 @@ export function Voice() {
         </div>
         <div className="voice-scroll">
           {cards.length === 0 && <div className="voice-headline" style={{ whiteSpace: 'pre-line' }}>{t.voiceHeadline}</div>}
-          <button className="orb-stage voice-orb" onClick={tap} aria-label={status}><Orb size={cards.length ? 120 : 220} level={level} speaking={phase === 'speaking'} /></button>
+          <button className="orb-stage voice-orb" onClick={tap} aria-label={status}><Orb size={cards.length ? 120 : 220} level={level} move={move} /></button>
           <div className="voice-timer" style={cards.length ? { marginTop: 10 } : undefined}>{clock}</div>
           <div className="voice-status" aria-live="polite">{status}</div>
           {said && 'text' in said && <div className="voice-said"><span className="who">{t.youSaid}</span>{said.text}</div>}

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Wordmark } from '../components/Brand'
 import { DayAhead } from '../components/DayAhead'
 import { Farm3D } from '../components/Farm3D'
+import { dayMoves, useMoves } from '../components/friends'
 import { Orb } from '../components/Orb'
 import { api } from '../lib/api'
 import { clock, dayText, rupee, todayIso } from '../lib/format'
@@ -37,6 +38,7 @@ export function Home() {
   const today = todayIso()
   const due = (home?.tasks ?? []).filter((task) => task.day <= today)
   const sky = home?.weather
+  const move = useMoves(dayMoves(hour, sky?.now.sky))
   const warning = sky?.warnings[0]
   const hit = home?.hits[0]
   const name = profile?.name?.split(' ')[0]
@@ -68,7 +70,7 @@ export function Home() {
                 <div className="title" style={{ marginTop: 10 }}>{t.talkToMitra}</div>
                 <span className="row strong" style={{ gap: 8, marginTop: 12, fontSize: 14 }}><AudioLines size={18} /> {t.startConversation}</span>
               </div>
-              <div className="orb-stage"><Orb size={108} /></div>
+              <div className="orb-stage"><Orb size={112} move={move} /></div>
             </div>
           </button>
           <button className="card tap row" onClick={() => show('chat')} data-tour="type"><PencilLine size={20} /><div className="grow"><div className="strong">{t.preferType}</div></div><ArrowRight size={20} /></button>

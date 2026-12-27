@@ -534,7 +534,7 @@
 
 .friend-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
@@ -547,22 +547,6 @@
 .friend-tile b {
   margin-top: 10px;
   line-height: 1.6;
-}
-
-@media (min-width: 700px) {
-  .friend-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.friend-add {
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-  border: 1.5px dashed var(--leaf);
-  border-radius: 50%;
-  color: var(--sage);
 }
 
 .friend-tile small {
