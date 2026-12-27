@@ -1,4 +1,4 @@
-import { Bug, Camera, Check, CloudSun, Droplets, Flower2, Leaf, MapPin, Milk, NotebookPen, ShieldAlert, Shovel, Sprout, Trash2, Waves, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Bug, Camera, Check, CloudSun, Droplets, Flower2, Leaf, MapPin, Milk, NotebookPen, ShieldAlert, Shovel, Sprout, Trash2, Waves, X, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { addDays, dayText, todayIso } from '../../lib/format'
 import { haptic } from '../../lib/haptics'
@@ -26,11 +26,12 @@ export function Place({ land }: Panel) {
     if (kind === 'sick' || kind === 'pest') await land.plan(`${label(`ld_mark_${kind}`)}: ${t.ld_checkAgain}`, addDays(todayIso(), 2))
     close()
   })
+  const back = () => (marking ? setMarking(false) : close())
   const Act = ({ icon: Icon, text: words, run, danger }: { icon: LucideIcon; text: string; run: () => void; danger?: boolean }) => <button className={danger ? 'danger' : ''} onClick={run}><span><Icon size={19} /></span>{words}</button>
   const title = mark ? label(`ld_mark_${mark.kind}`) : thing ? label(`ld_item_${thing.kind}`) : name === 'spot' ? (spot.inside ? fmt(t.ld_spotTitle, { m: Math.round(spot.edge) }) : t.ld_outside) : label(`ld_thing_${name}`)
   return (
     <div className="land-place" role="dialog" aria-label={title}>
-      <div className="row between"><b>{title}</b><button className="icon-btn" aria-label={t.close} onClick={close}><X size={18} /></button></div>
+      <div className="row between"><b>{title}</b><button className="icon-btn" aria-label={marking ? t.back : t.close} onClick={back}>{marking ? <ArrowLeft size={18} /> : <X size={18} />}</button></div>
       {mark && <small>{dayText(mark.day, language)}{mark.text ? ` · ${mark.text}` : ''}</small>}
       {name === 'spot' && <div className="land-facts">
         {field.height && <span><b>{spot.rise.toFixed(1)} m</b>{t.ld_aboveLow}</span>}

@@ -25,7 +25,7 @@ export function Grow({ land }: Panel) {
     return () => window.clearInterval(timer)
   }, [playing, info, speed])
   const words = search.trim().toLowerCase()
-  const own = new Set(land.growing.map((crop) => crop.crop))
+  const own = new Set([...land.growing.map((crop) => crop.crop), ...(land.profile?.crops ?? [])])
   const listed = [...crops].sort((a, b) => Number(own.has(b.id)) - Number(own.has(a.id))).filter((crop) => !words || crop.id.includes(words) || cropName(crop.id).toLowerCase().includes(words) || Object.values(crop.names).flat().some((name) => name.toLowerCase().includes(words)))
   const starts = info?.stages.map((_, i) => info.stages.slice(0, i).reduce((sum, stage) => sum + stage.days, 0)) ?? []
   const now = starts.findLastIndex((from) => age >= from)

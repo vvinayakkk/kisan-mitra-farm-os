@@ -42,6 +42,8 @@ function LandOf({ field, head }: { field: Field; head: React.ReactNode }) {
     if (!ready) return
     scene.current?.build(land.things.map((item) => ({ id: item.key, model: item.kind === 'pond' ? 'pond' : MODEL[item.kind] ?? item.kind, lat: item.lat, lon: item.lon, size: item.kind === 'pond' ? 1.4 : 2.1 })))
   }, [ready, land.things])
+  const heat = layer === 'height' || layer === 'flow'
+  const flat = !field.height || Math.max(...field.height.values) - Math.min(...field.height.values) <= 0.3
   const share = async () => {
     const picture = scene.current?.picture()
     if (!picture) return
@@ -64,7 +66,8 @@ function LandOf({ field, head }: { field: Field; head: React.ReactNode }) {
           <button aria-label={t.savePicture} title={t.savePicture} onClick={() => void share()}><Camera size={18} /></button></div>
         {view === 'walk' && <div className="land-walk" role="group" aria-label={t.ld_viewWalk}>
           <button aria-label={t.ld_turnLeft} onClick={() => scene.current?.step(0, -0.45)}>↺</button><button aria-label={t.ld_forward} onClick={() => scene.current?.step(1.7)}>↑</button><button aria-label={t.ld_turnRight} onClick={() => scene.current?.step(0, 0.45)}>↻</button><button aria-label={t.ld_backward} onClick={() => scene.current?.step(-1.7)}>↓</button></div>}
-        {(hint || placing) && !pick && <div className="land-hint" role="status">{placing ? t.ld_tapToPlace : t.ld_hint}{placing && <button onClick={() => setPlacing(null)}>{t.cancel}</button>}</div>}
+        {(placing || (hint && !heat)) && !pick && <div className="land-hint" role="status">{placing ? t.ld_tapToPlace : t.ld_hint}{placing && <button onClick={() => setPlacing(null)}>{t.cancel}</button>}</div>}
+        {heat && !pick && (flat ? <div className="land-hint still" role="status">{t.ld_flatLand}</div> : <div className="land-key"><span>{t.ld_lowGround}</span><i /><span>{t.ld_highGround}</span></div>)}
         {!pick && <div className="land-layers" role="group" aria-label={t.ld_layers}>{layers.map(([name, label, Icon]) => <button key={name} className={layer === name ? 'on' : ''} aria-pressed={layer === name} onClick={() => { haptic.tap(); setLayer(name) }}><Icon size={15} />{label}</button>)}</div>}
         {pick && <Place land={land} />}
       </div>

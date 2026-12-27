@@ -317,8 +317,8 @@ export class FarmScene {
     for (let x = 0; x < 128; x += 1) for (let y = 0; y < 128; y += 1) {
       const share = this.up((x / 127) * HALF * 2 - HALF, (y / 127) * HALF * 2 - HALF) / top
       const step = Math.min(3.999, Math.max(0, share * 4))
-      const color = colors[Math.floor(step)].clone().lerp(colors[Math.floor(step) + 1], step % 1)
-      if (Math.abs((share * 9) % 1) < 0.09) color.multiplyScalar(0.78)
+      const color = this.rise ? colors[Math.floor(step)].clone().lerp(colors[Math.floor(step) + 1], step % 1) : colors[2].clone()
+      if (this.rise && Math.abs((share * 9) % 1) < 0.09) color.multiplyScalar(0.78)
       pen.fillStyle = `#${color.getHexString()}`
       pen.fillRect(x, y, 1, 1)
     }
