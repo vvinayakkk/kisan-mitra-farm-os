@@ -66,7 +66,7 @@ export function Swatch({ part, look, tone = '#d7372f', size = 76 }: { part: Part
   const sick = look === 'wilt' ? '#a3a05a' : look === 'rot' ? '#7f9560' : ''
   const green = sick || (part === 'under' ? '#a9c792' : '#6b9a58')
   const outline = look === 'curl' && (part === 'leaf' || part === 'under') ? CURLED : LEAF
-  const bend = look === 'wilt' ? 'rotate(34 60 100) translate(4 8)' : look === 'small' ? 'translate(33 42) scale(.46)' : look === 'curl' && part !== 'leaf' && part !== 'under' ? 'skewX(-16) translate(18 0)' : undefined
+  const bend = look === 'wilt' ? 'translate(-14 6) rotate(34 60 60)' : look === 'small' ? 'translate(33 42) scale(.46)' : look === 'curl' && part !== 'leaf' && part !== 'under' ? 'skewX(-16) translate(18 0)' : undefined
   const shapes: Record<Part, ReactNode> = {
     leaf: <><path d={outline} fill={green} /><path d={VEINS} stroke="#47703c" strokeWidth="2" fill="none" strokeLinecap="round" /></>,
     under: <><path d={outline} fill={green} /><path d={VEINS} stroke="#f0f5e6" strokeWidth="3" fill="none" strokeLinecap="round" /></>,

@@ -52,10 +52,11 @@
 .land-next .btn { flex: 1 1 auto; }
 .land-next .btn.on { background: var(--forest); color: #fff; }
 .land-time { display: flex; flex-direction: column; gap: 9px; }
-.land-time .row .row { gap: 7px; }
+.land-time .row .row { flex: none; gap: 7px; }
+.land-time .row .btn { max-width: 150px; padding-inline: 12px; }
 .land-time input[type=range] { width: 100%; accent-color: var(--forest); }
-.land-stages { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; }
-.land-stages button { flex: 1 0 74px; padding-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.25; text-align: start; }
+.land-stages { display: flex; align-items: flex-start; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.land-stages button { flex: 1 0 92px; padding-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.25; text-align: start; }
 .land-stages i { display: block; height: 7px; margin-bottom: 6px; border-radius: 99px; background: var(--mist); }
 .land-stages .past i { background: #a9c493; }
 .land-stages .on i { background: var(--forest); }

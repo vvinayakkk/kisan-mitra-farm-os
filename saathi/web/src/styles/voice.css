@@ -104,7 +104,7 @@
 }
 
 .voice-timer {
-  margin-top: 22px;
+  margin-inline-start: 8px;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -765,7 +765,7 @@
 @media (max-height: 630px) {
   .voice-headline { font-size: 20px; margin-top: 8px; }
   .voice-orb { margin-top: 8px; }
-  .voice-timer, .voice-quote { margin-top: 10px; }
+  .voice-quote { margin-top: 10px; }
   .voice-controls .round { width: 48px; height: 48px; }
   .voice-controls .round.big { width: 56px; height: 56px; }
 }
