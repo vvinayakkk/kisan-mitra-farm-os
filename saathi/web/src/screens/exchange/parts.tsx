@@ -38,7 +38,7 @@ export function useNames() {
     const text = (row.item ?? '').toLowerCase()
     const grown = row.crop ?? crops.find((one) => one.name.toLowerCase() === text || one.id === text)?.id
     if (grown) return cropArt(grown)
-    return goods.find(([name]) => name.toLowerCase() === text)?.[2] ?? ({ transport: 'truck', labour: 'person' }[row.kind ?? ''] ?? (/straw|hay/.test(text) ? 'wheat' : /manure|compost|fodder/.test(text) ? 'leaf' : hintArt(row.item ?? '')))
+    return goods.find(([name]) => name.toLowerCase() === text)?.[2] ?? ({ transport: 'truck', labour: 'person' }[row.kind ?? ''] ?? (/straw|hay|भूस|पुआल|पराली|कडबा|कड़बा/.test(text) ? 'wheat' : /manure|compost|fodder|खाद|खत|चारा/.test(text) ? 'leaf' : hintArt(row.item ?? '')))
   }
   return { item, art }
 }
