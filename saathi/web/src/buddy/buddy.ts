@@ -10,7 +10,7 @@ const turned = (axis: THREE.Vector3, angle: number) => new THREE.Quaternion().se
 interface Size { hand: number; shoulder: Spot; hip: Spot; eye: Spot; eyeSize: number; cheek: number; mouth: number; top: number; headWide: number; headAt: number; front: number; low: number; can: number }
 const SIZES: Record<Friend, Size> = {
   mitra: { hand: 0.34, shoulder: [0.7, -0.12, 1.1], hip: [0.3, -0.05, 0.42], eye: [0.225, -0.835, 1.17], eyeSize: 0.052, cheek: 0.36, mouth: 1.06, top: 1.98, headWide: 0.88, headAt: 1.2, front: -0.98, low: 0.2, can: 0.86 },
-  bholu: { hand: 0.52, shoulder: [0.54, -0.04, 1.1], hip: [0.27, 0, 0.42], eye: [0.165, -0.56, 1.605], eyeSize: 0.042, cheek: 0.25, mouth: 1.5, top: 2.16, headWide: 0.62, headAt: 1.62, front: -0.74, low: 0, can: 1.05 },
+  bholu: { hand: 0.52, shoulder: [0.54, -0.04, 1.1], hip: [0.27, 0, 0.42], eye: [0.165, -0.655, 1.615], eyeSize: 0.042, cheek: 0.25, mouth: 1.5, top: 2.16, headWide: 0.62, headAt: 1.62, front: -0.74, low: 0, can: 1.05 },
 }
 
 const SHELLS = 22
@@ -20,7 +20,7 @@ function furry(shape: THREE.BufferGeometry, length: number, bareFace: boolean): 
   look.onBeforeCompile = (shader) => {
     shader.vertexShader = `varying vec3 root; varying float layer;\n${shader.vertexShader}`.replace('#include <begin_vertex>', `
       root = position; layer = float(gl_InstanceID) / ${(SHELLS - 1).toFixed(1)};
-      ${bareFace ? 'float bare = position.y < 0.0 ? smoothstep(0.92, 1.12, length(vec2(position.x / 0.375, (position.z - 1.62) / 0.29))) : 1.0;' : 'float bare = 1.0;'}
+      ${bareFace ? 'float bare = position.y < 0.0 ? smoothstep(0.92, 1.12, length(vec2(position.x / 0.4, (position.z - 1.59) / 0.33))) : 1.0;' : 'float bare = 1.0;'}
       vec3 transformed = position + normal * layer * ${length.toFixed(3)} * bare + vec3(0.0, 0.0, -${(length * 0.55).toFixed(3)}) * layer * layer * bare;
       if (bare < 0.05) layer = 0.0;`)
     shader.fragmentShader = `varying vec3 root; varying float layer;
@@ -123,7 +123,7 @@ export class Buddy {
   /** How far forward the face is at a spot. */
   private surface(x: number, z: number): number {
     return this.soft
-      ? -0.39 - 0.185 * Math.sqrt(Math.max(0.01, 1 - (x / 0.42) ** 2 - ((z - 1.6) / 0.35) ** 2))
+      ? -0.43 - 0.24 * Math.sqrt(Math.max(0.01, 1 - (x / 0.43) ** 2 - ((z - 1.6) / 0.365) ** 2))
       : -Math.sqrt(Math.max(0.01, 0.862 ** 2 - x * x - (z - 1.12) ** 2))
   }
 
@@ -143,7 +143,7 @@ export class Buddy {
     }
     body.computeVertexNormals()
     this.root.add(furry(body, 0.075, true))
-    this.root.ball(matte('#fde3c4'), [0, -0.39, 1.6], [0.42, 0.185, 0.35], 48)
+    this.root.ball(matte('#fde3c4'), [0, -0.43, 1.6], [0.43, 0.24, 0.365], 48)
     for (const side of [-1, 1]) {
       const ear = furry(round([0.16, 0.1, 0.16], 24), 0.05, false)
       ear.position.set(side * 0.4, 0.02, 2.06)
