@@ -9,7 +9,9 @@ export type Move = (typeof MOVES)[number]
 
 const FILES = import.meta.glob<string>('../assets/friends/*.webp', { eager: true, query: '?url', import: 'default' })
 /** The living picture of a move, the same character standing still, or a close-up of the face. */
-export const picture = (friend: Friend, move: Move | 'still' | 'face') => FILES[`../assets/friends/${friend}_${move}.webp`]
+export const picture = (friend: Friend, scarf: boolean, move: Move | 'still' | 'face') => FILES[`../assets/friends/${friend}${scarf ? 'scarf' : ''}_${move}.webp`]
+/** Until the farmer decides, only the cub wears one. */
+export const usualScarf = (friend: Friend) => friend === 'bholu'
 
 const TOPICS: Partial<Record<Move, string[]>> = {
   rain: ['weather', 'spray'],

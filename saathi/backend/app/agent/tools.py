@@ -685,7 +685,7 @@ async def set_language(ctx: Context, language: str) -> Result:
     return Result(ui={"type": "language", "language": language}, fact="Language changed")
 
 
-FRIENDS = {"mitra": "green sprout", "bholu": "soft plush cub with a red scarf"}
+FRIENDS = {"mitra": "green sprout", "bholu": "soft plush cub"}
 
 
 def look_of(user: Doc) -> str:
@@ -693,11 +693,11 @@ def look_of(user: Doc) -> str:
 
 
 @tool(
-    "{friend?: "
+    "{scarf?: bool, friend?: "
     + "|".join(f'"{name}" ({look})' for name, look in FRIENDS.items())
-    + '} change how the assistant on the screen looks (its character, robot, avatar, face); no character named: leave friend out and the next one comes; to show or list which ones there are: friend "all"'
+    + '} change how the assistant on the screen looks (its character, robot, avatar, face); no character named: leave friend out and the next one comes; to show or list which ones there are: friend "all"; to see them move and play in 3D, the playground: friend "play"; put its red scarf (cloth) on or off: scarf true or false'
 )
-async def set_friend(ctx: Context, friend: str = "") -> Result:
+async def set_friend(ctx: Context, friend: str = "", scarf: bool | None = None) -> Result:
     if ctx.user.get("friend") not in FRIENDS:
         raise LookupError("I have only this one look")
     if friend.casefold() == "all":
@@ -705,12 +705,17 @@ async def set_friend(ctx: Context, friend: str = "") -> Result:
             ui={"type": "open", "screen": "profile", "view": "friend"},
             fact=f"All my looks are on the screen, tap one or say its name: {', '.join(FRIENDS.values())}",
         )
+    if friend.casefold() == "play":
+        return Result(ui={"type": "open", "screen": "play"}, fact="My 3D playground is open")
     names = list(FRIENDS)
-    chosen = friend.casefold() or names[(names.index(look_of(ctx.user)) + 1) % len(names)]
+    now = look_of(ctx.user)
+    chosen = friend.casefold() or (now if scarf is not None else names[(names.index(now) + 1) % len(names)])
     if chosen not in FRIENDS:
         raise LookupError(f"no such character; there are {', '.join(names)}")
-    await users.update(ctx.c.store, ctx.user, {"friend": chosen})
-    return Result(ui={"type": "friend", "friend": chosen}, fact=f"I, the assistant, look like a {FRIENDS[chosen]} now")
+    await users.update(ctx.c.store, ctx.user, {"friend": chosen, "scarf": scarf})
+    ui = {"type": "friend", "friend": chosen} | ({} if scarf is None else {"scarf": scarf})
+    dress = "" if scarf is None else " with a red scarf" if scarf else " without a scarf"
+    return Result(ui=ui, fact=f"I, the assistant, look like a {FRIENDS[chosen]}{dress} now")
 
 
 @tool(

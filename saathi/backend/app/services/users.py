@@ -4,8 +4,9 @@ from app.core.ids import stable_hash
 from app.store import Doc, DocumentStore
 
 PROFILE_FIELDS = (
-    "name", "language", "friend", "village", "district", "state", "lat", "lon", "land_acres", "crops", "livestock",
-    "equipment", "irrigation", "age", "gender", "owner", "onboarded", "toured", "transport_rate", "alerts_on",
+    "name", "language", "friend", "scarf", "village", "district", "state", "lat", "lon", "land_acres", "crops",
+    "livestock", "equipment", "irrigation", "age", "gender", "owner", "onboarded", "toured",
+    "transport_rate", "alerts_on",
 )  # fmt: skip
 
 

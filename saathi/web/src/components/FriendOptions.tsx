@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Box, Check, Shirt } from 'lucide-react'
 import { useApp } from '../state'
 import { FRIENDS, MOVES, useMoves, type Friend } from './friends'
 import { Orb } from './Orb'
@@ -15,6 +15,10 @@ function Tile({ id, start }: { id: Friend; start: number }) {
 }
 
 export function FriendOptions() {
-  const { t } = useApp()
-  return <div className="friend-grid" role="group" aria-label={t.friendTitle}>{FRIENDS.map((id, i) => <Tile key={id} id={id} start={1 + i * 5} />)}</div>
+  const { t, scarf, setScarf, go } = useApp()
+  return <><div className="friend-grid" role="group" aria-label={t.friendTitle}>{FRIENDS.map((id, i) => <Tile key={id} id={id} start={1 + i * 5} />)}</div>
+    <div className="friend-more">
+      <button type="button" className={`chip ${scarf ? 'on' : ''}`} aria-pressed={scarf} onClick={() => setScarf(!scarf)}><Shirt size={16} />{t.scarf}</button>
+      <button type="button" className="btn" onClick={() => go('play')}><Box size={18} />{t.playOpen}</button>
+    </div></>
 }

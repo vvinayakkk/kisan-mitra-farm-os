@@ -277,4 +277,11 @@ def test_every_character_exists_on_the_phone_and_can_be_chosen_by_voice():
     assert result.ui == {"type": "friend", "friend": "bholu"} and user["friend"] == "bholu"
     assert asyncio.run(tools.run(ctx, {"type": "set_friend"})).ui["friend"] == "mitra"
     assert asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "all"})).ui["view"] == "friend"
+    assert asyncio.run(tools.run(ctx, {"type": "set_friend", "friend": "play"})).ui["screen"] == "play"
+    assert asyncio.run(tools.run(ctx, {"type": "set_friend", "scarf": False})).ui == {
+        "type": "friend",
+        "friend": "mitra",
+        "scarf": False,
+    }
+    assert user["scarf"] is False
     assert spoken.answer([result], "hi-IN") == [spoken.say("hi-IN", "friend")]
