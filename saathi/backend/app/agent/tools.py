@@ -669,7 +669,7 @@ IN_VOICE: dict[str, tuple[str, Doc]] = {
 @tool(
     "{screen: "
     + "|".join(f'"{s}"' for s in SCREENS)
-    + ", crop?, more?: bool} open a page; more true when something must then be pressed or filled there"
+    + ", crop?, more?: bool} open a page, only when the farmer says open or go to; to show something there is always another tool; more true when something must then be pressed or filled there"
 )
 async def open_screen(ctx: Context, screen: str, crop: AnyCrop = None, view: str = "", more: bool = False) -> Result:
     if screen not in SCREENS:

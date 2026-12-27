@@ -11,6 +11,7 @@ import type { Card, Json, Scan } from '../lib/types'
 import { useVoice } from '../lib/voice'
 import { fmt, useApp } from '../state'
 import { Farm3D, plotOf } from './Farm3D'
+import type { FarmScene } from '../farm3d/scene'
 import { Glyph } from './Glyph'
 import { ScanBoxes, ScanView, shrink } from './ScanView'
 
@@ -59,8 +60,14 @@ export function LandScene({ data }: { data: Json }) {
   const days = info?.days ?? 100
   const share = data.grow ? grown : Math.min(1, (data.age ?? days * 0.7) / days)
   const age = Math.round(share * days)
+  const farm = useRef<FarmScene>(null)
+  const play = () => {
+    if (data.look && data.look !== 'corner') farm.current?.look(data.look)
+    if (data.work) farm.current?.run({ kind: data.work, wide: Math.max(1.6, Math.sqrt(data.acres * 4047) / 12) }, () => undefined)
+    if (data.roots && farm.current) farm.current.dig({ x: farm.current.centre.x + 1.2, z: farm.current.centre.y + 1.6 })
+  }
   return <>
-    {field && <div className="fc-land"><Farm3D label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, plots: plotOf(info, Math.round(share * 25) / 25), layer: data.layer, sky: home?.weather?.now.sky, hour: new Date().getHours() }} /></div>}
+    {field && <div className="fc-land"><Farm3D ref={farm} onReady={play} label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, plots: plotOf(info, Math.round(share * 25) / 25), layer: data.layer, sky: data.sky || home?.weather?.now.sky, hour: data.sky || data.work || data.roots ? 11 : new Date().getHours(), thirst: data.sky === 'heat' ? 0.7 : 0, flood: data.sky === 'storm' ? 0.45 : 0 }} /></div>}
     <div className="figures">
       <div className="figure"><b>{fmt(t.acres, { n: data.acres })}</b><small>{t.landSize}</small></div>
       {info && <div className="figure"><b>{cropName(info.id)}</b><small>{fmt(t.dayOf, { day: age, days })}</small></div>}

@@ -389,6 +389,8 @@ def understand(text: str) -> list[Doc] | None:
         return None
     if has("open", text) and not grown and size <= 7 and not amounts:
         found = pick(2, text)
+        if found == ["land"] and size > 5:
+            return None
         return [{"type": "open_screen", "screen": found[0]}] if len(found) == 1 else None
     if grown and amounts and (has("alert", text) or has("if", text)) and (has("above", text) or has("below", text)):
         side = "below" if has("below", text) else "above"
@@ -447,7 +449,7 @@ def understand(text: str) -> list[Doc] | None:
         return [{"type": "sell_advice", **one}]
     if has("spray", text) and (has("ask", text) or has("where", text) or has("tomorrow", text)) and size <= 10:
         return [{"type": "spray_time"}]
-    if (has("weather", text) or has("rain", text)) and size <= 10 and not grown:
+    if (has("weather", text) or has("rain", text)) and size <= 10 and not grown and not has("where", text):
         return [{"type": "show_weather"}]
     if has("water", text) and has("ask", text) and size <= 11:
         return [{"type": "water_need", **one}]

@@ -45,7 +45,7 @@ export function readControls(): Control[] {
       const id = rows.length + 1
       held.set(id, node)
       const box = node.matches('input[type="checkbox"], input[type="radio"]')
-      const kind = node.matches('select') ? 'choice' : box ? 'check' : node.matches('input, textarea') ? (field.type === 'date' ? 'date' : /numeric|decimal/.test(field.inputMode) || field.type === 'number' ? 'number' : 'field') : node.matches('a') ? 'link' : 'button'
+      const kind = node.matches('select') ? 'choice' : box ? 'check' : node.matches('input, textarea') ? (field.type === 'date' ? 'date' : /numeric|decimal/.test(field.inputMode) || /number|range/.test(field.type) ? 'number' : 'field') : node.matches('a') ? 'link' : 'button'
       const entry: Control = { id, kind, label }
       if (kind === 'choice') {
         const list = node as unknown as HTMLSelectElement

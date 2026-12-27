@@ -207,12 +207,14 @@ SOIL = re.compile("soil|mitti|maati|मिट्टी|मृदा|माती
 
 
 @tool(
-    '{layer?: "farm"|"photo"|"height", grow?: bool, crop?, name?} the farm in 3D: satellite photo, slope, watch the crop grow, or try another crop on it',
+    '{layer?: "farm"|"photo"|"height"|"flow", grow?: bool, crop?, name?, work?: "plough"|"level"|"sow"|"fertilise"|"spray"|"drone"|"harvest"|"carry", sky?: "rain"|"storm"|"hail"|"gale"|"heat"|"frost", look?: "corner"|"top"|"walk", roots?: bool} the farm in 3D: satellite photo, slope, where rain water flows, watch the crop grow, try another crop, see the tractor or drone do a work, see what a storm or heat does, walk in it, dig to the roots',
     lookup=True,
 )
 async def show_land(
-    ctx: Context, layer: Literal["farm", "photo", "height"] = "farm", grow: bool = False, crop: AnyCrop = None,
-    name: str = "",
+    ctx: Context, layer: Literal["farm", "photo", "height", "flow"] = "farm", grow: bool = False, crop: AnyCrop = None,
+    name: str = "", work: Literal["", "plough", "level", "sow", "fertilise", "spray", "drone", "harvest", "carry"] = "",
+    sky: Literal["", "rain", "storm", "hail", "gale", "heat", "frost"] = "",
+    look: Literal["corner", "top", "walk"] = "corner", roots: bool = False,
 ) -> Result:  # fmt: skip
     fields = pick(ctx.farm["fields"], name) or ctx.farm["fields"]
     if not fields:
@@ -227,16 +229,22 @@ async def show_land(
     place = field.get("place") or {}
     data = {
         "field_id": field["id"], "name": field["name"], "acres": field["acres"], "layer": layer, "grow": grow,
-        "crop": crop or (growing or {}).get("crop") or ctx.main_crop, "age": None if crop else (growing or {}).get("age"),
+        "crop": crop or (growing or {}).get("crop") or ctx.main_crop, "age": (growing or {}).get("age") if crop in (None, (growing or {}).get("crop")) else None,
         "soil": soil.get("texture"), "ph": soil.get("ph"), "drop": drop,
+        "work": work, "sky": sky, "look": "corner" if work or sky else look, "roots": roots,
         "place": ", ".join(str(place[key]) for key in ("village", "district") if place.get(key)),
     }  # fmt: skip
-    told = [f"The farm {field['name']} is {field['acres']} acre and is shown in 3D"]
+    trial = work or sky or roots or layer == "flow"
+    told = [] if trial else [f"The farm {field['name']} is {field['acres']} acre and is shown in 3D"]
     told += [f"soil {soil['texture']}, pH {soil['ph']}"] if soil.get("texture") else []
     if not soil.get("texture") and SOIL.search(ctx.said):
         told += ["the soil map has no reading for this place, so a soil test from the nearest lab is the way to know"]
     told += [f"{drop} metre between its highest and lowest point"] if layer == "height" and drop is not None else []
     told += [f"{data['crop']} is shown growing on it"] if data["crop"] and (grow or crop) else []
+    told += [f"the picture shows the {work} work going row by row"] if work else []
+    told += [f"the picture shows what {sky} looks like on this field; it is a try-out, not a forecast"] if sky else []
+    told += ["the picture shows where rain water would run and collect"] if layer == "flow" else []
+    told += ["the soil is cut open to show the roots"] if roots else []
     fact = "; ".join(told)
     return Result(await ctx.save("land", data), fact=fact, lookup=True)
 
