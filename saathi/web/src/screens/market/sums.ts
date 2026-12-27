@@ -22,8 +22,8 @@ export type Ranked = Quote & { sum: ReturnType<typeof inHand> }
 export const rank = (quotes: Quote[], load: Load): Ranked[] => {
   const days = quotes.flatMap((row) => row.day ?? []).sort()
   const usual = days[Math.floor(days.length / 2)]
-  const weak = (row: Quote) => Number(Boolean(row.odd) || Boolean(usual && row.day && gap(row.day, usual) > 2))
-  return quotes.map((row) => ({ ...row, sum: inHand(row.modal, row.km ?? 0, load) })).sort((a, b) => weak(a) - weak(b) || b.sum.hand - a.sum.hand)
+  const weak = (row: Quote) => Boolean(row.odd) || Boolean(usual && row.day && gap(row.day, usual) > 2)
+  return quotes.map((row) => ({ ...row, odd: weak(row), sum: inHand(row.modal, row.km ?? 0, load) })).sort((a, b) => Number(a.odd) - Number(b.odd) || b.sum.hand - a.sum.hand)
 }
 
 /** The usual price around a day, or null when the records do not reach it. */
