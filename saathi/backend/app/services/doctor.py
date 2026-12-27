@@ -152,6 +152,9 @@ def match(name: str, crop: str | None) -> Doc | None:
 
 
 LOCAL = {
+    r"धब्ब|दाग|चित्ती|डाग|ठिपक|dhabb|দাগ|புள்ளி|మచ్చ|ಚುಕ್ಕೆ|പുള്ളി|ડાઘ|ટપકા|ਧੱਬ|ଦାଗ": "spots", r"भूर|तपकिरी|bhoor|বাদামি|பழுப்பு|గోధుమ|ಕಂದು|തവിട്ട്|ભૂરા|ਭੂਰੇ|ବାଦାମୀ": "brown",
+    r"पील|पिवळ|peele|হলুদ|மஞ்ச|పసుపు|ಹಳದಿ|മഞ്ഞ|પીળ|ਪੀਲ|ହଳଦିଆ": "yellow", r"काले|काळ|kaale|কালো|கருப்பு|నల్ల|ಕಪ್ಪು|കറുത്ത|કાળ|ਕਾਲੇ|କଳା": "dark patches",
+    r"छेद|भोक|छिद्र|ছিদ্র|துளை|రంధ్ర|ರಂಧ್ರ|ദ്വാര|કાણ|ਛੇਕ|କଣା": "holes", r"मुरझा|कोमेज|সুকিয়ে|வாடு|వాడి|ಬಾಡ|വാട|કરમા|ਮੁਰਝਾ|ଝାଉଁଳ": "wilting",
     r"karpa|jhulsa|करपा|झुलसा|ঝলসা": "blight", r"bhuri|chitti rog|भुरी|छाछ्या|भभूतिया": "powdery mildew", r"tambera|ratua|geru|तांबेरा|रतुआ|गेरुआ": "rust",
     r"mava|maava|chepa|maho|मावा|चेपा|माहू|माहो": "aphids", r"churda|murda|चुरडा|मुरडा|मरोड़": "leaf curl", r"ukhta|uktha|mar rog|उकठा|मर रोग": "wilt",
     r"davni|kewda|केवडा|डाऊनी": "downy mildew", r"tudtude|तुडतुडे|फुदका": "hopper", r"thrips|phulkide|फुलकिडे": "thrips", r"safed makkhi|pandhri mashi|सफेद मक्खी|पांढरी माशी": "whitefly",

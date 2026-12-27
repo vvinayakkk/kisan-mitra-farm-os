@@ -156,7 +156,7 @@ function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
     </>
     case 'symptoms': return <>
       <Head image={'bug'} title={fmt(t.symptomTitle, { crop: d.crop ? cropName(d.crop) : '' })} note={t.symptomNote} />
-      {d.rows.map((row: Json) => <details key={row.id} className="more"><summary><b>{tr(row.name)}</b><small>{tr(row.symptoms[0])}</small></summary><ul className="ticks">{row.now.map((line: string) => <li key={line}><Check size={14} /><span>{tr(line)}</span></li>)}</ul><Source {...row.source} /></details>)}
+      {d.rows.map((row: Json) => <details key={row.id} className="more"><summary><b>{tr(row.name)}</b><small>{tr(row.symptoms[0])}</small></summary><ul className="ticks">{[...row.now, ...(row.treatment ?? [])].map((line: string) => <li key={line}><Check size={14} /><span>{tr(line)}</span></li>)}</ul><Source {...row.source} /></details>)}
       <button className="btn soft sm block" onClick={() => go('doctor', { view: 'camera', crop: d.crop })}>{t.takePhoto}</button>
     </>
     case 'scan': return <Head image={d.healthy ? 'done' : 'bug'} title={d.healthy ? t.plantHealthy : d.problem} note={d.crop ? cropName(d.crop) : ''} />

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.agent import instant, manage, prompt, scene, spoken, tools, touch
+from app.agent.lexicon import has
 from app.agent.splitter import ReplySplitter
 from app.agent.turn import LOST, Turn, numbers, true_to
 from app.core.clock import today
@@ -321,3 +322,15 @@ def test_price_unit_is_never_a_currency():
     assert exchange.unit_of({"per": "₹", "unit": "quintal"}) == "quintal"
     assert exchange.unit_of({"per": "", "unit": "kg"}) == "kg"
     assert exchange.unit_of({"per": "hour", "unit": ""}) == "hour"
+
+
+def test_an_old_price_says_its_day_and_the_total():
+    best = {"name": "Lasalgaon", "modal": 1700, "net": 1600, "day": (today() - timedelta(days=5)).isoformat()}
+    card = {"kind": "sell", "status": "done", "data": {"crop": "onion", "best": best, "advice": "sell", "quantity": 20, "asked": True}}  # fmt: skip
+    said = " ".join(spoken.lines(card, "en-IN"))
+    assert spoken.dated(card) and "This price is from" in said and "32,000" in said
+
+
+def test_brown_spots_match_the_disease_with_brown_spots():
+    for said in ("brown spots on tomato leaves", "टमाटर के पत्तों पर भूरे धब्बे हैं"):
+        assert has("sick", said) and doctor.search(said, "tomato")[0]["name"] == "Early blight"

@@ -516,7 +516,7 @@ async def water_need(ctx: Context, crop: AnyCrop = None) -> Result:
 
 
 @tool(
-    '{problem: the signs exactly as told, in English, never a disease name: "yellow spots on leaves", crop?} disease or pest signs told by voice',
+    '{problem: the signs as told, in English, never a disease name, crop?} signs of disease or pest told by voice: "yellow spots on leaves"',
     lookup=True,
 )
 async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Result:

@@ -117,6 +117,13 @@ def _managed(card: Doc, language: str) -> list[str]:
     return []
 
 
+def dated(card: Doc) -> bool:
+    """True when the price on a card is from an earlier day, so the reply must not call it today's."""
+    data = card["data"]
+    row = data["rows"][0] if card["kind"] == "price" else data["best"] if card["kind"] == "sell" else None
+    return bool(row) and row["day"] < today().isoformat()
+
+
 def _dated(row: Doc, language: str) -> list[str]:
     """Says which day a price is from, unless it is today's."""
     return [] if row["day"] >= today().isoformat() else [say(language, "price_day", day=_date(language, row["day"]))]
@@ -136,20 +143,19 @@ def lines(card: Doc, language: str) -> list[str]:
         rows = data["rows"]
         others = [row for row in rows[1:] if mandi(row["name"]) != mandi(rows[0]["name"])]
         first = [tell("price", crop=crop, market=mandi(rows[0]["name"]), price=money(rows[0]["modal"]))]
+        first = [" ".join([*first, *_dated(rows[0], language)])]
         near = [tell("near", market=mandi(row["name"]), price=money(row["modal"])) for row in others[:1]]
-        return first + near + _dated(rows[0], language)
+        return first + near
     if kind == "sell":
         best = data["best"]
-        return [
+        total = tell("sell_total", qty=f"{data['quantity']:g}", total=money(best.get("net", 0) * data["quantity"]))
+        first = [
             tell("sell_best", market=mandi(best["name"]), crop=crop, price=money(best["modal"])),
             *_dated(best, language),
-            *(
-                [tell("sell_total", qty=f"{data['quantity']:g}", total=money(best["net"] * data["quantity"]))]
-                if data.get("asked") and "net" in best
-                else []
-            ),
-            tell(f"advice_{data['advice']}"),
         ]
+        if data.get("asked") and best.get("net", 0) > 0:
+            first.append(total)
+        return [" ".join(first), tell(f"advice_{data['advice']}")]
     if kind == "alert":
         return [tell(f"alert_{data['direction']}", crop=crop, price=money(data["price"]))]
     if kind == "task":

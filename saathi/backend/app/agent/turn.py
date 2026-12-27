@@ -352,6 +352,10 @@ class Turn:
             telling = True
             facts = [f"{fact.split(':')[0]}, how it moved. Since {fact.split(' Since ')[1]}" for fact in facts]
             facts.append("Say how far it moved from then to now; if asked why, give the likely reason as a usual one")
+        if lines and not telling and any(spoken.dated(r.card) for r in results if r.card):
+            async for event in self._say(lines):
+                yield event
+            return
         async for event in self._after(ctx, facts if facts and telling else lines or facts, lines):
             yield event
 
@@ -518,6 +522,9 @@ class Turn:
         if names & {"post_listing", "add_money", "price_alert", "remove", "whatsapp"}:
             forced = [action for action in forced if action["type"] != "show_price"]
         unique = [*unique, *(action for action in forced if action["type"] not in names)]
+        if has("sick", ctx.said) and (crops.mentioned(ctx.said) or ctx.main_crop) and names <= {"show_visual", "ask"}:
+            unique = [{"type": "check_symptoms", "problem": ctx.said}]
+            names = {"check_symptoms"}
         need = any(action.get("type") in tools.LOOKUPS | TOLD and action.get("type") not in known for action in unique)
         need = need or (len(names) > 0 and len(unique) > 1 and names <= SAVES)
         first = next(
