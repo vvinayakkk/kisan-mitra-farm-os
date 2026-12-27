@@ -297,7 +297,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     const mine = ++run.current
     const { app } = latest.current
     const words = app.profile?.name ? app.t.greetName.replace('{name}', app.profile.name.split(' ')[0]) : app.t.greetNew
-    add({ id: key(), kind: 'mitra', text: words })
+    setItems((list) => { const last = list.at(-1); return last?.kind === 'mitra' && last.text === words ? list : [...list, { id: key(), kind: 'mitra', text: words }] })
     setPhase('speaking')
     void recorder.current.open().catch(() => undefined)
     void api.speak(words, app.language)
