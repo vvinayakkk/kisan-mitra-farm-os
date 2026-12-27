@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { AuthFrame } from './components/AuthFrame'
 import { MiniVoice, Sidebar } from './components/Nav'
 import { Sheet } from './components/Sheet'
+import { Loading } from './components/Ui'
 import { Tour } from './components/Tour'
 import './styles/discover.css'
 import { registerPush, syncReminders } from './lib/notify'
@@ -10,28 +11,25 @@ import { read, write } from './lib/storage'
 import { openDownload, useUpdates } from './lib/updates'
 import { useVoice, VoiceProvider } from './lib/voice'
 import { Chat } from './screens/Chat'
-import { Doctor } from './screens/Doctor'
-import { Exchange } from './screens/Exchange'
-import { Diary, Money } from './screens/Books'
-import { Calendar, Crops } from './screens/Crops'
-import { Land, Mark } from './screens/Farm'
 import { Home } from './screens/Home'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
-import { Market, Price } from './screens/Market'
-import { Alerts, Profile } from './screens/More'
-import { Tools } from './screens/Tools'
-import { Forms, Schemes } from './screens/Schemes'
 import { Splash } from './screens/Splash'
 import { Voice } from './screens/Voice'
-import { Weather } from './screens/Weather'
 import { useApp, type Route } from './state'
 
 const Arrival = lazy(() => import('./screens/Arrival').then((module) => ({ default: module.Arrival })))
 const Playground = lazy(() => import('./screens/Playground'))
+/** Each area loads on its own, so the app opens fast; the rest is fetched while the farmer reads the first screen. */
+const areas = {
+  market: () => import('./screens/Market'), farm: () => import('./screens/Farm'), crops: () => import('./screens/Crops'), books: () => import('./screens/Books'), weather: () => import('./screens/Weather'),
+  doctor: () => import('./screens/Doctor'), schemes: () => import('./screens/Schemes'), exchange: () => import('./screens/Exchange'), more: () => import('./screens/More'), tools: () => import('./screens/Tools'),
+}
+const screen = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((module) => ({ default: module[name] })))
 const SCREENS: Record<Route, React.ComponentType> = {
-  home: Home, market: Market, price: Price, land: Land, mark: Mark, crops: Crops, calendar: Calendar, diary: Diary, money: Money, weather: Weather,
-  doctor: Doctor, schemes: Schemes, forms: Forms, exchange: Exchange, alerts: Alerts, tools: Tools, profile: Profile, play: Playground,
+  home: Home, market: screen(areas.market, 'Market'), price: screen(areas.market, 'Price'), land: screen(areas.farm, 'Land'), mark: screen(areas.farm, 'Mark'), crops: screen(areas.crops, 'Crops'), calendar: screen(areas.crops, 'Calendar'),
+  diary: screen(areas.books, 'Diary'), money: screen(areas.books, 'Money'), weather: screen(areas.weather, 'Weather'), doctor: screen(areas.doctor, 'Doctor'), schemes: screen(areas.schemes, 'Schemes'), forms: screen(areas.schemes, 'Forms'),
+  exchange: screen(areas.exchange, 'Exchange'), alerts: screen(areas.more, 'Alerts'), tools: screen(areas.tools, 'Tools'), profile: screen(areas.more, 'Profile'), play: Playground,
 }
 
 export function App() {
@@ -69,13 +67,14 @@ function Shell({ welcome }: { welcome: boolean }) {
   }, [Boolean(home), overlay, place.route, setTouring])
   useEffect(() => { if (home) void syncReminders(home.tasks, { done: t.done, later: t.later, open: t.tapToOpen }, tr).catch(() => undefined) }, [home?.tasks, t, tr])
   useEffect(() => { void registerPush((screen) => go(screen as Route)).catch(() => undefined) }, [go])
+  useEffect(() => { const timer = window.setTimeout(() => Object.values(areas).forEach((load) => void load().catch(() => undefined)), 2500); return () => window.clearTimeout(timer) }, [])
   const steps = useMemo(() => ([['talk', 'tourTalk'], ['type', 'tourType'], ['ahead', 'tourAhead'], ['farm', 'tourFarm']] as const)
     .map(([target, name]) => ({ target, title: t[name], body: t[`${name}Body`] })), [t])
 
   return (
     <div className="shell farm-shell"><div className={`frame ${place.route === 'home' ? 'frame-landing' : ''}`}>
       {!bare && place.route !== 'home' && <Sidebar />}
-      <div className="content"><Suspense fallback={null}><Screen key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`} /></Suspense></div></div>
+      <div className="content"><Suspense fallback={<div className="page"><Loading /></div>}><Screen key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`} /></Suspense></div></div>
       {(active || place.route !== 'home') && <MiniVoice arriving={bare} />}
       {overlay === 'voice' && <Voice />}
       {overlay === 'chat' && <Chat />}
