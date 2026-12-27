@@ -197,6 +197,8 @@ def lines(card: Doc, language: str) -> list[str]:
         return [tell("spray", day=day(language, slot["from"]), **{"from": start, "to": end})]
     if kind == "water":
         return [tell(f"water_{data['level']}")]
+    if kind == "symptoms" and not data["rows"][0].get("sure"):
+        return [tell("photo")]
     if kind == "symptoms":
         top = data["rows"][0]
         return [tell("symptoms", name=farm_words(language, top["name"]), now=farm_words(language, top["now"][0]))]

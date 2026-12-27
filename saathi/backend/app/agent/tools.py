@@ -528,6 +528,10 @@ async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Re
     if not rows:
         raise LookupError("ask for a photo of the plant")
     card = await ctx.save("symptoms", {"crop": crop, "problem": problem, "rows": rows[:3]})
+    if not rows[0].get("sure"):
+        return Result(
+            card, fact="These signs do not match one disease. Ask for a clear photo of the plant", lookup=True
+        )
     fact = (
         "Possible: "
         + "; ".join(f"{d['name']} ({d['symptoms'][0]}); now: {d['now'][0]}" for d in rows[:2])

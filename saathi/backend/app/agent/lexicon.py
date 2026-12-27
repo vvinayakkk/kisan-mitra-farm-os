@@ -24,7 +24,7 @@ WORDS: dict[str, str] = {
     "where": "where which best kahan kaha. kidhar kuthe kab. when. should better कहाँ कहां किधर कब. कुठे कधी कोणत्या किस कौन अच्छा सबसे কোথায় কখন কোন எங்கே எங்கு எப்போது எந்த ఎక్కడ ఎప్పుడు ఏ. ಎಲ್ಲಿ ಯಾವಾಗ ಯಾವ എവിടെ എപ്പോൾ ഏത് ક્યાં ક્યારે કયા ਕਿੱਥੇ ਕਦੋਂ ਕਿਹੜ କେଉଁ କେବେ",
     "weather": "ವಾತಾವರಣ পরিবেশ weather mausam havaman forecast temperature मौसम हवामान तापमान আবহাওয়া வானிலை వాతావరణ ಹವಾಮಾನ കാലാവസ്ഥ હવામાન ਮੌਸਮ ପାଣିପାଗ ପାଗ",
     "rain": "rain. raining. rains. barish baarish paus. पाऊस पावस बारिश वर्षा বৃষ্টি மழை వర్ష వాన. వానలు వాన_ప ವರ್ಷ ಮಳೆ മഴ વરસાદ ਮੀਂਹ ਬਾਰਿਸ਼ ବର୍ଷା",
-    "sick": "spots spotted blight wilting wilted curling curled rotting rotten insects caterpillar worms aphids fungus yellow_leaves leaves_yellow leaves_are_yellow dhabbe keede keeda "
+    "sick": "mahu. mava. thrips whitefly hopper jhulsa karpa ukhta माहू माहो मावा. चेपा थ्रिप्स फुदक तुडतुड भुरी. रतुआ तांबेरा सफेद_मक्खी spots spotted blight wilting wilted curling curled rotting rotten insects caterpillar worms aphids fungus yellow_leaves leaves_yellow leaves_are_yellow dhabbe keede keeda "
     "धब्ब दाग. चित्ती झुलस सड़_र सड़न मुरझा मुड़_र मुड_र कीड़े कीड़ा कीड़ों कीड़ी इल्ली सुंडी फफूंद पीले_पत्त पत्ते_पीले पत्तियां_पीली पीली_पत्त डाग. ठिपके किडे कीड. अळी करपा पाने_पिवळी पिवळी_पाने সুকিয়ে_যাচ্ছে "
     "দাগ পোকা পচে পাতা_হলুদ புள்ளி பூச்சி. புழு அழுக இலை_மஞ்ச மஞ்சள்_இலை మచ్చ పురుగు. పురుగులు కుళ్ళ ఆకులు_పసుపు ಚುಕ್ಕೆ ಹುಳು ಕೊಳೆ ಎಲೆ_ಹಳದಿ പുള്ളി പുഴു ചീയ ഇല_മഞ്ഞ "
     "ડાઘ ટપકા જીવાત ઈયળ સડ. પાન_પીળા ਧੱਬ ਕੀੜੇ ਸੁੰਡੀ ਪੱਤੇ_ਪੀਲੇ ଦାଗ ପୋକ ପଚ ପତ୍ର_ହଳଦିଆ",

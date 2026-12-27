@@ -152,6 +152,7 @@ def match(name: str, crop: str | None) -> Doc | None:
 
 
 LOCAL = {
+    r"सड़|सड\b|कुज|পচ|அழுக|కుళ్ళ|ಕೊಳೆ|ചീയ|સડ|ਸੜ|ପଚ": "rot rotting",
     r"धब्ब|दाग|चित्ती|डाग|ठिपक|dhabb|দাগ|புள்ளி|మచ్చ|ಚುಕ್ಕೆ|പുള്ളി|ડાઘ|ટપકા|ਧੱਬ|ଦାଗ": "spots", r"भूर|तपकिरी|bhoor|বাদামি|பழுப்பு|గోధుమ|ಕಂದು|തവിട്ട്|ભૂરા|ਭੂਰੇ|ବାଦାମୀ": "brown",
     r"पील|पिवळ|peele|হলুদ|மஞ்ச|పసుపు|ಹಳದಿ|മഞ്ഞ|પીળ|ਪੀਲ|ହଳଦିଆ": "yellow", r"काले|काळ|kaale|কালো|கருப்பு|నల్ల|ಕಪ್ಪು|കറുത്ത|કાળ|ਕਾਲੇ|କଳା": "dark patches",
     r"छेद|भोक|छिद्र|ছিদ্র|துளை|రంధ్ర|ರಂಧ್ರ|ദ്വാര|કાણ|ਛੇਕ|କଣା": "holes", r"मुरझा|कोमेज|সুকিয়ে|வாடு|వాడి|ಬಾಡ|വാട|કરમા|ਮੁਰਝਾ|ଝାଉଁଳ": "wilting",
@@ -162,6 +163,23 @@ LOCAL = {
 """Names farmers use, and the word the disease list uses."""
 
 
+COMMON = {
+    "leaf",
+    "leaves",
+    "plant",
+    "plants",
+    "crop",
+    "fruit",
+    "fruits",
+    "with",
+    "from",
+    "have",
+    "they",
+    "field",
+    "disease",
+}
+
+
 def search(text: str, crop: str | None = None) -> list[Doc]:
     text += " " + " ".join(word for name, word in LOCAL.items() if re.search(name, text, re.I))
     words = {word for word in geo.plain(text).split() if len(word) > 3}
@@ -170,7 +188,8 @@ def search(text: str, crop: str | None = None) -> list[Doc]:
         blob = geo.plain(" ".join([disease["name"], *disease["symptoms"]]))
         points = sum(word[:6] in blob for word in words) + (2 if crop and crop in disease["crops"] else 0)
         if points and not (crop and crop not in disease["crops"]):
-            rows.append((points, disease))
+            sure = any(word[:6] in blob for word in words - COMMON)
+            rows.append((points, {**disease, "sure": sure}))
     return [cited(disease, crop) for _, disease in sorted(rows, key=lambda row: -row[0])[:4]]
 
 
