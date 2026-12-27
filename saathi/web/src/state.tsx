@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { closedSheet } from './lib/sheetBack'
 import { api, forget, setToken, useData } from './lib/api'
 import { english, fmt, loadStrings, loadWords, type Strings } from './lib/i18n'
 import { signOutPhone } from './lib/phoneAuth'
@@ -138,7 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const move = useCallback((next: { place: Place; overlay: Overlay }, push = true) => {
     setPlace(next.place)
     setOverlay(next.overlay)
-    if (push) history.pushState(next, '')
+    if (push) history.state?.sheet ? history.replaceState(next, '') : history.pushState(next, '')
     if (next.place !== stateRef.current.place) window.scrollTo(0, 0)
   }, [])
   const go = useCallback((route: Route, extra: Omit<Place, 'route'> = {}) => move({ place: { route, ...extra }, overlay: null }), [move])
@@ -151,7 +152,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     else move({ place: { route: 'home' }, overlay: null }, false)
   }, [move])
   useEffect(() => {
-    const pop = (event: PopStateEvent) => move(event.state?.place ? event.state : { place: { route: 'home' }, overlay: null }, false)
+    const pop = (event: PopStateEvent) => closedSheet() || move(event.state?.place ? event.state : { place: { route: 'home' }, overlay: null }, false)
     window.addEventListener('popstate', pop)
     return () => window.removeEventListener('popstate', pop)
   }, [move])

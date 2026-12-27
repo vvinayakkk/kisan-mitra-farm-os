@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { holdBack } from '../lib/sheetBack'
 
 export function Sheet({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: ReactNode; label?: string }) {
   const sheet = useRef<HTMLDivElement>(null)
@@ -31,6 +32,7 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
     }
   }, [open])
+  useEffect(() => (open ? holdBack(() => close.current()) : undefined), [open])
   if (!open) return null
   return (
     <>
