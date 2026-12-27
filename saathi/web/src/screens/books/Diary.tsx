@@ -104,7 +104,7 @@ export function Diary() {
           <StampPad ahead={day > today} onStamp={(stamp, on) => void press(stamp, on)} onOver={setOver} />
           <section className="dy-day" aria-live="polite"><h2>{dayLong(day, language)}</h2>
             {onDay.map((entry) => <EntryLine key={entry.id} entry={entry} onRemove={taken} />)}
-            {plans.map((task) => <div className="dy-line plan" key={task.id}><div className="dy-open"><span className="dy-pic"><AlarmClock size={18} /></span><span className="grow"><b>{task.title === STAMPS.find((stamp) => stamp.plan === task.title)?.plan ? t[`dy_s_${STAMPS.find((stamp) => stamp.plan === task.title)!.id}` as 'dy_s_water'] : tr(task.title)}</b><small>{[t.dy_planned, cropName(task.crop)].filter(Boolean).join(' · ')}</small></span></div></div>)}
+            {plans.map((task) => <div className="dy-line planned" key={task.id}><div className="dy-open"><span className="dy-pic"><AlarmClock size={18} /></span><span className="grow"><b>{task.title === STAMPS.find((stamp) => stamp.plan === task.title)?.plan ? t[`dy_s_${STAMPS.find((stamp) => stamp.plan === task.title)!.id}` as 'dy_s_water'] : tr(task.title)}</b><small>{[t.dy_planned, cropName(task.crop)].filter(Boolean).join(' · ')}</small></span></div></div>)}
             {loaded && !onDay.length && !plans.length && <p className="small">{t.dy_blank}</p>}
           </section>
         </div>

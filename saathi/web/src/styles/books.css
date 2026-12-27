@@ -56,7 +56,7 @@
 .dy-pic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1.5px solid var(--leaf); border-radius: 50%; background: #fff; color: var(--forest); }
 .dy-pic.expense { border-color: #e0b3a5; color: #a94634; }
 .dy-pic.note { border-color: var(--line); }
-.plan .dy-pic { border-style: dashed; }
+.planned .dy-pic { border-style: dashed; }
 .dy-count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
 .dy-count button { display: grid; grid-template-columns: 24px minmax(0, 1fr); overflow-wrap: anywhere; align-items: center; gap: 0 10px; min-height: 66px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-align: start; }
 .dy-count button.on { border-color: var(--sage); background: var(--mist); }
@@ -98,7 +98,6 @@
 .dy-save { margin-top: 8px; }
 
 .mn-page .tabs { margin-bottom: 16px; }
-@media (max-width: 599px) { .mn-page .tabs button { flex: 1 0 auto; min-width: 58px; flex-direction: column; gap: 3px; min-height: 54px; padding: 0 5px; font-size: 12px; } }
 .mn-flow > div { min-width: 0; }
 .mn-add .btn.clay { background: var(--clay-soft); color: #8d3f2f; }
 .mn-filters { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 6px; }
@@ -126,6 +125,8 @@
 .mn-river .wave { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .7; }
 .mn-side { position: absolute; display: flex; align-items: center; gap: 8px; text-align: start; font-size: 12px; line-height: 1.25; }
 .mn-side i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1.5px solid #8db9bd; border-radius: 50%; background: #fff; color: #37696e; }
+.mn-side.in { gap: 5px; }
+.mn-side.in i { width: 30px; height: 30px; }
 .mn-side.out i { border-color: #dca58f; color: #a94634; }
 .mn-side span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mn-side b { display: block; font-size: 14.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -236,6 +237,7 @@ p.mn-side { color: var(--muted); }
   .dy-harvest { grid-template-columns: 1fr 1fr; align-items: start; }
   .dy-harvest > .btn, .dy-harvest > .dy-empty { grid-column: 1 / -1; }
   .mn-page .tabs { width: max-content; max-width: 100%; }
+  .section-head .link { min-height: 40px; }
   .mn-flow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 44px; align-items: start; }
   .mn-flow .section { margin-top: 0; }
   .mn-dues { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }

@@ -9,8 +9,10 @@
 .stepper { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
 .stepper button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--forest); }
 .stepper b { min-width: 54px; text-align: center; }
-.tabs { display: flex; gap: 4px; padding: 4px; overflow-x: auto; border-radius: 18px; background: var(--mist); scrollbar-width: none; }
-.tabs button { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 13px; border: 0; border-radius: 14px; background: none; color: var(--forest); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: auto; overflow-x: auto; scrollbar-width: none; font-size: 13px; gap: 4px; padding: 4px; border-radius: 18px; background: var(--mist); }
+.tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 4px 6px; border: 0; border-radius: 14px; background: none; color: var(--forest); font-size: inherit; font-weight: 600; line-height: 1.2; }
+.tabs button svg { flex: none; }
+@media (max-width: 599px) { .tabs:has(svg) { gap: 1px; font-size: 12px; } .tabs button:has(svg) { flex-direction: column; gap: 3px; min-height: 54px; padding-inline: 3px; } }
 .tabs button.on { background: #fff; box-shadow: 0 2px 8px rgba(40, 60, 30, .12); }
 .dial { display: flex; flex-direction: column; align-items: center; margin: 0 auto; text-align: center; }
 .dial svg { width: 100%; overflow: visible; }

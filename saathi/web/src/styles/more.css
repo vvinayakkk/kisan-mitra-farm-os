@@ -10,7 +10,7 @@
 .al-ladder text { font-family: var(--font); }
 .al-ladder rect:focus { outline: none; }
 .al-ladder:has(rect:focus-visible) .al-hand path:last-of-type { stroke: var(--ink); stroke-width: 2.5; }
-.al-tick { fill: var(--muted); font-size: 11.5px; }
+.al-tick { fill: var(--muted); font-size: 12.5px; }
 .al-now { fill: var(--forest); font-size: 14px; font-weight: 700; }
 .al-msp { fill: #94690b; font-size: 12px; font-weight: 650; }
 .al-hand text { fill: #fff; font-size: 16px; font-weight: 700; }
@@ -52,8 +52,8 @@
 .pf-top p { margin-top: 5px; font-size: 14px; line-height: 1.35; }
 .pf-top small { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; }
 .pf-stamps { display: flex; flex-wrap: wrap; gap: 9px; padding: 8px 16px 10px; }
-.pf-stamp { display: grid; justify-items: center; align-content: center; gap: 2px; width: 68px; min-height: 68px; padding: 6px 4px; border: 2px dashed #a9b894; border-radius: 50%; color: var(--forest); mix-blend-mode: multiply; }
-.pf-stamp small { max-width: 62px; font-size: 11px; font-weight: 650; line-height: 1.15; overflow-wrap: anywhere; }
+.pf-stamp { display: grid; justify-items: center; align-content: center; gap: 2px; width: 74px; min-height: 74px; padding: 6px 4px; border: 2px dashed #a9b894; border-radius: 50%; color: var(--forest); mix-blend-mode: multiply; }
+.pf-stamp small { max-width: 70px; font-size: 11px; font-weight: 650; line-height: 1.15; overflow-wrap: anywhere; }
 .pf-stamp .glyph { border: 0; background: none; height: 28px !important; }
 .pf-stamp.land { border-style: solid; border-radius: 16px; border-color: #c9b98d; }
 .pf-stamp.add { width: 44px; min-height: 44px; align-self: center; border-color: #cfc4a4; color: var(--muted); }

@@ -4,7 +4,7 @@
 .tl-rail h2 { margin: 0 0 7px 4px; color: var(--forest); font-size: 13.5px; font-weight: 650; }
 .tl-rail > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; padding: 0 2px; }
 .tl-rail > div { position: relative; }
-.tl-hang { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 5px 2px 0; }
+.tl-hang { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 5px 0 0; }
 .tl-hang::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: linear-gradient(#b89b6c, #9a7f53); box-shadow: 0 2px 3px rgba(80, 60, 20, .18); }
 .tl-hang:nth-child(4n + 1)::before { border-radius: 5px 0 0 5px; }
 .tl-hang:nth-child(4n)::before, .tl-hang:last-child::before { border-radius: 0 5px 5px 0; }
