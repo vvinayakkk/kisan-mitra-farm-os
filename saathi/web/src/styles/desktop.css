@@ -29,6 +29,8 @@
     flex-direction: column;
     gap: 18px;
     height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
     padding: 28px 20px;
     border-right: 1px solid var(--line);
     background: var(--surface);
