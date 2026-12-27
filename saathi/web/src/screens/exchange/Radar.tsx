@@ -22,7 +22,7 @@ export function Radar({ rows, here, reach, onReach, picked, onPick, mine, onMine
   const inside = rows.filter((row) => row.km !== undefined && row.km <= live)
   const spots = useMemo(() => spread(rows.filter((row) => row.km !== undefined && row.km <= reach * 1.25 && row.lat && here).slice(0, 26).map((row) => ({
     row, r: 21, x: SIZE / 2 + (row.lon! - here!.lon) * 111 * Math.cos((here!.lat * Math.PI) / 180) * scale, y: SIZE / 2 - (row.lat! - here!.lat) * 111 * scale,
-  })), 2, { w: SIZE, h: SIZE }), [rows, here?.lat, here?.lon, scale, reach])
+  })), 5, { w: SIZE, h: SIZE }), [rows, here?.lat, here?.lon, scale, reach])
   const measure = (event: PointerEvent) => {
     const rect = box.current!.getBoundingClientRect()
     const far = Math.hypot(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2) * (SIZE / rect.width)
@@ -39,7 +39,7 @@ export function Radar({ rows, here, reach, onReach, picked, onPick, mine, onMine
       <circle cx={SIZE / 2} cy={SIZE / 2} r={ring / 2} fill="none" stroke="#7f927b" strokeDasharray="3 6" /><circle cx={SIZE / 2} cy={SIZE / 2} r={ring} fill="none" stroke="#365333" strokeWidth="2.4" />
     </svg>
     {spots.map(({ row, x, y }) => <button key={row.id} type="button" className={`ex-pin ${row.sample ? 'sample' : ''} ${row.kind} ${row.id === picked ? 'on' : ''}`} hidden={row.km! > live} style={{ left: `${(100 * x) / SIZE}%`, top: `${(100 * y) / SIZE}%` }} aria-pressed={row.id === picked}
-      aria-label={`${t[`kind_${row.kind}` as 'kind_sell']}: ${names.item(row.item, row.crop)}, ${row.farmer}, ${fmt(t.kmAway, { km: Math.round(row.km!) })}`} onClick={() => onPick(row.id)}><Icon name={names.art(row)} size={21} /></button>)}
+      aria-label={`${t[`kind_${row.kind}` as 'kind_sell']}: ${names.item(row.item, row.crop)}, ${row.farmer}, ${fmt(t.kmAway, { km: Math.round(row.km!) })}`} onClick={() => onPick(row.id)}><Icon name={names.art(row)} size={19} /></button>)}
     <button type="button" className="ex-me" aria-label={fmt(t.ex_me, { n: mine })} onClick={onMine}><House size={20} />{mine > 0 && <i>{mine}</i>}</button>
     <span className="ex-grip" style={{ left: '50%', top: `${50 + (100 * ring) / SIZE}%` }} aria-hidden onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setPull(measure(event)) }} onPointerMove={(event) => event.buttons && setPull(measure(event))} onPointerUp={drop} onPointerCancel={() => setPull(null)}>{live} km</span>
     <span className="ex-seen">{fmt(t.ex_seen, { n: inside.length })}</span>

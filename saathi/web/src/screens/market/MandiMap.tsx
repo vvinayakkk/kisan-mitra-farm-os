@@ -13,7 +13,7 @@ export interface Spot { x: number; y: number; r: number }
 /** Pushes circles apart so that places sharing one town stay touchable. */
 export function spread<T extends Spot>(spots: T[], gapSize = 3, box = { w: W, h: H }): T[] {
   const rows = spots.map((spot) => ({ ...spot }))
-  const centre = { x: box.w / 2, y: box.h / 2, r: 21 }
+  const centre = { x: box.w / 2, y: box.h / 2, r: 27 }
   for (let round = 0; round < 90; round += 1) {
     rows.forEach((a, i) => {
       for (const b of [centre, ...rows.slice(0, i)]) {

@@ -10,7 +10,7 @@
 .ex-radar > svg { display: block; width: 100%; }
 .ex-pulse { transform-origin: 170px 170px; animation: ex-pulse 3.6s ease-out infinite; }
 @keyframes ex-pulse { from { transform: scale(.15); opacity: .7; } to { transform: scale(1); opacity: 0; } }
-.ex-pin { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--sage); border-radius: 50% 50% 50% 14px; background: #fff; color: var(--forest); box-shadow: 0 4px 10px -4px rgba(34, 40, 34, .4); transform: translate(-50%, -50%); transition: left .4s, top .4s, transform .2s; }
+.ex-pin { position: absolute; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--sage); border-radius: 50% 50% 50% 12px; background: #fff; color: var(--forest); box-shadow: 0 4px 10px -4px rgba(34, 40, 34, .4); transform: translate(-50%, -50%); transition: left .4s, top .4s, transform .2s; }
 .ex-pin[hidden] { display: none; }
 .ex-pin.sample { border-style: dashed; border-width: 1.5px; }
 .ex-pin.rent, .ex-pin.transport { border-color: #a97b12; color: #76560c; }
@@ -52,7 +52,7 @@
 .ex-node span { display: grid; place-items: center; width: 62px; height: 62px; border: 2px solid var(--sage); border-radius: 50%; background: #fff; color: var(--forest); }
 .ex-node.me span { background: var(--forest); color: #fff; }
 .ex-node.empty span { border-style: dashed; background: #fff; color: var(--forest); }
-.ex-node b, .ex-node small { padding-inline: 5px; border-radius: 6px; background: rgba(247, 246, 242, .9); line-height: 1.3; }
+.ex-node b, .ex-node small { padding-inline: 4px; border-radius: 6px; background: rgba(247, 246, 242, .9); line-height: 1.3; }
 .ex-node b { margin-top: 3px; font-size: 13px; }
 .ex-core { position: absolute; left: 50%; display: grid; justify-items: center; width: 104px; color: var(--forest); text-align: center; transform: translate(-50%, -50%); }
 .ex-core b { font-size: 13px; line-height: 1.3; }
@@ -60,7 +60,9 @@
 .ex-wants > div { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .ex-wants .grow { display: flex; align-items: center; gap: 12px; text-align: start; }
 .ex-wants b, .ex-wants small { display: block; line-height: 1.35; }
-.ex-wants .btn { flex: none; }
+.ex-wants .btn { flex: 0 1 auto; max-width: 38%; padding-inline: 10px; }
+.ex-wants .grow { min-width: 0; }
+.ex-wants .grow > span { min-width: 0; }
 .ex-posts { display: grid; gap: 12px; }
 .ex-posts article { padding: 14px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }
 .ex-posts article > .two { margin-top: 12px; }
@@ -69,6 +71,7 @@
 .ex-offer { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
 .ex-offer p { margin: 6px 0; font-size: 14px; }
 .ex-offer .two { margin-top: 10px; }
+.ex-offer .two .btn { padding-inline: 8px; gap: 6px; font-size: 13.5px; white-space: nowrap; }
 .ex-bars { display: grid; gap: 4px; margin: 8px 0; }
 .ex-bars > span { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .ex-bars i { height: 9px; border-radius: 9px; background: #fff; }

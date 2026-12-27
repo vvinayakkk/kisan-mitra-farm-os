@@ -7,7 +7,7 @@ import { fmt, useApp } from '../../state'
 import { useNames, type Draft, type Row } from './parts'
 
 type Step = { id?: string; farmer: string; item: string; want?: string; sample?: boolean }
-const ROOM = (n: number) => (n === 2 ? { y: 126, h: 254 } : { y: 146, h: 300 })
+const ROOM = (n: number) => (n === 2 ? { y: 126, h: 286 } : { y: 146, h: 300 })
 const at = (i: number, n: number, r: number) => { const turn = (n === 2 ? Math.PI : -Math.PI / 2) + (i * 2 * Math.PI) / n; return [170 + Math.cos(turn) * r, ROOM(n).y + Math.sin(turn) * r] }
 
 /** Goods travel round the ring; everyone gives to the next farmer and gets from the one before. */
