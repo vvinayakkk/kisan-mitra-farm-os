@@ -37,6 +37,11 @@ TOLD = {
     "open_camera", "use_screen", "open_screen", "set_friend",
 }  # fmt: skip
 FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact"}
+CHANGE = re.compile(
+    r"\bwhy\b|\b(?:changed?|trend|history|fall(?:ing)?|fell|drop(?:ped|ping)?|ris(?:e|ing)|rose|moved)\b|क्यों|बदला|बदली|गिर|बढ़|का कसा|"
+    r"का (?:कमी|वाढ|उतर)|बदलला|কেন|বদল|ஏன்|மாறி|எப்படி மாற|ఎందుకు|మారి|ಯಾಕೆ|ಏಕೆ|ಬದಲಾ|എന്തുകൊണ്ട്|മാറി|કેમ|બદલા|ਕਿਉਂ|ਬਦਲ|କାହିଁକି|ବଦଳ",
+    re.I,
+)
 BARE = {"type": "update_profile"}
 WORK_WORDS = ("remove", "whatsapp", "listing", "press", "move", "look")
 FORCED = {
@@ -343,6 +348,10 @@ class Turn:
         lines = spoken.answer(results, self.language) or []
         facts = [r.fact for r in results if r.fact]
         telling = all(r.card["kind"] in FROM_FACTS if r.card else r.ui for r in results)
+        if facts and CHANGE.search(ctx.said) and all(" Since " in fact for fact in facts):
+            telling = True
+            facts = [f"{fact.split(':')[0]}, how it moved. Since {fact.split(' Since ')[1]}" for fact in facts]
+            facts.append("Say how far it moved from then to now; if asked why, give the likely reason as a usual one")
         async for event in self._after(ctx, facts if facts and telling else lines or facts, lines):
             yield event
 

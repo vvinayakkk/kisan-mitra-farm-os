@@ -58,7 +58,7 @@
 .dy-pic.note { border-color: var(--line); }
 .plan .dy-pic { border-style: dashed; }
 .dy-count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
-.dy-count button { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 0 10px; min-height: 66px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-align: start; }
+.dy-count button { display: grid; grid-template-columns: 24px minmax(0, 1fr); overflow-wrap: anywhere; align-items: center; gap: 0 10px; min-height: 66px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-align: start; }
 .dy-count button.on { border-color: var(--sage); background: var(--mist); }
 .dy-count svg { grid-row: span 2; color: var(--sage); }
 .dy-count b { font-size: 15px; line-height: 1.25; }
@@ -98,7 +98,7 @@
 .dy-save { margin-top: 8px; }
 
 .mn-page .tabs { margin-bottom: 16px; }
-@media (max-width: 599px) { .mn-page .tabs button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; min-height: 54px; padding: 0 2px; font-size: 12px; } }
+@media (max-width: 599px) { .mn-page .tabs button { flex: 1 0 auto; min-width: 58px; flex-direction: column; gap: 3px; min-height: 54px; padding: 0 5px; font-size: 12px; } }
 .mn-flow > div { min-width: 0; }
 .mn-add .btn.clay { background: var(--clay-soft); color: #8d3f2f; }
 .mn-filters { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 6px; }

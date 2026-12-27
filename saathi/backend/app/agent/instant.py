@@ -288,6 +288,7 @@ def _title(text: str) -> str:
     edge = re.compile(rf"^(?:{FILL.pattern})\s*|\s*(?:{FILL.pattern})$", re.I)
     while before != text:
         before, text = text, edge.sub("", text).strip(" ,.-।?!")
+    text = re.sub(r"(?<=\S)\s+(?:की|का|के|को|ki|ka|ke|ko|for|of|to)$", "", text, flags=re.I)
     return text[:1].upper() + text[1:]
 
 

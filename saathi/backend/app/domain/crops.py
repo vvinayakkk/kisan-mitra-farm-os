@@ -62,6 +62,8 @@ def _aliases() -> list[tuple[str, str]]:
         if len(word) > 4 and unicodedata.category(word[-1]) in ("Mn", "Mc") and word[:-1] not in pairs:
             CUT[word[:-1]] = crop
     pairs |= CUT
+    # Tamil drops the last ம் when another word follows: வெங்காயம், வெங்காய விலை.
+    pairs |= {word[:-2]: crop for word, crop in pairs.items() if len(word) > 6 and word.endswith("ம்")}
     return sorted(pairs.items(), key=lambda pair: -len(pair[0]))
 
 

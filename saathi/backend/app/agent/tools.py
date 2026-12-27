@@ -217,7 +217,25 @@ async def show_price(ctx: Context, crop: Crop, place: str = "", days: int = 120)
         f"{r['name']} {rupees(r['modal'])}/quintal on {r['day']}" + (f", {r['km']} km" if "km" in r else "")
         for r in rows[:3]
     )
-    return Result(card, fact=f"{crop} price: {listed}. Week change {top['week']}%", lookup=True)
+    return Result(card, fact=f"{crop} price: {listed}. Week change {top['week']}%.{_moved(crop, line)}", lookup=True)
+
+
+def _moved(crop: str, line: list[Doc]) -> str:
+    """How the price travelled, for "how did it change" and "why"."""
+    if len(line) < 14:
+        return ""
+    recent = line[-90:]
+    high, low = max(recent, key=lambda row: row["modal"]), min(recent, key=lambda row: row["modal"])
+    cut = sorted({month for season in crops.BY_ID[crop]["seasons"] for month in season.get("harvest") or []})
+    return (
+        f" Since {recent[0]['day']}: began {rupees(recent[0]['modal'])}, highest {rupees(high['modal'])} on {high['day']}, "
+        f"lowest {rupees(low['modal'])} on {low['day']}, now {rupees(recent[-1]['modal'])}."
+        + (
+            f" Usual harvest time, when more of it reaches the mandi: {', '.join(date(2026, m, 1).strftime('%B') for m in cut)}."
+            if cut
+            else ""
+        )
+    )
 
 
 def _source(ctx: Context, day: str) -> Doc:
