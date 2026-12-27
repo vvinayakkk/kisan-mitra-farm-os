@@ -93,6 +93,7 @@ def _shape(raw: Doc) -> Doc:
         "sunrise": d["sunrise"][days.index(ahead[0])][11:16] if ahead else None,
         "sunset": d["sunset"][days.index(ahead[0])][11:16] if ahead else None,
         "spray": spray_windows(hours),
+        "work": work_plan(hours, ahead),
         "warnings": warnings(ahead),
         "source": SOURCE,
         "as_of": moment.isoformat(timespec="minutes"),
@@ -101,11 +102,7 @@ def _shape(raw: Doc) -> Doc:
 
 def spray_windows(hours: list[Doc]) -> list[Doc]:
     """Daylight stretches with light wind, mild heat and no rain for the next four hours."""
-    good = []
-    for index, hour in enumerate(hours[:48]):
-        clock = int(hour["time"][11:13])
-        dry = all(item["chance"] < 35 and item["rain"] < 0.2 for item in hours[index : index + 5])
-        good.append(6 <= clock <= 18 and 2 <= hour["wind"] <= 14 and hour["temp"] <= 32 and dry)
+    good = [_hinder("spray", hours, index) == "g" for index in range(len(hours[:48]))]
     windows, begin = [], None
     for index, fine in enumerate([*good, False]):
         if fine and begin is None:
@@ -115,6 +112,63 @@ def spray_windows(hours: list[Doc]) -> list[Doc]:
                 windows.append({"from": hours[begin]["time"], "to": hours[min(index, len(hours) - 1)]["time"]})
             begin = None
     return windows[:4]
+
+
+# Rules of thumb for common work. `clock` hours of the day, `dry` hours ahead without rain, `soak` most mm next day.
+WORK: dict[str, Doc] = {
+    "spray": {"clock": range(6, 19), "wind": 14, "calm": 2, "temp": 32, "dry": 5},
+    "water": {"clock": (5, 6, 7, 8, 9, 10, 16, 17, 18, 19), "wind": 20, "temp": 32, "soak": 5},
+    "harvest": {"clock": range(8, 19), "wind": 30, "temp": 38, "humidity": 85, "dry": 5},
+    "sow": {"clock": range(6, 19), "wind": 25, "temp": 38, "soak": 20},
+    "dry": {"clock": range(9, 17), "wind": 30, "temp": 45, "humidity": 65, "dry": 4},
+    "feed": {"clock": range(6, 19), "wind": 20, "temp": 32, "soak": 10},
+}
+
+
+def _hinder(job: str, hours: list[Doc], index: int) -> str:
+    """One letter for an hour: g good, n wrong time of day, r rain, w wind, c too still, h hot, d damp air."""
+    rule, hour = WORK[job], hours[index]
+    if int(hour["time"][11:13]) not in rule["clock"]:
+        return "n"
+    if any(item["chance"] >= 35 or item["rain"] >= 0.2 for item in hours[index : index + rule.get("dry", 0)]):
+        return "r"
+    if sum(item["rain"] for item in hours[index : index + 24]) > rule.get("soak", 999):
+        return "r"
+    if hour["wind"] > rule["wind"]:
+        return "w"
+    if hour["wind"] < rule.get("calm", 0):
+        return "c"
+    if hour["temp"] > rule["temp"]:
+        return "h"
+    return "d" if hour["humidity"] > rule.get("humidity", 100) else "g"
+
+
+def _day_letter(job: str, letters: str, day: Doc) -> str:
+    """Two good hours in a row make a good day. Days past the hourly forecast are read from the day's rain and wind."""
+    seen = letters.replace("n", "")
+    if "gg" in letters:
+        return "g"
+    if seen:
+        return max(sorted(set(seen)), key=seen.count) if set(seen) != {"g"} else "n"
+    if letters:
+        return "n"
+    rule = WORK[job]
+    if day["rain"] > rule.get("soak", 1) or (rule.get("dry") and day["chance"] >= 35):
+        return "r"
+    return "w" if day["wind"] > rule["wind"] + 8 else "g"
+
+
+def work_plan(hours: list[Doc], days: list[Doc]) -> dict[str, dict[str, str]]:
+    plan = {}
+    for job in WORK:
+        line = "".join(_hinder(job, hours, index) for index in range(len(hours)))
+        by_day: dict[str, str] = {}
+        for letter, hour in zip(line, hours, strict=True):
+            by_day[hour["time"][:10]] = by_day.get(hour["time"][:10], "") + letter
+        if len(by_day) > 1 and len(by_day[max(by_day)]) < 24:
+            del by_day[max(by_day)]
+        plan[job] = {"hours": line, "days": "".join(_day_letter(job, by_day.get(d["day"], ""), d) for d in days)}
+    return plan
 
 
 def warnings(days: list[Doc]) -> list[Doc]:

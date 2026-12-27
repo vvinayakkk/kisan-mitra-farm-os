@@ -1,0 +1,98 @@
+.wx-scene { position: relative; overflow: hidden; border-radius: 28px; color: #22302a; }
+.wx-scene.dark { color: #fff; }
+.wx-scene > svg { display: block; touch-action: pan-y; cursor: grab; user-select: none; }
+.wx-scene > svg:active { cursor: grabbing; }
+.wx-read { position: absolute; top: 18px; inset-inline: 20px 70px; display: grid; pointer-events: none; }
+.wx-read span { font-size: 13.5px; font-weight: 600; }
+.wx-read b { font-size: 62px; font-weight: 700; line-height: 1.02; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.wx-read em { font-style: normal; font-size: 14px; font-weight: 550; }
+.wx-facts { position: absolute; inset-inline: 10px; bottom: 10px; display: flex; justify-content: space-around; gap: 4px; color: #fff; pointer-events: none; }
+.wx-facts span { flex: 1; display: grid; justify-items: center; font-size: 11.5px; line-height: 1.3; color: #e0ead8; text-align: center; }
+.wx-facts b { display: flex; align-items: center; gap: 5px; font-size: 14.5px; color: #fff; white-space: nowrap; }
+.wx-hint { position: absolute; top: 254px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 7px 14px; border-radius: 99px; background: rgba(255, 255, 255, .94); color: var(--forest); font-size: 13px; font-weight: 600; pointer-events: none; }
+.wx-tools { position: absolute; top: 16px; inset-inline-end: 14px; display: grid; gap: 8px; }
+.wx-tools button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .9); color: var(--forest); }
+.wx-clouds { transition: opacity .5s; }
+.wx-stalk { transform: rotate(var(--bend)); transform-origin: 0 0; transform-box: view-box; animation: wx-sway var(--pace) ease-in-out infinite alternate; }
+.wx-tree { animation: wx-sway-tree 3s ease-in-out infinite alternate; }
+.wx-flap { animation: wx-flap 1.1s ease-in-out infinite alternate; }
+.wx-drift { animation: wx-drift 20s ease-in-out infinite alternate; }
+.wx-pull { animation: wx-pull 1.2s ease-in-out infinite alternate; }
+.wx-rain path { animation: wx-fall .85s linear infinite; }
+.wx-bolt { animation: wx-bolt 3.4s infinite; }
+@keyframes wx-sway { from { transform: rotate(calc(var(--bend) * .55 - 1.5deg)); } to { transform: rotate(calc(var(--bend) * 1.12 + 1.5deg)); } }
+@keyframes wx-sway-tree { to { transform: rotate(2.5deg); } }
+@keyframes wx-flap { to { transform: rotate(5deg) scaleY(.86); } }
+@keyframes wx-drift { to { transform: translateX(16px); } }
+@keyframes wx-pull { from { opacity: .35; } to { opacity: 1; transform: scale(1.12); } }
+@keyframes wx-fall { from { transform: translate(4px, -26px); opacity: 0; } 20% { opacity: 1; } to { transform: translate(-6px, 60px); opacity: .1; } }
+@keyframes wx-bolt { 0%, 88%, 94% { opacity: 0; } 90%, 97% { opacity: 1; } }
+
+.wx-ribbon { position: relative; margin-top: 12px; }
+.wx-strip { position: relative; height: 84px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+.wx-strip svg { display: block; width: 100%; height: 100%; }
+.wx-strip i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: var(--forest); pointer-events: none; }
+.wx-strip i::after { content: ''; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; margin: -13px; border: 6px solid #fff; border-radius: 50%; background: var(--forest); box-shadow: 0 2px 8px rgba(30, 40, 20, .35); }
+.wx-strip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.wx-strip:focus-within { outline: 2px solid var(--sage); outline-offset: 2px; }
+.wx-high, .wx-low { position: absolute; right: 8px; padding: 0 4px; border-radius: 6px; background: rgba(255, 255, 255, .8); font-size: 11.5px; font-weight: 600; color: #8f5d13; pointer-events: none; }
+.wx-high { top: 5px; } .wx-low { top: 48px; }
+.wx-days-line { position: relative; height: 20px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.wx-days-line span { position: absolute; padding-left: 4px; white-space: nowrap; }
+.wx-sun { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.wx-warn { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border: 1px solid #ecd9a4; border-radius: 18px; background: #fdf7e6; }
+.wx-warn b, .wx-warn small { display: block; } .wx-warn b { font-size: 14.5px; }
+.wx-tabs { margin: 22px 0 14px; }
+.wx-lead { margin-bottom: 12px; font-size: 14px; color: var(--muted); } .wx-lead.strong { margin: 14px 2px; font-size: 16px; font-weight: 600; color: var(--ink); }
+
+.wx-grid { display: grid; grid-template-columns: 94px repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.wx-grid > small { text-align: center; font-size: 11.5px !important; } .wx-grid > small.on { color: var(--ink); font-weight: 700; }
+.wx-job { display: flex; align-items: center; gap: 7px; min-height: 42px; padding-inline: 2px 4px; border-radius: 12px; font-size: 12px; font-weight: 550; line-height: 1.15; text-align: start; color: var(--muted); }
+.wx-job svg { flex: none; } .wx-job span { min-width: 0; overflow-wrap: anywhere; } .wx-job.on { color: var(--forest); font-weight: 700; }
+.wx-cell { display: grid; place-items: center; height: 42px; border: 2px solid transparent; border-radius: 12px; background: var(--sand); color: #7d776a; }
+.wx-cell.good { background: var(--sage); color: #fff; } .wx-cell.wet { background: #a9cbdd; color: #1f5676; } .wx-cell.poor { background: #f3dfa9; color: #7a5a10; } .wx-cell.off { background: var(--sand); color: #8b8576; }
+.wx-cell.on { border-color: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+.wx-slot { display: grid; gap: 12px; margin-top: 14px; } .wx-slot .verdict { margin: 0; border: 0; padding: 0; background: none; }
+.wx-slot .btn { width: 100%; }
+.wx-line small { text-align: end; } .wx-line b { font-size: 13.5px; }
+.wx-hours { display: flex; gap: 2px; padding-bottom: 18px; }
+.wx-hours button { position: relative; flex: 1; height: 46px; min-width: 0; padding: 0; }
+.wx-hours i { display: block; height: 100%; border-radius: 6px; background: var(--sand); transition: transform .15s; }
+.wx-hours .good i { background: var(--sage); } .wx-hours .wet i { background: #a9cbdd; } .wx-hours .poor i { background: #f3dfa9; }
+.wx-hours .on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); transform: scaleY(1.06); }
+.wx-hours .on { z-index: 1; }
+.wx-hours small { position: absolute; top: 50px; left: 0; font-size: 11px !important; white-space: nowrap; }
+.wx-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.wx-key span { display: flex; align-items: center; gap: 6px; } .wx-key i { width: 13px; height: 13px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line); }
+.wx-key .good i { background: var(--sage); } .wx-key .wet i { background: #a9cbdd; } .wx-key .poor i { background: #f3dfa9; }
+.wx-next { display: block; min-height: 40px; color: var(--forest); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.wx-added { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 4px 6px; border-radius: 14px; background: var(--mist); }
+.wx-added button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 10px; font-size: 13.5px; font-weight: 600; color: var(--forest); }
+
+.wx-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wx-cols button { display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 1.5px solid transparent; border-radius: 18px; }
+.wx-cols button.on { border-color: var(--sage); background: #fff; }
+.wx-cols small { font-size: 12px !important; white-space: nowrap; } .wx-cols b { font-size: 15px; font-variant-numeric: tabular-nums; } .wx-cols em { font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: -7px; }
+.wx-tube { position: relative; width: 14px; height: 120px; border-radius: 99px; background: #eceae2; overflow: hidden; }
+.wx-tube i { position: absolute; left: 0; right: 0; border-radius: 99px; background: linear-gradient(#dd8a43, #edc66d 55%, #8bb7cc); transition: top .35s, bottom .35s; }
+.wx-cols.rain .wx-tube i, .wx-cols.drink .wx-tube i { background: #5b9bbf; } .wx-cols.wind .wx-tube i { background: #8aa39a; }
+.wx-day { margin-top: 12px; } .wx-day p { margin: 2px 0 10px; font-size: 14px; color: var(--muted); }
+.wx-soil { display: flex; gap: 12px; align-items: flex-start; margin: 16px 2px 8px; color: var(--sage); } .wx-soil svg { flex: none; margin-top: 2px; } .wx-soil b, .wx-soil small { display: block; } .wx-soil b { font-size: 14px; color: var(--ink); }
+
+.wx-field { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(#dbe9ee, #f4f3ea 85%); }
+.wx-field svg { display: block; width: 100%; max-height: 340px; }
+.wx-fall { position: absolute; top: 14px; inset-inline-start: 18px; max-width: 46%; } .wx-fall b { display: block; font-size: 21px; line-height: 1.15; } .wx-fall small { display: block; margin-top: 2px; }
+.wx-need { position: absolute; inset-inline-end: 8px; width: 88px; padding: 5px 8px; border-radius: 12px; background: rgba(255, 255, 255, .92); transform: translateY(-50%); font-size: 11.5px; line-height: 1.25; color: #93402f; } .wx-need b { display: block; font-size: 15px; }
+.wx-water { transition: y .3s, height .3s; }
+.wx-tankers { margin: 8px 0 14px; } .wx-tankers div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #2e759f; } .wx-tankers p { margin-top: 6px; font-size: 14px; }
+.wx-advice { display: grid; gap: 10px; margin-top: 14px; } .wx-advice h3 { font-size: 16px; font-weight: 650; } .wx-advice .verdict { margin: 0; }
+.wx-wet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+@media (min-width: 960px) {
+  .wx-plan { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 28px; align-items: start; } .wx-plan .wx-lead, .wx-plan .wx-key { grid-column: 1; } .wx-plan .wx-slot { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+  .wx-grid { grid-template-columns: 140px repeat(7, minmax(0, 1fr)); } .wx-cell { height: 48px; } .wx-job { font-size: 14px; }
+  .wx-land { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4px 28px; align-items: start; } .wx-land .wx-field { grid-row: 1 / span 4; } .wx-land > .tiny { grid-column: 1 / -1; }
+  .wx-week .wx-cols { max-width: 760px; } .wx-tabs .tabs { max-width: 560px; } .wx-week .tabs { max-width: 480px; }
+}
+@media (prefers-reduced-motion: reduce) { .wx-stalk, .wx-tree, .wx-flap, .wx-drift, .wx-pull, .wx-rain path, .wx-bolt { animation: none; } .wx-water, .wx-tube i { transition: none; } }
+.wx .verdict.warn { margin-top: 0; background: #fff; } .wx .verdict.warn .verdict-icon { flex: none; }
+.wx-land > .tiny { margin-top: 10px; }
