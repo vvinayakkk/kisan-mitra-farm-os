@@ -39,14 +39,33 @@ function useAside(page: string) {
   return aside
 }
 
+/** Slides away while the page is read downwards, back on the way up and at the very end. */
+function useAway(page: string) {
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    setAway(false)
+    let last = window.scrollY
+    const look = () => {
+      const now = window.scrollY
+      if (Math.abs(now - last) < 8) return
+      setAway(now > last && now > 40 && now + window.innerHeight < document.documentElement.scrollHeight - 40)
+      last = now
+    }
+    window.addEventListener('scroll', look, { passive: true })
+    return () => window.removeEventListener('scroll', look)
+  }, [page])
+  return away
+}
+
 export function MiniVoice({ docked = false, arriving = false }: { docked?: boolean; arriving?: boolean }) {
   const { t, show, overlay, place } = useApp()
   const { phase, level, items, end, tap, active } = useVoice()
   const small = useAside(place.route)
+  const away = useAway(place.route)
   if (docked ? !active : overlay) return null
   if (!active && place.route === 'forms' && place.view) return null
   if (!active) return (
-    <button className={`voice-fab ${arriving ? 'arriving' : small ? 'small' : ''}`} data-tour="voice-fab" aria-label={t.askMitra} onClick={() => { haptic.press(); tap() }}>
+    <button className={`voice-fab ${arriving ? 'arriving' : small ? 'small' : ''} ${away && !arriving ? 'away' : ''}`} data-tour="voice-fab" aria-label={t.askMitra} onClick={() => { haptic.press(); tap() }}>
       <span className="fab-orb"><Orb size={44} /></span>
       <span className="fab-text"><span className="fab-title">{t.askMitra}</span><span className="fab-hint">{t.fabHint}</span></span>
       <span className="fab-mic"><Mic size={19} /></span>

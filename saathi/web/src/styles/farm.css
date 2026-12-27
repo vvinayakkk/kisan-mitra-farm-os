@@ -173,7 +173,7 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 .marker-tools button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.95); }
 .marker-foot { position: absolute; left: 14px; right: 14px; bottom: calc(26px + var(--safe-bottom)); z-index: 2; display: flex; gap: 8px; }
 .marker-foot .btn:disabled { opacity: 1; background: #b9c5b1; color: #37442f; }
-.corner { display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: var(--sage); color: #fff; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.corner { display: grid !important; place-items: center; border: 3px solid #fff; border-radius: 50%; background: var(--sage); color: #fff; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
 .here { border: 3px solid #fff; border-radius: 50%; background: #3d8bd4; box-shadow: 0 0 0 8px rgba(61, 139, 212, 0.25); }
 .leaflet-control-attribution { font-size: 9px !important; }
 .reveal { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
@@ -503,3 +503,8 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 body:has(.marker) .voice-fab.arriving, body:has(.marker) .mini-voice.on-top { top: calc(env(safe-area-inset-top) + 88px); }
 .arrival:has(.arrival-words) ~ .voice-fab { display: none; }
 .page:has(~ .voice-fab.arriving), .page:has(~ .mini-voice.on-top) { padding-top: calc(env(safe-area-inset-top) + 84px); }
+.home-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; margin-top: 8px; }
+.home-tools button { display: grid; justify-items: center; align-content: start; gap: 7px; font-size: 12.5px; font-weight: 550; line-height: 1.25; text-align: center; }
+.home-tools span { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid var(--sage); border-radius: 50%; background: #fff; color: var(--forest); }
+.voice-fab { transition: transform .25s, opacity .25s; }
+.voice-fab.away { transform: translateY(120px); opacity: 0; pointer-events: none; }

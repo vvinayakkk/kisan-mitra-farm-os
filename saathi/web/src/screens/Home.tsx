@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Wordmark } from '../components/Brand'
 import { DayAhead } from '../components/DayAhead'
 import { Farm3D, plotOf } from '../components/Farm3D'
+import { FEATURES } from '../components/FeatureHub'
 import { dayMoves, useMoves } from '../components/friends'
 import { Orb } from '../components/Orb'
 import { api } from '../lib/api'
@@ -27,6 +28,8 @@ export function TaskRow({ task }: { task: Task }) {
     {task.day <= today && <button className="link" onClick={() => void step('later')}>{t.tomorrow}</button>}
   </div>
 }
+
+const TOOLS = FEATURES.filter(([id]) => ['market', 'doctor', 'schemes', 'exchange', 'crops', 'money', 'forms', 'tools'].includes(id))
 
 export function Home() {
   const { t, tr, home, profile, go, show, cropName, crops } = useApp()
@@ -78,6 +81,7 @@ export function Home() {
             {field && heavy ? <Farm3D still label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, plots: plotOf(info, growing ? growing.age / growing.days : 0.5), sky: sky?.now.sky, hour }} /> : <span className="farm3d" />}
             <span className="home-farm-name"><MapPinned size={18} /><span className="grow"><b>{field ? tr(field.name) : t.addLand}</b><small>{field ? [fmt(t.acres, { n: field.acres }), growing && `${cropName(growing.crop)} ${fmt(t.dayN, { n: Math.max(0, growing.age) })}`].filter(Boolean).join(' · ') : t.addLandNote}</small></span><ArrowRight size={18} /></span>
           </button>
+          <nav className="home-tools" aria-label={t.featureTitle}>{TOOLS.map(([id, Icon, title]) => <button type="button" key={id} onClick={() => go(id)}><span><Icon size={21} aria-hidden /></span>{t[title]}</button>)}</nav>
         </div>
       </div>
     </main>
