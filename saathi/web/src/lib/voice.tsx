@@ -120,7 +120,10 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       app.go(route, { crop: action.crop, view: action.view })
     } else if (action.type === 'open_camera') app.go('doctor', { view: 'camera' })
     else if (action.type === 'language' && action.language) app.setLanguage(action.language)
-    else if (action.type === 'friend' && isFriend(action.friend)) app.setFriend(action.friend)
+    else if (action.type === 'friend' && isFriend(action.friend)) {
+      app.setFriend(action.friend)
+      if (action.scarf !== undefined) app.setScarf(action.scarf)
+    }
     else if (action.type === 'profile' && action.profile) app.setProfile(action.profile)
     else if (action.type === 'tour') {
       app.go('home')

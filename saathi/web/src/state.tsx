@@ -2,13 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, forget, setToken, useData } from './lib/api'
 import { english, fmt, loadStrings, loadWords, type Strings } from './lib/i18n'
 import { signOutPhone } from './lib/phoneAuth'
-import { isFriend, type Friend } from './components/friends'
+import { isFriend, usualScarf, type Friend } from './components/friends'
 import { read, write } from './lib/storage'
 import type { AppConfig, CropInfo, Home, Profile } from './lib/types'
 
 export type Route =
   | 'home' | 'market' | 'price' | 'land' | 'mark' | 'crops' | 'calendar' | 'diary' | 'money' | 'weather' | 'doctor' | 'schemes' | 'forms'
-  | 'exchange' | 'alerts' | 'tools' | 'profile'
+  | 'exchange' | 'alerts' | 'tools' | 'profile' | 'play'
 export type Overlay = 'voice' | 'chat' | null
 export interface Place { route: Route; crop?: string; view?: string }
 
@@ -19,6 +19,8 @@ interface App {
   setLanguage: (code: string) => void
   friend: Friend
   setFriend: (friend: Friend) => void
+  scarf: boolean
+  setScarf: (scarf: boolean) => void
   /** The second character stays a secret until the farmer finds it. */
   foundFriends: boolean
   config: AppConfig | null
@@ -97,6 +99,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saved = profile?.friend
   const foundFriends = isFriend(saved)
   const friend = foundFriends ? saved : look
+  const scarf = profile?.scarf ?? usualScarf(friend)
+  const setScarf = useCallback((next: boolean) => {
+    setProfileState((old) => old && { ...old, scarf: next })
+    if (read('km.token', null)) void api.patchMe({ scarf: next }).then(setProfile).catch(() => undefined)
+  }, [])
   const setFriend = useCallback((next: Friend) => {
     setLook(next)
     write('km.friend', next)
@@ -164,9 +171,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const tr = useCallback((text: string | undefined | null) => (text ? words[text] ?? text : ''), [words])
 
   const value = useMemo<App>(() => ({
-    t, tr, language, setLanguage, friend, setFriend, foundFriends, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
+    t, tr, language, setLanguage, friend, setFriend, scarf, setScarf, foundFriends, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
     place, go, back, overlay, show, toast, message, touring, setTouring,
-  }), [t, tr, language, setLanguage, friend, setFriend, foundFriends, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
+  }), [t, tr, language, setLanguage, friend, setFriend, scarf, setScarf, foundFriends, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

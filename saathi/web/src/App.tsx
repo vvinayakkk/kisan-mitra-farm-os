@@ -25,9 +25,10 @@ import { Weather } from './screens/Weather'
 import { useApp, type Route } from './state'
 
 const Arrival = lazy(() => import('./screens/Arrival').then((module) => ({ default: module.Arrival })))
-const SCREENS: Record<Route, () => React.ReactNode> = {
+const Playground = lazy(() => import('./screens/Playground'))
+const SCREENS: Record<Route, React.ComponentType> = {
   home: Home, market: Market, price: Price, land: Land, mark: Mark, crops: Crops, calendar: Calendar, diary: Diary, money: Money, weather: Weather,
-  doctor: Doctor, schemes: Schemes, forms: Forms, exchange: Exchange, alerts: Alerts, tools: Tools, profile: Profile,
+  doctor: Doctor, schemes: Schemes, forms: Forms, exchange: Exchange, alerts: Alerts, tools: Tools, profile: Profile, play: Playground,
 }
 
 export function App() {
@@ -71,7 +72,7 @@ function Shell({ welcome }: { welcome: boolean }) {
   return (
     <div className="shell farm-shell"><div className={`frame ${place.route === 'home' ? 'frame-landing' : ''}`}>
       {!bare && place.route !== 'home' && <Sidebar />}
-      <div className="content"><Screen key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`} /></div></div>
+      <div className="content"><Suspense fallback={null}><Screen key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`} /></Suspense></div></div>
       {(active || place.route !== 'home') && <MiniVoice arriving={bare} />}
       {overlay === 'voice' && <Voice />}
       {overlay === 'chat' && <Chat />}
