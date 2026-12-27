@@ -517,14 +517,27 @@ class Turn:
         unique = [a for a in unique if a != BARE]
         if any(a.get("type") in SAVES | {"post_listing"} for a in unique):
             unique = [a for a in unique if a.get("type") != "use_screen"]
+        if has("sell", ctx.said) and has("where", ctx.said):
+            unique = [
+                {"type": "sell_advice", "crop": crops.resolve(str(a.get("item"))), "quantity": a.get("quantity")}
+                if a["type"] == "post_listing" and crops.resolve(str(a.get("item"))) else a
+                for a in unique
+            ]  # fmt: skip
         names = {action.get("type") for action in unique}
         forced = [action for action in instant.rescue(ctx.said) if action["type"] in FORCED]
         if names & {"post_listing", "add_money", "price_alert", "remove", "whatsapp"}:
             forced = [action for action in forced if action["type"] != "show_price"]
         unique = [*unique, *(action for action in forced if action["type"] not in names)]
-        if has("sick", ctx.said) and (crops.mentioned(ctx.said) or ctx.main_crop) and names <= {"show_visual", "ask"}:
-            unique = [{"type": "check_symptoms", "problem": ctx.said}]
-            names = {"check_symptoms"}
+        if (
+            has("sick", ctx.said)
+            and (crops.mentioned(ctx.said) or ctx.main_crop)
+            and not names & {"open_camera", "remove"}
+        ):
+            seen = next(
+                (a for a in unique if a["type"] == "check_symptoms"), {"type": "check_symptoms", "problem": ctx.said}
+            )
+            unique = [*(a for a in unique if a["type"] in SAVES), seen]
+            names = {a["type"] for a in unique}
         need = any(action.get("type") in tools.LOOKUPS | TOLD and action.get("type") not in known for action in unique)
         need = need or (len(names) > 0 and len(unique) > 1 and names <= SAVES)
         first = next(
