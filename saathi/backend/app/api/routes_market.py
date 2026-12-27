@@ -1,4 +1,5 @@
 import asyncio
+from statistics import median
 
 from fastapi import APIRouter, HTTPException
 
@@ -52,6 +53,12 @@ async def quotes(
     if crop not in crops.BY_ID:
         raise HTTPException(404, "Crop not found")
     rate = float(user.get("transport_rate") or TRUCK_RATE)
-    return c.market.quotes(
-        crop, near=_here(user), state=state, place=q, sort=sort, limit=60, days=min(max(days, 1), 45), rate=rate
-    )
+    days = min(max(days, 1), 45)
+    rows = c.market.quotes(crop, near=_here(user), state=state, place=q, sort=sort, limit=60, days=days, rate=rate)
+    return flag_odd(rows, c.market.quotes(crop, near=_here(user), state=state, limit=60, days=days))
+
+
+def flag_odd(rows: list[Doc], around: list[Doc]) -> list[Doc]:
+    """Marks a price far from what the mandis around are paying, with the same limits as the best mandi pick."""
+    middle = median(row["modal"] for row in around) if len(around) > 3 else 0
+    return [{**row, "odd": bool(middle) and not middle / 1.6 <= row["modal"] <= middle * 1.6} for row in rows]

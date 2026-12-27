@@ -104,7 +104,7 @@ export async function act(steps: Step[]): Promise<string> {
     node.scrollIntoView({ block: 'center', behavior: 'instant' })
     node.classList.add('voice-press')
     await pause(220)
-    if (step.value === undefined) node.click()
+    if (step.value === undefined) node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     const ok = step.value === undefined || put(node, step.value)
     done.push(ok ? (step.value === undefined ? `pressed ${label} (${step.id})` : `set ${label} to ${step.value}`) : `${label} has no option ${step.value}`)
     window.setTimeout(() => node.classList.remove('voice-press'), 500)
