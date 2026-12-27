@@ -6,12 +6,12 @@ import type { PricePoint } from '../lib/types'
 const UP = '#3F7D3A'
 const DOWN = '#C4614E'
 
-export function Spark({ values, width = 76, height = 30 }: { values: number[]; width?: number; height?: number }) {
+export function Spark({ values, up, width = 76, height = 30 }: { values: number[]; up?: boolean; width?: number; height?: number }) {
   if (values.length < 2) return <span style={{ width, height }} />
   const low = Math.min(...values)
   const range = Math.max(...values) - low || 1
   const points = values.map((value, i) => `${((i / (values.length - 1)) * width).toFixed(1)},${(height - 3 - ((value - low) / range) * (height - 6)).toFixed(1)}`)
-  const color = values.at(-1)! >= values[0] ? UP : DOWN
+  const color = up ?? values.at(-1)! >= values[0] ? UP : DOWN
   return (
     <svg width={width} height={height} aria-hidden="true" className="spark">
       <polygon points={`0,${height} ${points.join(' ')} ${width},${height}`} fill={color} opacity="0.1" />

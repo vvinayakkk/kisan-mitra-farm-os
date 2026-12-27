@@ -20,7 +20,7 @@ export function DayAhead() {
     <Sheet open={open} onClose={() => setOpen(false)} label={t.aheadTitle}>
       <h2 className="subtitle">{t.aheadTitle}</h2>
       {task ? row(AlarmClock, { route: 'calendar' }, tr(task.title), [dayText(task.day, language), task.time && clock(task.time, language), task.crop && cropName(task.crop)].filter(Boolean).join(' · ')) : row(AlarmClock, { route: 'calendar' }, t.noWork)}
-      {price && row(BarChart3, { route: 'price', crop: price.crop }, `${cropName(price.crop)} ${rupee(price.near?.modal ?? price.price)}`, price.near ? mandi(price.near.name) : t.stateMiddle)}
+      {price && row(BarChart3, { route: 'price', crop: price.crop }, `${cropName(price.crop)} ${rupee(price.near?.modal ?? price.price)} / ${tr('quintal')}`, price.near ? mandi(price.near.name) : t.stateMiddle)}
       {sky && row(CloudSun, { route: 'weather' }, `${Math.round(sky.now.temp)}° · ${t[`sky_${sky.now.sky}` as 'sky_clear']}`, sky.warnings[0] ? t[`warn_${sky.warnings[0].kind}` as 'warn_heat'] : `${t.rainToday} ${sky.days[0].rain} mm`)}
       {crop && row(Sprout, { route: 'crops' }, cropName(crop.crop), fmt(t.dayOf, { day: Math.max(0, crop.age), days: crop.days }))}
     </Sheet>

@@ -48,4 +48,4 @@ export const addDays = (day: string, count: number) => {
   return iso(value)
 }
 export const gap = (from: string, to: string) => Math.round((date(to).getTime() - date(from).getTime()) / 864e5)
-export const mandi = (name: string) => name.replace(/\bAPMC\b/g, '').replace(/\(/g, ' (').replace(/\s+/g, ' ').trim() || name
+export const mandi = (name: string) => name.replace(/Nasik/, 'Nashik').replace(/\bAPMC\b/g, '').replace(/\(/g, ' (').replace(/\s+/g, ' ').trim() || name

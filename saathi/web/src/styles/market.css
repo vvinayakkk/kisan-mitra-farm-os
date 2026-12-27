@@ -230,3 +230,4 @@
   .mk-choice { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .mk-wave, .mk-float button, .mk-road { animation: none; } }
+.mk-lane-head small { margin-inline-start: 6px; font-weight: 400; color: var(--muted); }

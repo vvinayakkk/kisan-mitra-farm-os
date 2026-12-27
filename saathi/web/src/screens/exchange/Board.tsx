@@ -71,7 +71,7 @@ export function Exchange() {
   }
   const answer = (offer: Offer, yes: boolean) => void attempt(() => api.post(`/offers/${offer.id}/${yes ? 'accept' : 'decline'}`), yes ? t.offerAccepted : t.saved)
   const start = (value: Partial<Draft> = {}) => { setTarget(null); setDraft({ ...START, ...(value.kind ? ofKind(value.kind) : {}), ...value }) }
-  const pick = (id: string) => { setPicked(id); setHint(false); write('km.ex_hint', true) }
+  const pick = (id: string) => { setPicked(id); setHint(false); write('km.ex_hint', true); window.setTimeout(() => peek.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60) }
   const open = (id: string) => { const row = others.find((item) => item.id === id); if (!row) return; setTab('near'); if (kind !== 'all' && row.kind !== kind) setKind('all'); if (!wanted.includes(row)) setQuery(''); if (row.km && row.km > reach) setReach(Math.min(150, Math.ceil(row.km))); pick(id); window.setTimeout(() => peek.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 80) }
   const ask = (row: Row) => start({ kind: row.kind === 'sell' ? 'buy' : row.kind === 'buy' ? 'sell' : row.kind as Kind, item: row.item, unit: row.per || row.unit || 'quintal', want: row.want ?? '', quantity: row.qty ?? 0, note: TRADE.includes(row.kind as Kind) ? '' : t.ex_need })
   const isSaved = (id: string) => saved.some((row) => row.key === id)

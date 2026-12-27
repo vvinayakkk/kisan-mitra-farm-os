@@ -60,7 +60,7 @@ export function Market() {
           <div className="board">{sorted.slice(0, count).map((row) => <button key={row.crop} onClick={() => go('price', { crop: row.crop })}>
             <Glyph of={cropArt(row.crop)} />
             <span className="grow"><b>{cropName(row.crop)}</b><small>{row.near ? `${mandi(row.near.name)}${row.near.km !== undefined ? ` · ${fmt(t.kmAway, { km: Math.round(row.near.km) })}` : ''}` : t.stateMiddle}</small></span>
-            <Spark values={row.near && row.near.spark.length > 3 ? row.near.spark : row.spark} />
+            <Spark values={row.near && row.near.spark.length > 3 ? row.near.spark : row.spark} up={weekOf(row) >= 0} />
             <span className="mandi-price"><b>{rupee(priceOf(row))}</b><Change value={weekOf(row)} /></span>
           </button>)}</div>
           {!sorted.length && <p className="soft-line">{t.nothingFound}</p>}
