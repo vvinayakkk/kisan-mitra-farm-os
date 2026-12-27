@@ -19,6 +19,8 @@ interface App {
   setLanguage: (code: string) => void
   friend: Friend
   setFriend: (friend: Friend) => void
+  face: string | null
+  setFace: (picture: string) => boolean
   config: AppConfig | null
   profile: Profile | null
   setProfile: (profile: Profile) => void
@@ -58,6 +60,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<Profile | null>(() => read('km.profile', null))
   const [language, setLanguageState] = useState<string>(() => read('km.language', null) ?? deviceLanguage())
   const [look, setLook] = useState<Friend>(() => { const kept = read<unknown>('km.friend', null); return isFriend(kept) ? kept : 'mitra' })
+  const [face, setFaceState] = useState<string | null>(() => read('km.face', null))
   const [t, setStrings] = useState<Strings>(english)
   const [words, setWords] = useState<Record<string, string>>({})
   const [place, setPlace] = useState<Place>({ route: 'home' })
@@ -93,7 +96,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [setProfile])
 
   const saved = profile?.friend
-  const friend = isFriend(saved) ? saved : look
+  const wanted = isFriend(saved) ? saved : look
+  const friend = wanted === 'own' && !face ? 'mitra' : wanted
   const setFriend = useCallback((next: Friend) => {
     setLook(next)
     write('km.friend', next)
@@ -101,7 +105,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (read('km.token', null)) void api.patchMe({ friend: next }).then(setProfile).catch(() => undefined)
   }, [setProfile])
 
+  const setFace = useCallback((picture: string) => {
+    write('km.face', picture)
+    if (read('km.face', null) !== picture) return false
+    setFaceState(picture)
+    setFriend('own')
+    return true
+  }, [setFriend])
+
   const signOut = useCallback(() => {
+    write('km.face', null)
+    setFaceState(null)
     signOutPhone(config?.firebase ?? null)
     setToken(null)
     setTokenState(null)
@@ -159,9 +173,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const tr = useCallback((text: string | undefined | null) => (text ? words[text] ?? text : ''), [words])
 
   const value = useMemo<App>(() => ({
-    t, tr, language, setLanguage, friend, setFriend, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
+    t, tr, language, setLanguage, friend, setFriend, face, setFace, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
     place, go, back, overlay, show, toast, message, touring, setTouring,
-  }), [t, tr, language, setLanguage, friend, setFriend, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
+  }), [t, tr, language, setLanguage, friend, setFriend, face, setFace, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

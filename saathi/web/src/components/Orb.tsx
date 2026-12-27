@@ -13,7 +13,8 @@ interface Props {
 }
 
 export function Orb({ size = 200, level = 0, speaking = false, still = false, label = 'Mitra', friend }: Props) {
-  const own = useApp().friend
+  const { friend: chosen, face } = useApp()
+  const look = friend ?? chosen
   const id = useId().replace(/:/g, '')
   const halo = 1 + Math.min(level, 1) * 0.08
   return (
@@ -40,7 +41,10 @@ export function Orb({ size = 200, level = 0, speaking = false, still = false, la
         opacity="0.07"
         style={{ transform: `scale(${halo})`, transformOrigin: '100px 100px' }}
       />
-      <g className="orb-body">{BODIES[friend ?? own](id)}</g>
+      <g className="orb-body">{look !== 'own' ? BODIES[look](id) : <>
+        <clipPath id={`${id}c`}><circle cx="100" cy="100" r="88" /></clipPath>
+        <image className="orb-own" href={face ?? undefined} x="12" y="12" width="176" height="176" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}c)`} />
+      </>}</g>
     </svg>
   )
 }

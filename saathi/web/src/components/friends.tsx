@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 
 export const FRIENDS = ['mitra', 'kapas', 'chip', 'nandi', 'mithu', 'udan', 'tara', 'gajju'] as const
-export type Friend = (typeof FRIENDS)[number]
-export const isFriend = (value: unknown): value is Friend => FRIENDS.includes(value as Friend)
+type Drawn = (typeof FRIENDS)[number]
+/** 'own' is a picture the farmer picked; it stays on this phone. */
+export type Friend = Drawn | 'own'
+export const isFriend = (value: unknown): value is Friend => value === 'own' || FRIENDS.includes(value as Drawn)
 
 const INK = '#354536'
 
@@ -51,7 +53,7 @@ const CURLS = fluff(60, 15, 12, 0.2)
 
 type Draw = (id: string) => ReactNode
 
-export const BODIES: Record<Friend, Draw> = {
+export const BODIES: Record<Drawn, Draw> = {
   mitra: (id) => <>
     <defs><Skin id={`${id}a`} stops={['#F5FFE9', '#CBDDB6', '#8CA882']} /></defs>
     <path d="M100 18 C100 6 101 -2 104 -10" stroke="#5F8352" strokeWidth="4" fill="none" strokeLinecap="round" />

@@ -41,6 +41,18 @@
   }
 }
 
+.orb.speaking .orb-own {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nod 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes nod {
+  to {
+    transform: scale(1.04);
+  }
+}
+
 @keyframes talk {
   to {
     transform: scaleY(1.9);
