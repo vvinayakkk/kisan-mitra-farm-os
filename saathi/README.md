@@ -22,6 +22,7 @@ accounts, diary, crop plans, scheme forms, disease checks and offers to other fa
 | Data | Source | Freshness |
 |---|---|---|
 | Mandi prices | AGMARKNET through data.gov.in | Archive of 402 days in the image, refreshed from the API while running |
+| Mandi towns | GeoNames (CC BY 4.0) | Placed by `backend/scripts/locate_mandis.py` |
 | Weather | Open-Meteo | Fetched when asked |
 | Satellite picture | Esri World Imagery | Provider's latest |
 | Soil | ISRIC SoilGrids (250 m estimate) | Static |
