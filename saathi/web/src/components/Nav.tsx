@@ -2,6 +2,7 @@ import { House, MessageCircle, Mic, PencilLine, PhoneOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { haptic } from '../lib/haptics'
 import { useVoice } from '../lib/voice'
+import { read, write } from '../lib/storage'
 import { useApp } from '../state'
 import { Wordmark } from './Brand'
 import { FEATURES } from './FeatureHub'
@@ -22,9 +23,13 @@ export function Sidebar() {
 }
 
 /** Opens wide for a moment on each page, then steps aside so it never covers a control. */
+/** The full button shows on the first few pages only; after that the face alone, so it never covers the page. */
 function useAside(page: string) {
-  const [aside, setAside] = useState(false)
+  const [aside, setAside] = useState(() => read('km.fabSeen', 0) > 2)
   useEffect(() => {
+    const seen = read('km.fabSeen', 0)
+    if (seen > 2) { setAside(true); return }
+    write('km.fabSeen', seen + 1)
     setAside(false)
     const tuck = () => setAside(true)
     const timer = window.setTimeout(tuck, page === 'home' ? 6000 : 2200)
