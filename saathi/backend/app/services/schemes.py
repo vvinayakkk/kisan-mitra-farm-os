@@ -16,6 +16,36 @@ SCHEMES: list[Doc] = _load("schemes.json", [])  # type: ignore[assignment]
 CONTACTS: list[Doc] = _load("contacts.json", {"helplines": []})["helplines"]  # type: ignore[index]
 BY_ID = {scheme["id"]: scheme for scheme in SCHEMES}
 
+QUESTIONS = (
+    "owner", "tenant", "tax", "small", "young", "bank", "water", "fruit", "cattle", "fish", "natural", "group", "shg",
+    "store", "millet",
+)  # fmt: skip
+OFFICE = "?"
+"""What each eligibility line asks of the farmer, in the order the lines are written. "a|b" is either, "a&b" is both,
+"!a" is a no, "" is open to every farmer and OFFICE is something only the office can say."""
+ASKS: dict[str, list[str]] = {
+    "pm-kisan": ["owner", "!tax"], "pmfby": [OFFICE, ""], "kcc": ["owner|tenant", ""], "pm-kusum": ["", OFFICE],
+    "soil-health-card": [""], "pmksy-pdmc": ["water"], "smam": [""], "enam": [OFFICE], "aif": [""],
+    "pm-kmy": ["young", "small"], "nfsm-seed": [OFFICE], "midh": ["fruit"], "nmnf": ["natural"], "pkvy": ["natural"],
+    "gokul-mission": ["cattle"], "nlm": [""], "pmmsy": ["fish"], "rkvy": [OFFICE], "fpo-10k": ["group"],
+    "enwr": ["store"], "pm-aasha": [OFFICE, OFFICE], "namo-drone-didi": ["shg"], "beekeeping": [""],
+    "pm-ddky": [OFFICE], "mh-namo-shetkari": ["owner&!tax", "bank"], "tg-rythu-bharosa": ["owner|tenant", ""],
+    "ap-annadata-sukhibhava": [OFFICE], "od-cm-kisan": ["small"], "wb-krishak-bandhu": ["owner|tenant"],
+    "gj-ikhedut": [OFFICE], "mp-kisan-kalyan": ["owner&!tax"], "ka-raitha-siri": ["millet"],
+    "tn-solar-pumpset": ["water"], "hr-meri-fasal": [""],
+}  # fmt: skip
+"""Limits written in the benefit text that change a yearly total."""
+CASH_NOTES: dict[str, Doc] = {"nmnf": {"most_acres": 1}, "ap-annadata-sukhibhava": {"includes": "pm-kisan"}}
+
+
+def cash(scheme: Doc) -> Doc | None:
+    """The yearly cash of a scheme, only when its amount is one plain figure."""
+    found = re.fullmatch(r"₹([\d,]+) (per acre )?a year", scheme.get("amount") or "")
+    if not found:
+        return None
+    per = "acre" if found[2] else "farm"
+    return {"amount": int(found[1].replace(",", "")), "per": per, **CASH_NOTES.get(scheme["id"], {})}
+
 
 def check(scheme: Doc, user: Doc) -> Doc:
     """Compare a scheme's simple rules with the profile. Unknown answers are listed, never assumed."""
@@ -44,7 +74,8 @@ def check(scheme: Doc, user: Doc) -> Doc:
     if rules.get("crops"):
         compare("crops", lambda grown: not set(grown) & set(rules["crops"]))
     status = "no" if failed else "ask" if missing else "yes"
-    return {**scheme, "status": status, "missing": sorted(set(missing)), "failed": failed}
+    more = {"asks": ASKS.get(scheme["id"], []), "cash": cash(scheme)}
+    return {**scheme, **more, "status": status, "missing": sorted(set(missing)), "failed": failed}
 
 
 def listing(user: Doc, category: str = "", query: str = "") -> list[Doc]:

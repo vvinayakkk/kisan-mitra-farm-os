@@ -1,101 +1,110 @@
-import { Check, Droplets, FileText, IndianRupee, Leaf, Mic, Phone, Printer, Share2, ShieldCheck, Store, Tractor, type LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Ring } from '../components/Charts'
-import { Paper } from '../components/Paper'
-import { Sheet } from '../components/Sheet'
-import { Empty, Field, Loading, Page, ReadAloud, SearchBox, Section, Source } from '../components/Ui'
+import { ArrowLeftRight, Coins, FileText, FolderCheck, ListFilter, MapPin, Mic, Phone, Route as Road } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Tabs } from '../components/Kit'
+import { Empty, Loading, Page, SearchBox } from '../components/Ui'
 import { api, useData } from '../lib/api'
+import { rupee } from '../lib/format'
 import { openLink } from '../lib/native'
-import type { FormView, Json, Scheme } from '../lib/types'
-import '../styles/benefits.css'
+import type { Json } from '../lib/types'
 import { useVoice } from '../lib/voice'
 import { fmt, useApp } from '../state'
+import '../styles/schemes.css'
+import { useQuick } from './books/keep'
+import { Compare } from './schemes/Compare'
+import { fit, known, nextQuestions, yearly, type Answers, type Fit, type Plan, type State } from './schemes/fit'
+import { BRANCHES, dial, FORM_OF } from './schemes/kinds'
+import { SchemeRows } from './schemes/List'
+import { Papers, type Held } from './schemes/Papers'
+import { Quiz } from './schemes/Quiz'
+import { SchemeSheet } from './schemes/SchemeSheet'
+import { Claims, type Claim } from './schemes/Track'
+import { Fruit, Tree } from './schemes/Tree'
 
-const STAGES: [string, LucideIcon, string[]][] = [
-  ['stage_money', IndianRupee, ['income', 'pension']],
-  ['stage_risk', ShieldCheck, ['insurance', 'credit']],
-  ['stage_field', Droplets, ['irrigation', 'soil', 'seeds', 'organic']],
-  ['stage_machine', Tractor, ['machinery', 'infrastructure']],
-  ['stage_animals', Leaf, ['livestock', 'horticulture']],
-  ['stage_sell', Store, ['market']],
-]
-const FORM_OF: Record<string, string> = { 'pm-kisan': 'pm_kisan', pmfby: 'crop_loss', kcc: 'kcc', 'soil-health-card': 'soil_test', smam: 'machinery', 'pm-kusum': 'solar_pump' }
+export { Forms } from './schemes/Forms'
+
+const TABS = ['list', 'papers', 'applications', 'help'] as const
+type Tab = (typeof TABS)[number]
 
 export function Schemes() {
-  const { t, tr, place, go, profile, show } = useApp()
+  const { t, tr, place, go, profile, show, crops, setProfile } = useApp()
   const { begin } = useVoice()
-  const { data, error } = useData<{ rows: Scheme[]; helplines: Json[] }>('/schemes')
+  const { data, error } = useData<{ rows: Plan[]; helplines: Json[] }>('/schemes')
   const { data: forms } = useData<Json[]>('/forms')
+  const kept = useQuick<Answers>('answers')
+  const papers = useQuick<{ state: 'have' | 'need' }>('papers')
+  const claims = useQuick<Claim>('applications')
+  const [tab, setTab] = useState<Tab>('list')
   const [query, setQuery] = useState('')
-  const [open, setOpen] = useState<Scheme | null>(null)
-  useEffect(() => { const found = data?.rows.find((row) => row.id === place.view); if (found) setOpen(found) }, [data, place.view])
-  const rows = (data?.rows ?? []).filter((row) => `${row.name} ${tr(row.name)} ${row.benefit} ${tr(row.benefit)}`.toLowerCase().includes(query.trim().toLowerCase()))
-  const local = (data?.rows ?? []).filter((row) => row.level === 'state').length
-  return (
-    <Page eyebrow={profile?.state ? tr(profile.state) : undefined} title={t.schemesTitle}>
-      {data && <section className="benefits-hero"><span className="benefits-coin"><IndianRupee size={26} /></span><div><small>{t.schemesYouMayGet}</small><strong>{fmt(t.schemesCount, { n: data.rows.length })}</strong><p>{fmt(t.schemesSummary, { n: data.rows.length - local, m: local })}</p></div></section>}
-      <button type="button" className="benefits-ask" onClick={() => { show('voice'); begin(t.ask5) }}><Mic size={18} /><span>{t.schemesAsk}</span></button>
-      <button type="button" className="benefits-ask" onClick={() => go('forms')}><FileText size={18} /><span>{t.formsBody}</span></button>
-      <SearchBox value={query} onChange={setQuery} label={t.searchScheme} />
-      {!data ? error ? <Empty art={'cloud'} text={t.noNetwork} /> : <Loading rows={6} /> : rows.length === 0 ? <Empty art={'search'} text={t.nothingFound} /> : <ol className="benefits-path">{STAGES.map(([key, Icon, kinds]) => {
-        const found = rows.filter((row) => kinds.includes(row.category))
-        return found.length > 0 && <li key={key}><span className="benefits-node"><Icon size={18} /></span><h2>{t[key as 'stage_money']}</h2><div className="benefits-stones">{found.map((row) => <button type="button" key={row.id} className={`benefits-stone ${row.level === 'state' ? 'maybe' : ''}`} onClick={() => setOpen(row)}><b>{tr(row.name)}</b>{row.amount && <span>{tr(row.amount)}</span>}</button>)}</div></li>
-      })}</ol>}
-      {data && <Section title={t.helplines}>{data.helplines.map((row) => <div className="mandi" key={row.number + row.name}><span className="glyph-sm"><Phone size={17} /></span><span className="grow"><b>{tr(row.name)}</b><small>{tr(row.for)}</small></span><button className="btn soft sm" onClick={() => void openLink(`tel:${row.number.replace(/[^\d+]/g, '')}`)}><Phone size={14} />{row.number}</button></div>)}</Section>}
-      <button className="btn soft block" style={{ marginTop: 18 }} onClick={() => void openLink(`https://www.google.com/maps/search/${encodeURIComponent(`Krishi Seva Kendra agriculture office ${profile?.district ?? ''}`)}`)}>{t.officeNear}</button>
-      <Sheet open={Boolean(open)} onClose={() => setOpen(null)} label={open?.name}>{open && <>
-        <div className="row between"><h2 className="subtitle">{tr(open.name)}</h2><ReadAloud text={[tr(open.name), tr(open.benefit), ...open.documents.map(tr)].join('. ')} /></div>
-        {open.amount && <p className="scheme-amount">{tr(open.amount)}</p>}
-        <p className="body">{tr(open.benefit)}</p>
-        {([[t.whoCan, open.eligibility], [t.papers, open.documents], [t.howApply, open.steps]] as [string, string[]][]).map(([title, lines]) => <div className="care" key={title}><b>{title}</b><ul className="ticks">{lines.map((line) => <li key={line}><Check size={14} /><span>{tr(line)}</span></li>)}</ul></div>)}
-        <div className="stack">
-          {FORM_OF[open.id] && forms?.some((form) => form.form === FORM_OF[open.id]) && <button className="btn block" onClick={() => go('forms', { view: FORM_OF[open.id] })}><FileText size={17} />{t.fillByVoice}</button>}
-          <button className="btn soft block" onClick={() => void openLink(open.apply_url)}>{t.applyOfficial}</button>
-          {open.helpline && <button className="btn soft block" onClick={() => void openLink(`tel:${open.helpline!.replace(/[^\d+]/g, '')}`)}><Phone size={16} />{open.helpline}</button>}
-          <button className="btn ghost block" onClick={() => void openLink(`https://wa.me/?text=${encodeURIComponent(`${tr(open.name)}\n${tr(open.benefit)}\n${open.apply_url}`)}`)}><Share2 size={16} />{t.share}</button>
-        </div>
-        <Source name={new URL(open.source_url).hostname} url={open.source_url} asOf={open.verified_on} proof={open.screenshot} />
-        <p className="tiny">{t.schemeNote}</p>
-      </>}</Sheet>
-    </Page>
-  )
-}
+  const [only, setOnly] = useState<State | 'all'>('all')
+  const [branch, setBranch] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [pair, setPair] = useState<string[] | null>(null)
+  const [ripened, setRipened] = useState(0)
+  const lists = useRef<HTMLDivElement>(null)
 
-export function Forms() {
-  const { t, tr, place, go, refresh, toast, show, home } = useApp()
-  const voice = useVoice()
-  const { data, reload } = useData<Json[]>('/forms')
-  const [form, setForm] = useState<FormView | null>(null)
-  const [preview, setPreview] = useState(false)
-  const latest = voice.items.findLast((item) => item.kind === 'card' && item.card.kind === 'form')
   useEffect(() => {
-    if (!place.view) return setForm(null)
-    voice.setForm(place.view)
-    const found = data?.find((row) => row.form === place.view)
-    if (found) setForm((now) => (now?.form === place.view ? now : (found as FormView)))
-    return () => voice.setForm('')
-  }, [place.view, data])
-  useEffect(() => { if (latest?.kind === 'card' && latest.card.data.form === place.view) setForm(latest.card.data as FormView) }, [latest])
+    if (TABS.includes(place.view as Tab)) { setOpenId(null); return setTab(place.view as Tab) }
+    if (data?.rows.some((row) => row.id === place.view)) setOpenId(place.view!)
+  }, [data, place.view])
 
-  if (!place.view) return <Page title={t.formsTitle}><p className="body">{t.formsBody}</p><div className="form-list">{data?.map((row) => <button key={row.form} className="scheme" onClick={() => go('forms', { view: row.form })}><span className="glyph-sm"><FileText size={18} /></span><span className="grow"><b>{tr(row.title)}</b><small>{row.missing.length ? fmt(t.formMissing, { n: row.missing.length }) : t.formReady}</small></span><Ring percent={(100 * row.fields.filter((field: Json) => field.value || field.kind === 'hand').length) / row.fields.length} size={42}>{row.saved ? '✓' : ''}</Ring></button>)}</div>{!data && <Loading />}</Page>
-  if (!form) return <Page title={t.formsTitle}><Loading rows={8} /></Page>
-  const set = (key: string, value: string) => setForm({ ...form, fields: form.fields.map((field) => (field.key === key ? { ...field, value } : field)) })
-  const save = async () => {
-    const saved = await api.put<FormView>(`/forms/${form.form}`, { values: Object.fromEntries(form.fields.map((field) => [field.key, field.value])) }).catch(() => null)
-    if (!saved) return toast(t.tryAgain)
-    setForm(saved)
-    void reload()
-    void refresh()
+  const told = useMemo(() => known(profile, (profile?.crops ?? []).map((id) => crops.find((crop) => crop.id === id)?.category ?? '')), [profile, crops])
+  const { key: _key, at: _at, ...mine } = (kept.map.get('mine') ?? {}) as Json
+  const answers: Answers = { ...told, ...mine }
+  const judged = (given: Answers) => (data?.rows ?? []).map((row) => fit(row, given))
+  const all = useMemo(() => judged(answers), [data, JSON.stringify(answers)])
+  const rows = useMemo(() => all.filter((row) => profile?.state || row.plan.level !== 'state'), [all, profile?.state])
+  const held = Object.fromEntries(papers.list.map((row) => [row.key, row.state])) as Held
+  const acres = profile?.land_acres || 1
+  const cash = yearly(rows, acres)
+  const count = (state: State) => rows.filter((row) => row.state === state).length
+
+  const answer = (name: string, value: boolean | null) => {
+    const { [name]: _old, ...rest } = mine as Answers
+    const next = value === null ? rest : { ...rest, [name]: value }
+    setRipened(Math.max(0, judged({ ...told, ...next }).filter((row) => row.state === 'ripe').length - all.filter((row) => row.state === 'ripe').length))
+    kept.put('mine', Object.keys(next).length ? next : null)
+    if (name === 'owner' && value !== null) void api.patchMe({ owner: value } as Json).then(setProfile).catch(() => undefined)
   }
-  const filled = form.fields.filter((field) => field.value || field.kind === 'hand').length
+  const jump = () => window.setTimeout(() => lists.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  const showOnly = (state: State | 'all') => { setTab('list'); setBranch(null); setOnly(only === state ? 'all' : state); jump() }
+  const open = (row: Fit) => { setPair(null); setOpenId(row.plan.id) }
+  const kinds = BRANCHES.find(([key]) => key === branch)?.[1]
+  const shown = rows.filter((row) => (only === 'all' || row.state === only) && (!kinds || kinds.includes(row.plan.category)) && `${row.plan.name} ${tr(row.plan.name)} ${row.plan.benefit} ${tr(row.plan.benefit)}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const tracked = claims.list.filter((claim) => claim.status).map((claim) => ({ claim, plan: all.find((row) => row.plan.id === claim.key)?.plan })).filter((row): row is { claim: typeof row.claim; plan: Plan } => Boolean(row.plan))
+  const current = all.find((row) => row.plan.id === openId) ?? null
+
   return (
-    <Page title={tr(form.title)}>
-      <div className="form-top"><Ring percent={(100 * filled) / form.fields.length} size={58}>{filled}/{form.fields.length}</Ring><span className="grow"><b>{form.missing.length ? fmt(t.formMissing, { n: form.missing.length }) : t.formReady}</b><small>{t.formVoiceNote}</small></span></div>
-      <button className="btn block" onClick={() => { show('voice'); voice.begin() }}><Mic size={18} />{t.fillByVoice}</button>
-      <div className="stack form-fields">{form.fields.map((field) => field.kind === 'hand' ? <div className="hand" key={field.key}><b>{tr(field.label)}</b><small>{t.writeByHand}</small></div> : <Field key={field.key} label={tr(field.label)}><input value={field.value} onChange={(event) => set(field.key, event.target.value)} onBlur={() => void save()} /></Field>)}</div>
-      <div className="care"><b>{t.attach}</b><ul className="ticks">{form.attach.map((line) => <li key={line}><Check size={14} /><span>{tr(line)}</span></li>)}</ul></div>
-      <div className="sticky-cta"><button className="btn block" onClick={() => void save().then(() => setPreview(true))}><Printer size={18} />{t.seePaper}</button></div>
-      <Sheet open={preview} onClose={() => setPreview(false)} label={t.seePaper}><Paper form={form} name={home?.profile.name ?? ''} /></Sheet>
+    <Page eyebrow={profile?.state ? tr(profile.state) : undefined} title={t.schemesTitle} className="sc-page">
+      {!data ? error ? <Empty art="cloud" text={t.noNetwork} /> : <Loading rows={8} /> : <>
+        <div className="sc-top">
+          <div className="sc-side">
+            <Quiz queue={nextQuestions(rows)} answers={answers} set={answer} ripened={ripened} state={Boolean(profile?.state)} />
+            {cash.total > 0 && <div className="sc-cash"><span className="glyph-sm"><Coins size={19} /></span><span className="grow"><small>{t.sc_cashTitle}</small><b>{rupee(cash.total)}</b><small>{cash.from.map((row) => tr(row.plan.name)).join(' + ')}. {t.sc_cashNote}</small></span></div>}
+          </div>
+          <div className="sc-grove">
+            <Tree fits={rows} applied={new Set(tracked.map((row) => row.plan.id))} onPick={open} onBranch={(key) => { setTab('list'); setOnly('all'); setBranch(key); jump() }} />
+            <div className="sc-legend" role="group" aria-label={t.sc_filter}>{(['ripe', 'green', 'grey'] as State[]).map((state) => <button type="button" key={state} aria-pressed={only === state} className={only === state ? 'on' : ''} onClick={() => showOnly(state)}><Fruit state={state} size={22} /><b>{count(state)}</b><span>{state === 'ripe' ? t.sc_ripe : state === 'green' ? t.sc_green : t.sc_grey}</span></button>)}</div>
+          </div>
+        </div>
+        <div ref={lists} className="sc-lists">
+          <Tabs<Tab> label={t.sc_sections} value={tab} onChange={setTab} options={[['list', t.sc_tabList, ListFilter], ['papers', t.sc_tabPapers, FolderCheck], ['applications', t.sc_tabClaims, Road], ['help', t.sc_tabHelp, Phone]]} />
+          {tab === 'list' && <>
+            <SearchBox value={query} onChange={setQuery} label={t.searchScheme} />
+            <div className="sc-tools">{branch || only !== 'all' ? <button type="button" className="chip sm on" onClick={() => { setBranch(null); setOnly('all') }}>{branch ? t[branch as 'stage_money'] : only === 'ripe' ? t.sc_ripe : only === 'green' ? t.sc_green : t.sc_grey} ×</button> : <span className="small">{fmt(t.schemesCount, { n: shown.length })}</span>}
+              {rows.length > 1 && <button type="button" className="link" onClick={() => setPair([shown[0] ?? rows[0], shown[1] ?? rows[1]].map((row) => row.plan.id))}><ArrowLeftRight size={16} />{t.sc_compare}</button>}</div>
+            {shown.length ? <SchemeRows rows={shown} onOpen={open} /> : <Empty art="search" text={t.nothingFound} />}
+            <button type="button" className="btn soft block" onClick={() => { show('voice'); begin(t.ask5) }}><Mic size={18} />{t.schemesAsk}</button>
+          </>}
+          {tab === 'papers' && <Papers fits={rows} held={held} set={(key, state) => papers.put(key, { state })} onOpen={open} />}
+          {tab === 'applications' && <Claims rows={tracked} onOpen={(plan) => setOpenId(plan.id)}><button type="button" className="btn soft" onClick={() => showOnly('ripe')}>{t.sc_seeRipe}</button></Claims>}
+          {tab === 'help' && <div className="sc-help"><button type="button" className="btn soft block" onClick={() => void openLink(`https://www.google.com/maps/search/${encodeURIComponent(`Krishi Seva Kendra agriculture office ${profile?.district ?? ''}`)}`)}><MapPin size={17} />{t.officeNear}</button>
+            {data.helplines.map((row) => <button type="button" className="sc-phone" key={row.number + row.name} aria-label={`${tr(row.name)}, ${row.number}`} onClick={() => void openLink(dial(row.number))}><span className="glyph-sm"><Phone size={17} /></span><span className="grow"><b>{tr(row.name)}</b><small>{tr(row.for)}{row.hours ? ` · ${tr(row.hours)}` : ''}</small></span><em>{row.number}</em></button>)}</div>}
+          <button type="button" className="sc-forms" onClick={() => go('forms')}><FileText size={20} /><span className="grow"><b>{t.formsTitle}</b><small>{t.formsBody}</small></span></button>
+        </div>
+      </>}
+      <SchemeSheet row={current} onClose={() => setOpenId(null)} answers={answers} answer={answer} held={held} setPaper={(key, state) => papers.put(key, { state })} claim={openId ? claims.map.get(openId) : undefined} put={(claim) => openId && claims.put(openId, claim as Claim | null)} acres={acres}
+        hasForm={Boolean(openId && forms?.some((form) => form.form === FORM_OF[openId]))} onCompare={() => { const other = rows.find((row) => row.plan.id !== openId && row.plan.category === current?.plan.category) ?? rows.find((row) => row.plan.id !== openId); setPair([openId!, other?.plan.id ?? openId!]); setOpenId(null) }} />
+      <Compare rows={all} pair={pair} set={setPair} held={held} onClose={() => setPair(null)} onOpen={open} />
     </Page>
   )
 }
