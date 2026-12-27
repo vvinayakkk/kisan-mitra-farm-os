@@ -102,8 +102,6 @@
 "send": "Send",
 "greetName": "Namaste {name}, tell me, what shall we do today?",
 "greetNew": "Namaste, I am Mitra. Tell me, what shall we do today?",
-"fillerA": "Yes, one moment.",
-"fillerB": "Okay, let me see.",
 "marketTitle": "Mandi prices",
 "sourceLine": "Source: {name}",
 "proofTitle": "Official source",
@@ -727,5 +725,18 @@
 "play_meditate": "Meditating",
 "play_hero": "Superhero",
 "play_space": "Flying in space",
-"play_magic": "Magic trick"
+"play_magic": "Magic trick",
+"view3d": "3D view",
+"viewFlow": "Flow chart",
+"viewGraph": "Graph",
+"viewOther": "Draw it another way",
+"viewFull": "Full screen",
+"tapPart": "Tap any part to see it closely",
+"explain": "Explain",
+"askExplain": "Explain this in detail",
+"askPart": "Tell me more about {part}",
+"again": "and again",
+"dayRange2": "Day {from}-{to}",
+"now": "Now",
+"close": "Close"
 }

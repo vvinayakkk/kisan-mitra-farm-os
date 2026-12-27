@@ -1,8 +1,9 @@
 import asyncio
+import json
 import secrets
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 from app.agent import tools
@@ -13,7 +14,7 @@ from app.services import doctor, exchange, farm, forms, land, push, schemes, use
 from app.store import Doc
 
 router = APIRouter(prefix="/v1", tags=["farm"])
-OWNED = ("fields", "crops", "tasks", "entries", "alerts", "forms", "scans", "cards", "messages", "devices")
+OWNED = ("fields", "crops", "tasks", "entries", "alerts", "forms", "scans", "cards", "messages", "kept", "devices")
 
 
 class Point(BaseModel):
@@ -33,6 +34,10 @@ class FormValues(BaseModel):
 class OfferBody(BaseModel):
     text: str = Field("", max_length=300)
     price: float | None = None
+
+
+class Kept(BaseModel):
+    value: Doc
 
 
 class Device(BaseModel):
@@ -140,6 +145,44 @@ def _points(body: Boundary) -> list[tuple[float, float]]:
         return farm.points_of([point.model_dump() for point in body.points])
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
+
+
+KEPT_LIMIT = 200
+
+
+def _kept_id(user: Doc, kind: str, key: str) -> str:
+    return f"kpt_{user['id']}_{kind}_{key}"
+
+
+@router.get("/kept/{kind}")
+async def kept(kind: str, user: UserDep, c: ContainerDep) -> list[Doc]:
+    """Small things a screen keeps for the farmer: papers, dues, land marks, plans."""
+    rows = await c.store.find("kept", user_id=user["id"], limit=500)
+    return [{**row["value"], "key": row["key"], "at": row.get("at")} for row in rows if row["kind"] == kind]
+
+
+@router.put("/kept/{kind}/{key}")
+async def keep(
+    body: Kept,
+    user: UserDep,
+    c: ContainerDep,
+    kind: str = Path(pattern=r"^[a-z_]{2,20}$"),
+    key: str = Path(pattern=r"^[\w-]{1,60}$"),
+) -> dict[str, bool]:
+    if len(json.dumps(body.value)) > 8000:
+        raise HTTPException(413, "Too much to keep")
+    rows = await c.store.find("kept", user_id=user["id"], limit=500)
+    if sum(row["kind"] == kind and row["key"] != key for row in rows) >= KEPT_LIMIT:
+        raise HTTPException(409, "Too many saved")
+    doc = {"id": _kept_id(user, kind, key), "user_id": user["id"], "kind": kind, "key": key, "value": body.value}
+    await c.store.put("kept", {**doc, "at": iso_now()})
+    return {"ok": True}
+
+
+@router.delete("/kept/{kind}/{key}")
+async def let_go(kind: str, key: str, user: UserDep, c: ContainerDep) -> dict[str, bool]:
+    await c.store.delete("kept", _kept_id(user, kind, key))
+    return {"ok": True}
 
 
 @router.delete("/{collection}/{doc_id}")

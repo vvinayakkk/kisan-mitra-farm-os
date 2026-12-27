@@ -8,6 +8,8 @@ import './styles/ui.css'
 import './styles/voice.css'
 import './styles/desktop.css'
 import './styles/farm.css'
+import './styles/world.css'
+import './styles/kit.css'
 
 installTapHaptics()
 
