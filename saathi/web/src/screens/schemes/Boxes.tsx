@@ -15,7 +15,7 @@ export function Answer({ field, value, set, done }: { field: Box; value: string;
   const kind = kindOf(field)
   const label = tr(field.label)
   const digits = (text: string, dot = false) => text.replace(dot ? /[^\d.]/g : /\D/g, '')
-  const tiles = (rows: readonly (readonly [string, string])[]) => <div className="fm-tiles">{rows.map(([name, key]) => { const Sign = SIGNS[key]; return <button type="button" key={name} aria-pressed={value === name} className={value === name ? 'on' : ''} onClick={() => done(name)}>{Sign && <Sign size={22} strokeWidth={1.7} />}{t[key as 'fm_male']}</button> })}</div>
+  const tiles = (rows: readonly (readonly [string, string])[]) => <div className="fm-tiles">{rows.map(([name, key]) => { const Sign = SIGNS[key]; return <button type="button" key={name} aria-pressed={value.toLowerCase() === name.toLowerCase()} className={value.toLowerCase() === name.toLowerCase() ? 'on' : ''} onClick={() => done(name)}>{Sign && <Sign size={22} strokeWidth={1.7} />}{t[key as 'fm_male']}</button> })}</div>
   if (kind === 'gender') return tiles(GENDERS)
   if (kind === 'water') return tiles(WATERS)
   if (kind === 'cause') return tiles(CAUSES)

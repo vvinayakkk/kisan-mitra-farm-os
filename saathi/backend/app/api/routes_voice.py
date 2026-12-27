@@ -107,7 +107,13 @@ async def _audio(c: ContainerDep, text: str, language: str, cache: str) -> Respo
 @router.post("/tools/run")
 async def run_tool(body: RunRequest, user: VoiceUserDep, c: ContainerDep) -> dict[str, object]:
     """The same tools the voice uses, for buttons on the pages."""
-    ctx = tools.Context(c, user, await farm.snapshot(c.store, user), user.get("language") or "en-IN")
+    ctx = tools.Context(
+        c,
+        user,
+        await farm.snapshot(c.store, user),
+        user.get("language") or "en-IN",
+        keep=body.type not in tools.LOOKUPS,
+    )
     result = await tools.run(ctx, {**body.input, "type": body.type})
     if " not done: " in result.fact:
         raise HTTPException(422, result.fact.split(" not done: ", 1)[1])

@@ -83,6 +83,7 @@ class Context:
     page: str = ""
     controls: list[Doc] = field(default_factory=list)
     step: int = 0
+    keep: bool = True
     before: str = ""
     known: set[float] = field(default_factory=set)
     cards: list[Doc] = field(default_factory=list)
@@ -107,7 +108,7 @@ class Context:
             "undo": undo or [], "ts": now().isoformat(timespec="seconds"),
         }  # fmt: skip
         self.cards.append(card)
-        return await self.c.store.put("cards", card)
+        return await self.c.store.put("cards", card) if self.keep else card
 
 
 Handler = Callable[..., Awaitable[Result]]

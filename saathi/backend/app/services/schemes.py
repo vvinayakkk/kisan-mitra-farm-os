@@ -70,7 +70,7 @@ def check(scheme: Doc, user: Doc) -> Doc:
     if rules.get("owner_only"):
         compare("owner", lambda owner: owner is False)
     if rules.get("gender"):
-        compare("gender", lambda gender: gender != rules["gender"])
+        compare("gender", lambda gender: str(gender).lower() != rules["gender"])
     if rules.get("crops"):
         compare("crops", lambda grown: not set(grown) & set(rules["crops"]))
     status = "no" if failed else "ask" if missing else "yes"
