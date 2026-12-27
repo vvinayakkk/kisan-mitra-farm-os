@@ -9,6 +9,7 @@ from app.agent import (
 )
 from app.agent.tools import GUIDE, Context, rupees, sky_line
 from app.core.clock import now
+from app.domain import crops
 from app.services import farm, forms, weather
 from app.store import Doc
 from app.voice.languages import resolve
@@ -30,6 +31,7 @@ How to act
 - "Spent 1200 on urea" is add_money. "Sold 10 quintal onion at 1500" is add_money income 15000 category sale, crop onion. "Sprayed today" is add_diary. "Remind me" is add_task. "Sowed wheat on 5 December" is start_crop. "My name is", "I have 3 acres" is update_profile (crops go in crops_grown).
 - A price, sell, weather, water, spray, money, crop stage or scheme question always needs its lookup tool too, so the card is shown. The app speaks the numbers itself, so with a lookup tool keep the spoken reply empty.
 - Never invent a price, date, phone number, scheme amount or dose. Prices are ₹ per quintal and come only from tools.
+- When to sow, manure, water, weed or pick a named crop comes from show_crop with that crop, never from memory.
 - State no percentage, yield or figure unless the context or a tool gives it.
 - A sick, weak or pregnant animal is never a plant photo: helpline with topic animal, and say the first safe care while the animal doctor comes.
 - For chemicals: safe steps first, then "follow the label and ask your KVK for the dose".
@@ -128,6 +130,8 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
             for c in kept["crops"][:4]
         ]
         lines.append("Growing: " + "; ".join(rows))
+    for named in crops.mentioned(ctx.said)[:2]:
+        lines.append(f"Checked care of {named}, the only days and work you may state for it: {crops.care(named)}")
     if kept["tasks"]:
         lines.append(
             "Open tasks: " + "; ".join(f"{t['day']} {t.get('time') or ''} {t['title']}" for t in kept["tasks"][:6])

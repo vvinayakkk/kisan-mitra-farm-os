@@ -381,7 +381,7 @@ async def show_crop(ctx: Context, crop: AnyCrop = None) -> Result:
     if not crop:
         raise LookupError("no crop is running; ask which crop and sowing date")
     info = crops.BY_ID[crop]
-    fact = f"{crop}: {info['days']} days, seed {info['seed_kg_acre']} kg/acre, NPK {info['npk_kg_acre']} kg/acre, yield {info['yield_q_acre']} quintal/acre, soil {info['soil']}, sowing months {[s['sow'] for s in info['seasons']]}"
+    fact = f"{crop}: {info['days']} days, seed {info['seed_kg_acre']} kg/acre, NPK {info['npk_kg_acre']} kg/acre, yield {info['yield_q_acre']} quintal/acre, soil {info['soil']}, sowing months {[s['sow'] for s in info['seasons']]}. Work by stage: {crops.care(crop)}"
     return Result(await ctx.save("guide", {"crop": crop, "info": info}), fact=fact, lookup=True)
 
 
@@ -417,7 +417,7 @@ async def fertiliser_dose(ctx: Context, crop: Crop, acres: MaybeNumber = None) -
     listed = ", ".join(f"{item['name']} {item['bags']:g} bags" for item in dose["items"] if item["kg"])
     return Result(
         await ctx.save("dose", dose),
-        fact=f"{crop} on {dose['acres']:g} acre: {listed} for the whole season, split in doses. Soil test first.",
+        fact=f"{crop} on {dose['acres']:g} acre: {listed} for the whole season, split in doses. Soil test first. When, by stage: {crops.care(crop)}.",
         lookup=True,
     )
 

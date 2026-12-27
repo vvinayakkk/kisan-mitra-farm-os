@@ -644,7 +644,7 @@ class Turn:
 
     async def _say(self, lines: list[str], part: int = 0) -> AsyncIterator[Event]:
         for line in lines:
-            clean = JUNK.sub("", line).strip()
+            clean = JUNK.sub("", line).translate(instant.DIGITS).strip()
             if not clean or LOST.search(clean) or self._made_up_dose(clean):
                 continue
             self._mark("words")
