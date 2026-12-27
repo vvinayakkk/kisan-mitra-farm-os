@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { height, plant } from '../farm3d/plants'
+import { plant } from '../farm3d/plants'
 import * as props from '../farm3d/props'
 import { at, ball, box, cone, leaf, merge, paint, stem, type Part } from '../farm3d/shapes'
 
@@ -183,11 +183,12 @@ export function make(name: string, share = 0.82): Part {
   if (old) return old.clone()
   const crop = CROP_MODEL[name]
   const raw = crop ? plant(crop, name, share, CROP_COLOR[name] ?? '#D8A93F') : (MODELS[name] ?? MODELS.signpost)()
+  const full = crop ? plant(crop, name, 0.8) : raw
+  full.computeBoundingBox()
   raw.computeBoundingBox()
-  const { min, max } = raw.boundingBox!
+  const { min, max } = full.boundingBox!
   const size = Math.max(max.x - min.x, max.y - min.y, (max.z - min.z) * 0.8) || 1
-  const grown = crop ? height(crop, share) / height(crop, 1) : 1
-  raw.translate(-(min.x + max.x) / 2, -min.y, -(min.z + max.z) / 2).scale(grown / size, grown / size, grown / size)
+  raw.translate(crop ? 0 : -(min.x + max.x) / 2, -raw.boundingBox!.min.y, crop ? 0 : -(min.z + max.z) / 2).scale(1 / size, 1 / size, 1 / size)
   kept.set(key, raw)
   return raw.clone()
 }

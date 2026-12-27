@@ -36,8 +36,7 @@ export const cone = (radius: number, height: number, color: string, top?: string
   paint(new THREE.ConeGeometry(radius, height, sides).translate(0, height / 2, 0), color, top)
 
 /** A bent leaf that starts at the origin, rises and falls outwards. */
-export function leaf(length: number, width: number, lift: number, droop: number, color: string, top?: string, turn = 0): Part {
-  const steps = 4
+export function leaf(length: number, width: number, lift: number, droop: number, color: string, top?: string, turn = 0, steps = 4): Part {
   const points: number[] = []
   const spine = (k: number): [number, number] => [length * k, lift * Math.sin(k * Math.PI * 0.62) - droop * k * k]
   const half = (k: number) => width * Math.sin(Math.PI * Math.min(1, k * 0.86 + 0.12)) * 0.5

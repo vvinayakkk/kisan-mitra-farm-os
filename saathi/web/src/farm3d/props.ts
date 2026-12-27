@@ -83,3 +83,29 @@ export const bird = (): Part => {
   shape.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(18), 3))
   return paint(shape, '#4B4B4B')
 }
+
+export const pin = (color: string): Part => merge([stem(1, 0.035, '#7A5A3C', '#F4F1E6'), ball(0.24, color, undefined, 2).translate(0, 1.12, 0), cone(0.19, 0.3, color, undefined, 12).rotateX(Math.PI).translate(0, 1.03, 0), ball(0.09, '#FFFFFF', undefined, 1).translate(0, 1.15, 0.18)])
+export const pond = (): Part => merge([
+  paint(new THREE.CylinderGeometry(1.25, 1.35, 0.22, 26, 1, true).translate(0, 0.11, 0), '#8A6343', '#A58560'), paint(new THREE.TorusGeometry(1.25, 0.12, 6, 28).rotateX(Math.PI / 2).translate(0, 0.2, 0), '#7C9A4C'),
+  paint(new THREE.CircleGeometry(1.2, 26).rotateX(-Math.PI / 2).translate(0, 0.12, 0), '#3F87AE'), ball(0.09, '#FFFFFF').translate(0.4, 0.2, 0.2), ball(0.05, '#FFFFFF').translate(0.5, 0.29, 0.2),
+])
+/** A cut block of earth: grass, dark top soil, lighter soil below, stones and worms. */
+export function earth(tone: string): Part {
+  const parts: Part[] = [box(2.7, 0.13, 1, '#6E8B45', '#8FB35C').translate(0, 2.1, 0), box(2.7, 0.75, 1, '#4A3324', tone).translate(0, 1.35, 0), box(2.7, 0.75, 1, '#8C6545', tone).translate(0, 0.6, 0), box(2.7, 0.6, 1, '#B2916A', '#8C6545')]
+  for (let i = 0; i < 14; i += 1) parts.push(ball(0.05 + (i % 4) * 0.025, '#8F8B80', '#C9C4B6', 0).translate(-1.2 + ((i * 0.77) % 2.4), 0.15 + ((i * 0.53) % 1.2), 0.5))
+  for (const [x, y] of [[-0.9, 1.75], [0.95, 1.55]]) for (let i = 0; i < 6; i += 1) parts.push(ball(0.036, '#D08C86', '#E8B1A6', 0).translate(x + i * 0.05, y + Math.sin(i * 1.1) * 0.05, 0.52))
+  return merge(parts)
+}
+/** What the tractor pulls or carries, behind it (negative x). */
+export function tool(kind: string): Part {
+  const bar = box(0.12, 0.1, 1.5, '#4A5A66').translate(-0.95, 0.42, 0)
+  const hitch = at(stem(0.45, 0.03, '#4A5A66'), -0.55, 0.42, 0, 0, 0, 1.5)
+  const five = [-0.6, -0.3, 0, 0.3, 0.6]
+  if (kind === 'plough') return merge([hitch, bar, ...five.map((z) => at(paint(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 14), '#8A949B', '#C5CED3'), -1.05, 0.2, z, Math.PI / 2, 0.45, 0))])
+  if (kind === 'level') return merge([hitch, bar, box(0.08, 0.36, 1.7, '#C9A23F', '#E9C964').translate(-1.1, 0.06, 0)])
+  if (kind === 'sow') return merge([hitch, bar, box(0.42, 0.36, 1.45, '#3F7A54', '#5E9E72').translate(-1.02, 0.55, 0), ...five.map((z) => stem(0.5, 0.025, '#4A5A66').translate(-1.15, 0.05, z))])
+  if (kind === 'spray') return merge([hitch, ball(0.36, '#E8EEF0', '#FFFFFF', 2).scale(1, 0.9, 1.1).translate(-0.95, 0.8, 0), box(0.05, 0.05, 3.6, '#C4614E').translate(-1.3, 0.75, 0), ...[-1.6, -1.1, -0.6, 0.6, 1.1, 1.6].map((z) => stem(0.16, 0.02, '#333333').translate(-1.3, 0.6, z))])
+  if (kind === 'harvest') return merge([at(paint(new THREE.CylinderGeometry(0.28, 0.28, 1.9, 8), '#D9A441', '#F0C868'), 1.45, 0.36, 0, Math.PI / 2), box(0.5, 0.08, 1.95, '#8A949B').translate(1.25, 0.14, 0), hitch, box(1.15, 0.55, 1.1, '#B8332A', '#D9493C').translate(-1.45, 0.42, 0), at(cyl(0.2, 1.25, '#2E2F31', 14), -1.45, 0.2, 0, Math.PI / 2)])
+  return merge([hitch, box(1.5, 0.08, 1.05, '#7A5A3C').translate(-1.7, 0.42, 0), box(1.5, 0.4, 0.05, '#3F6F9E').translate(-1.7, 0.5, 0.52), box(1.5, 0.4, 0.05, '#3F6F9E').translate(-1.7, 0.5, -0.52), at(cyl(0.24, 1.25, '#2E2F31', 14), -1.7, 0.24, 0, Math.PI / 2)])
+}
+export const bale = (): Part => at(cyl(0.3, 0.42, '#D9AF55', 12), 0, 0.3, 0, Math.PI / 2)

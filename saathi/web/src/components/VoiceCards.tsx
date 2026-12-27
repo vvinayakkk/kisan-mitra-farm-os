@@ -10,7 +10,7 @@ import { openLink } from '../lib/native'
 import type { Card, Json, Scan } from '../lib/types'
 import { useVoice } from '../lib/voice'
 import { fmt, useApp } from '../state'
-import { Farm3D } from './Farm3D'
+import { Farm3D, plotOf } from './Farm3D'
 import { Glyph } from './Glyph'
 import { ScanBoxes, ScanView, shrink } from './ScanView'
 
@@ -60,7 +60,7 @@ export function LandScene({ data }: { data: Json }) {
   const share = data.grow ? grown : Math.min(1, (data.age ?? days * 0.7) / days)
   const age = Math.round(share * days)
   return <>
-    {field && <div className="fc-land"><Farm3D label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, crop: info ? { id: info.id, model: info.model, color: info.color } : null, share: Math.round(share * 25) / 25, layer: data.layer, sky: home?.weather?.now.sky, hour: new Date().getHours() }} /></div>}
+    {field && <div className="fc-land"><Farm3D label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, plots: plotOf(info, Math.round(share * 25) / 25), layer: data.layer, sky: home?.weather?.now.sky, hour: new Date().getHours() }} /></div>}
     <div className="figures">
       <div className="figure"><b>{fmt(t.acres, { n: data.acres })}</b><small>{t.landSize}</small></div>
       {info && <div className="figure"><b>{cropName(info.id)}</b><small>{fmt(t.dayOf, { day: age, days })}</small></div>}

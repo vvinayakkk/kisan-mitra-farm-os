@@ -102,7 +102,7 @@ export function Arrival({ onDone }: { onDone: () => void }) {
       ...(survey.mandis?.[0] ? [['scale', mandi(survey.mandis[0].name), fmt(t.kmAway, { km: Math.round(survey.mandis[0].km) })] as [string, string, string]] : []),
     ]
     return <div className="reveal">
-      <Farm3D className="reveal-farm" label={t.farm3d} plan={{ points: field.points, heights: field.height, share: 0.5, crop: null, sky: survey.weather?.now.sky, hour: new Date().getHours(), soil: survey.soil?.texture }} />
+      <Farm3D className="reveal-farm" label={t.farm3d} plan={{ points: field.points, heights: field.height, sky: survey.weather?.now.sky, hour: new Date().getHours(), soil: survey.soil?.texture }} />
       <div className="reveal-panel"><h1 className="title">{t.landReady}</h1><div className="facts">{facts.map(([image, big, small], i) => <div key={i} style={{ animationDelay: `${300 + i * 160}ms` }}><Glyph of={image} /><b>{big}</b><small>{small}</small></div>)}</div>
         <button className="btn block" onClick={() => setStep('crops')}>{t.continue}</button></div>
     </div>

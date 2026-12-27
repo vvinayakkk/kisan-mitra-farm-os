@@ -2,7 +2,7 @@ import { ArrowRight, AudioLines, CloudSun, MapPinned, PencilLine, UserRound } fr
 import { useEffect, useState } from 'react'
 import { Wordmark } from '../components/Brand'
 import { DayAhead } from '../components/DayAhead'
-import { Farm3D } from '../components/Farm3D'
+import { Farm3D, plotOf } from '../components/Farm3D'
 import { dayMoves, useMoves } from '../components/friends'
 import { Orb } from '../components/Orb'
 import { api } from '../lib/api'
@@ -75,7 +75,7 @@ export function Home() {
           </button>
           <button className="card tap row" onClick={() => show('chat')} data-tour="type"><PencilLine size={20} /><div className="grow"><div className="strong">{t.preferType}</div></div><ArrowRight size={20} /></button>
           <button className="card tap home-farm" onClick={() => go(field ? 'land' : 'mark')} data-tour="farm">
-            {field && heavy ? <Farm3D still label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, crop: info ? { id: info.id, model: info.model, color: info.color } : null, share: growing ? growing.age / growing.days : 0.5, sky: sky?.now.sky, hour }} /> : <span className="farm3d" />}
+            {field && heavy ? <Farm3D still label={t.farm3d} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, plots: plotOf(info, growing ? growing.age / growing.days : 0.5), sky: sky?.now.sky, hour }} /> : <span className="farm3d" />}
             <span className="home-farm-name"><MapPinned size={18} /><span className="grow"><b>{field ? field.name : t.addLand}</b><small>{field ? [fmt(t.acres, { n: field.acres }), growing && `${cropName(growing.crop)} ${fmt(t.dayN, { n: Math.max(0, growing.age) })}`].filter(Boolean).join(' · ') : t.addLandNote}</small></span><ArrowRight size={18} /></span>
           </button>
         </div>
