@@ -28,6 +28,7 @@ AGENT = {"User-Agent": "kisan-mitra/1.0"}
 REFRESH_SECONDS = 3 * 3600
 SAVED_SECONDS = 600
 RECENT_DAYS = 10
+STALE_DAYS = 3
 TRUCK_RATE = 2.0
 LOADING = 25.0
 
@@ -67,6 +68,9 @@ class Market:
         self.meta = dict(db.execute("select key, value from meta"))
         for row in db.execute("select id, state, district, name, lat, lon, exact from market"):
             market = dict(zip(("id", "state", "district", "name", "lat", "lon", "exact"), row, strict=True))
+            own = None if market["exact"] else geo.mandi_places().get(geo.mandi_key(row[1], row[2], row[3]))
+            if own:
+                market.update(lat=own[0], lon=own[1], exact=1)
             self.markets[row[0]] = market
             self._market_ids[(row[1], row[2], row[3])] = row[0]
         for index, name in db.execute("select id, name from crop"):
@@ -173,10 +177,12 @@ class Market:
         if key in self._market_ids:
             return self._market_ids[key]
         index = max(self.markets, default=0) + 1
-        spot = geo.town(name.replace("APMC", "").replace("(", " ").replace(")", " ")) or geo.town(district)
-        lat, lon = (spot[1], spot[2]) if spot else (None, None)
+        own = geo.mandi_places().get(geo.mandi_key(*key))
+        spot = geo.town(district)
+        lat, lon = own or ((spot[1], spot[2]) if spot else (None, None))
         self.markets[index] = {
-            "id": index, "state": state, "district": district, "name": name, "lat": lat, "lon": lon, "exact": 0,
+            "id": index, "state": state, "district": district, "name": name, "lat": lat, "lon": lon,
+            "exact": int(bool(own)),
         }  # fmt: skip
         self._market_ids[key] = index
         return index
@@ -301,9 +307,11 @@ class Market:
         if not pool:
             return None
         middle = median(q["modal"] for q in pool)
+        newest = date.fromisoformat(max(q["day"] for q in pool))
         for quote in pool:
+            quote["old"] = (newest - date.fromisoformat(quote["day"])).days > STALE_DAYS
             quote["odd"] = len(pool) > 3 and not middle / 1.6 <= quote["modal"] <= middle * 1.6
-        ranked = sorted(pool, key=lambda q: (q["odd"], -q.get("net", q["modal"])))
+        ranked = sorted(pool, key=lambda q: (q["odd"] or q["old"], -q.get("net", q["modal"])))
         closest = pool[0]
         line = self.history(crop, state=pool[0]["state"], days=400) or self.history(crop, days=400)
         prices = [point["modal"] for point in line]

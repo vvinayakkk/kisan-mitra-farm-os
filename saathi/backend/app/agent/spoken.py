@@ -117,6 +117,11 @@ def _managed(card: Doc, language: str) -> list[str]:
     return []
 
 
+def _dated(row: Doc, language: str) -> list[str]:
+    """Says which day a price is from, unless it is today's."""
+    return [] if row["day"] >= today().isoformat() else [say(language, "price_day", day=_date(language, row["day"]))]
+
+
 def lines(card: Doc, language: str) -> list[str]:
     """Sentences for one card; empty when the card needs the model to explain it."""
     kind, data = card["kind"], card["data"]
@@ -131,11 +136,18 @@ def lines(card: Doc, language: str) -> list[str]:
         rows = data["rows"]
         others = [row for row in rows[1:] if mandi(row["name"]) != mandi(rows[0]["name"])]
         first = [tell("price", crop=crop, market=mandi(rows[0]["name"]), price=money(rows[0]["modal"]))]
-        return first + [tell("near", market=mandi(row["name"]), price=money(row["modal"])) for row in others[:1]]
+        near = [tell("near", market=mandi(row["name"]), price=money(row["modal"])) for row in others[:1]]
+        return first + near + _dated(rows[0], language)
     if kind == "sell":
         best = data["best"]
         return [
             tell("sell_best", market=mandi(best["name"]), crop=crop, price=money(best["modal"])),
+            *_dated(best, language),
+            *(
+                [tell("sell_total", qty=f"{data['quantity']:g}", total=money(best["net"] * data["quantity"]))]
+                if data.get("asked") and "net" in best
+                else []
+            ),
             tell(f"advice_{data['advice']}"),
         ]
     if kind == "alert":

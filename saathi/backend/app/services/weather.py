@@ -115,8 +115,9 @@ def spray_windows(hours: list[Doc]) -> list[Doc]:
 
 
 # Rules of thumb for common work. `clock` hours of the day, `dry` hours ahead without rain, `soak` most mm next day.
+WET = ("drizzle", "rain", "heavy_rain", "storm")
 WORK: dict[str, Doc] = {
-    "spray": {"clock": range(6, 19), "wind": 14, "calm": 2, "temp": 32, "dry": 5},
+    "spray": {"clock": (6, 7, 8, 9, 10, 16, 17, 18), "wind": 14, "calm": 2, "temp": 32, "dry": 5},
     "water": {"clock": (5, 6, 7, 8, 9, 10, 16, 17, 18, 19), "wind": 20, "temp": 32, "soak": 5},
     "harvest": {"clock": range(8, 19), "wind": 30, "temp": 38, "humidity": 85, "dry": 5},
     "sow": {"clock": range(6, 19), "wind": 25, "temp": 38, "soak": 20},
@@ -130,7 +131,8 @@ def _hinder(job: str, hours: list[Doc], index: int) -> str:
     rule, hour = WORK[job], hours[index]
     if int(hour["time"][11:13]) not in rule["clock"]:
         return "n"
-    if any(item["chance"] >= 35 or item["rain"] >= 0.2 for item in hours[index : index + rule.get("dry", 0)]):
+    ahead = hours[index : index + rule.get("dry", 0)]
+    if any(item["chance"] >= 35 or item["rain"] >= 0.2 or item.get("sky") in WET for item in ahead):
         return "r"
     if sum(item["rain"] for item in hours[index : index + 24]) > rule.get("soak", 999):
         return "r"

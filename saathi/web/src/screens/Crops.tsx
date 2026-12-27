@@ -33,7 +33,7 @@ function CropHome() {
   const [tab, setTab] = useState<Tab>((['mine', 'compare', 'mix', 'ideas'] as const).find((item) => item === first) ?? 'mine')
   const [mine, setMine] = useState(id)
   const [peek, setPeek] = useState('')
-  const [picks, setPicks] = useState<string[]>(() => [...new Set(home?.crops.map((crop) => crop.crop) ?? home?.profile.crops ?? [])].slice(0, 3))
+  const [picks, setPicks] = useState<string[]>(() => [...new Set(home?.crops.length ? home.crops.map((crop) => crop.crop) : home?.profile.crops ?? [])].slice(0, 3))
   const [adding, setAdding] = useState(first === 'add')
   const [query, setQuery] = useState('')
   const below = useRef<HTMLDivElement>(null)

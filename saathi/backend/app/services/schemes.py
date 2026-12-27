@@ -88,7 +88,14 @@ def listing(user: Doc, category: str = "", query: str = "") -> list[Doc]:
         rows = [row for points, row in sorted(scored, key=lambda pair: -pair[0]) if points > 0]
         return rows
     order = {"yes": 0, "ask": 1, "no": 2}
-    return sorted(rows, key=lambda row: (order[row["status"]], row["level"] == "central"))
+    return sorted(
+        rows,
+        key=lambda row: (
+            row["id"] != "pm-kisan" or row["status"] == "no",
+            order[row["status"]],
+            row["level"] == "central",
+        ),
+    )
 
 
 def score(scheme: Doc, query: str) -> int:

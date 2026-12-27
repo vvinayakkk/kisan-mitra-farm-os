@@ -1,4 +1,4 @@
-import { Check, Plus } from 'lucide-react'
+import { CalendarCheck, Check, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Icon } from '../../components/Glyph'
 import { api } from '../../lib/api'
@@ -55,7 +55,7 @@ export function Road({ stages, day, crop, offer }: { stages: Stage[]; day: numbe
     </svg>
     <div className="cr-stage"><div className="row between"><b>{tr(stage.name)}</b><small>{dayText(stage.from, language)} – {dayText(stage.to, language)}</small></div>
       {stage.work.map((work, i) => { const saved = planned(work); const on = Boolean(saved) || added.includes(`${open}${work}`); return <button key={work} type="button" className={on ? 'on' : ''} aria-pressed={on} disabled={on} aria-label={fmt(on ? t.cr_inWork : t.cr_addWork, { work: tr(work) })} onClick={() => void add(work, i)}>
-        <span className="glyph" style={{ width: 34, height: 34 }}><Icon name={hintArt(work)} size={17} /></span><span className="grow">{tr(work)}{saved && <small>{dayText(saved.day, language)}</small>}</span><i>{on ? <Check size={16} /> : <Plus size={16} />}</i></button> })}
+        <span className="glyph" style={{ width: 34, height: 34 }}><Icon name={hintArt(work)} size={17} /></span><span className="grow">{tr(work)}{saved && <small>{dayText(saved.day, language)}</small>}</span><i>{on ? <CalendarCheck size={16} /> : <Plus size={16} />}</i></button> })}
     </div>
   </div>
 }

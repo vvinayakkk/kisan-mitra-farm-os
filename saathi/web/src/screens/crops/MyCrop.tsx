@@ -1,4 +1,4 @@
-import { BadgeIndianRupee, BookOpen, CalendarDays, ScanSearch, ShoppingBasket, Trash2 } from 'lucide-react'
+import { BadgeIndianRupee, BookOpen, CalendarDays, ChevronRight, Plus, ScanSearch, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Glyph } from '../../components/Glyph'
 import { Stepper } from '../../components/Kit'
@@ -13,9 +13,11 @@ import { Road } from './Road'
 import { useUndo } from './lib'
 
 export function MyCrops({ open, setOpen, onAdd }: { open: string; setOpen: (id: string) => void; onAdd: () => void }) {
-  const { t, home, cropName, crops } = useApp()
+  const { t, home, cropName, crops, go } = useApp()
   const [bar, offer] = useUndo()
   if (!home) return null
+  const chosen = home.profile.crops ?? []
+  if (!home.crops.length && chosen.length) return <>{bar}<Section title={t.cr_chosen}>{chosen.map((id) => <button key={id} type="button" className="mandi" onClick={() => go('crops', { crop: id })}><Glyph of={cropArt(id)} size={40} /><span className="grow"><b>{cropName(id)}</b><small>{t.sowingDate}</small></span><ChevronRight size={20} /></button>)}<button type="button" className="btn soft block" onClick={onAdd}><Plus size={18} />{t.addCrop}</button></Section><Past /></>
   if (!home.crops.length) return <>{bar}<Empty art="sprout" text={t.noCrops}><button className="btn" onClick={onAdd}>{t.addCrop}</button></Empty><Past /></>
   const crop = home.crops.find((item) => item.id === open) ?? home.crops[0]
   return <>

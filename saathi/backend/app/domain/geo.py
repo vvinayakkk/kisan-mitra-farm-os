@@ -43,3 +43,19 @@ def towns() -> dict[str, tuple[str, float, float]]:
 
 def town(name: str | None) -> tuple[str, float, float] | None:
     return towns().get(plain(name)) if name else None
+
+
+def mandi_words(name: str) -> str:
+    """The town in a mandi's name, without APMC, brackets and yard words."""
+    return plain(re.sub(r"\(.*?\)|\b(?:APMC|market|sub ?yard|yard|F&V|veg)\b", " ", name, flags=re.I))
+
+
+def mandi_key(state: str, district: str, name: str) -> tuple[str, str, str]:
+    return plain(state), plain(district), mandi_words(name)
+
+
+@lru_cache
+def mandi_places() -> dict[tuple[str, str, str], tuple[float, float]]:
+    """Mandi towns from GeoNames, written by scripts/locate_mandis.py."""
+    with open(Path(__file__).parent / "mandi_places.tsv", encoding="utf-8") as handle:
+        return {(row[0], row[1], row[2]): (float(row[3]), float(row[4])) for row in csv.reader(handle, delimiter="\t")}

@@ -1,12 +1,20 @@
 export const rupee = (value: number | null | undefined, digits = 0) =>
   value === null || value === undefined ? '—' : `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: digits }).format(value)}`
 
+const LARGE: Record<string, [string, string]> = {
+  hi: ['लाख', 'करोड़'], mr: ['लाख', 'कोटी'], bn: ['লাখ', 'কোটি'], gu: ['લાખ', 'કરોડ'], pa: ['ਲੱਖ', 'ਕਰੋੜ'], ta: ['லட்சம்', 'கோடி'],
+  te: ['లక్షలు', 'కోట్లు'], kn: ['ಲಕ್ಷ', 'ಕೋಟಿ'], ml: ['ലക്ഷം', 'കോടി'], od: ['ଲକ୍ଷ', 'କୋଟି'],
+}
+
 export const short = (value: number) => {
   const size = Math.abs(value)
   const sign = value < 0 ? '-' : ''
-  if (size >= 1e7) return `${sign}₹${(size / 1e7).toFixed(1)} Cr`
-  if (size >= 1e5) return `${sign}₹${(size / 1e5).toFixed(1)} L`
-  if (size >= 1e4) return `${sign}₹${(size / 1e3).toFixed(0)}k`
+  const language = (globalThis.document?.documentElement.lang ?? 'en').split('-')[0]
+  const [lakh, crore] = LARGE[language] ?? ['L', 'Cr']
+  const round = (part: number) => Number(part.toFixed(1))
+  if (size >= 1e7) return `${sign}₹${round(size / 1e7)} ${crore}`
+  if (size >= 1e5) return `${sign}₹${round(size / 1e5)} ${lakh}`
+  if (size >= 1e4 && !LARGE[language]) return `${sign}₹${(size / 1e3).toFixed(0)}k`
   return `${sign}${rupee(size)}`
 }
 

@@ -4,7 +4,7 @@ import { Icon } from '../../components/Glyph'
 import { Tabs } from '../../components/Kit'
 import { Page, Section, Source } from '../../components/Ui'
 import { skyArt } from '../../lib/art'
-import { addDays, clock, dayLong, dayText, gap, iso, monthText, todayIso, weekday } from '../../lib/format'
+import { addDays, clock, dayLong, dayText, gap, iso, monthText, todayIso, weekday, weekdayLetter } from '../../lib/format'
 import type { Task } from '../../lib/types'
 import { fmt, useApp } from '../../state'
 import '../../styles/crops.css'
@@ -50,7 +50,7 @@ function Planner() {
     <Section title={day === today ? `${t.today}, ${dayText(day, language)}` : dayLong(day, language)} action={<button type="button" className="btn sm" onClick={() => setAdding('07:00')}><Plus size={17} />{t.cl_add}</button>}>
       {list.length ? list.map(line) : <button type="button" className="cl-empty" onClick={() => setAdding('07:00')}><Plus size={18} />{t.cl_nothing}</button>}
     </Section>
-    {soon.length > 0 && <Section title={t.comingUp}>{soon.map((task) => <button key={task.id} type="button" className="cl-soon" onClick={() => { setDay(task.day); setOpen(task.id) }}><span className="date-box"><b>{Number(task.day.slice(8))}</b><small>{weekday(task.day, language)}</small></span><i style={{ background: tone(task) }} /><span className="grow">{tr(task.title)}</span><small>{gap(today, task.day) === 0 ? t.today : gap(today, task.day) === 1 ? t.tomorrow : fmt(t.cl_inDays, { n: gap(today, task.day) })}</small><ChevronRight size={17} /></button>)}</Section>}
+    {soon.length > 0 && <Section title={t.comingUp}>{soon.map((task) => <button key={task.id} type="button" className="cl-soon" onClick={() => { setDay(task.day); setOpen(task.id) }}><span className="date-box"><b>{Number(task.day.slice(8))}</b><small>{dayText(task.day, language).replace(/[\d\s]+/g, '')}</small></span><i style={{ background: tone(task) }} /><span className="grow">{tr(task.title)}</span><small>{gap(today, task.day) === 0 ? t.today : gap(today, task.day) === 1 ? t.tomorrow : fmt(t.cl_inDays, { n: gap(today, task.day) })}</small><ChevronRight size={17} /></button>)}</Section>}
     {home?.weather && <Source name={home.weather.source.name} url={home.weather.source.url} asOf={home.weather.as_of} />}
     <AddWork open={Boolean(adding)} onClose={() => setAdding('')} day={day} time={adding || '07:00'} work={work} days={days} />
     {work.bar}
@@ -63,7 +63,7 @@ function Streak() {
   const worked = new Set((home?.entries ?? []).filter((entry) => entry.kind === 'work').map((entry) => entry.day))
   let run = 0
   for (let day = worked.has(today) ? today : addDays(today, -1); worked.has(day); day = addDays(day, -1)) run += 1
-  return <button type="button" className="cl-streak" onClick={() => go('diary')} aria-label={fmt(t.cl_streak, { n: run })}><Flame size={19} /><span className="grow">{run > 0 ? fmt(t.cl_streak, { n: run }) : t.cl_noStreak}</span><span className="cl-dots" aria-hidden>{Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((day) => <i key={day} className={`${worked.has(day) ? 'on' : ''} ${day === today ? 'now' : ''}`}>{weekday(day, language).slice(0, 1)}</i>)}</span></button>
+  return <button type="button" className="cl-streak" onClick={() => go('diary')} aria-label={fmt(t.cl_streak, { n: run })}><Flame size={19} /><span className="grow">{run > 0 ? fmt(t.cl_streak, { n: run }) : t.cl_noStreak}</span><span className="cl-dots" aria-hidden>{Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((day) => <i key={day} className={`${worked.has(day) ? 'on' : ''} ${day === today ? 'now' : ''}`}>{weekdayLetter(day, language)}</i>)}</span></button>
 }
 
 function Head({ text, back, next }: { text: string; back: () => void; next: () => void }) {

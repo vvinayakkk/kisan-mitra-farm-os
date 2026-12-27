@@ -98,6 +98,7 @@ function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
     case 'sell': return <>
       <Head image={cropArt(d.crop)} title={fmt(t.sellTitle, { crop: cropName(d.crop) })} side={<span className={`advice ${d.advice}`}>{t[`advice_${d.advice}` as 'advice_sell']}</span>} />
       <MandiRow row={d.best} best />
+      {d.asked && d.best.net > 0 && <p className="row between fc-total"><span>{d.quantity} {tr('quintal')} · {t.inHand}</span><b>{rupee(d.best.net * d.quantity)}</b></p>}
       {d.nearest.market_id !== d.best.market_id && <MandiRow row={d.nearest} />}
       <Gauge low={d.year_low} high={d.year_high} now={d.now} />
       <p className="tiny">{t.adviceNote}</p>
@@ -160,7 +161,7 @@ function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
     </>
     case 'scan': return <Head image={d.healthy ? 'done' : 'bug'} title={d.healthy ? t.plantHealthy : d.problem} note={d.crop ? cropName(d.crop) : ''} />
     case 'schemes': return <>
-      <Head image={'bank'} title={t.schemesTitle} note={fmt(t.found, { n: d.rows.length })} />
+      <Head image={'bank'} title={t.schemesTitle} note={fmt(t.found, { n: Math.min(4, d.rows.length) })} />
       {d.rows.slice(0, 4).map((row: Json) => <button className="mandi" key={row.id} onClick={() => go('schemes', { view: row.id })}><span className="grow"><b>{tr(row.name)}</b><small>{tr(row.benefit)}</small></span>{row.amount && <span className="pill-tag wrap">{tr(row.amount)}</span>}</button>)}
     </>
     case 'form': return <>

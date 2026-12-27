@@ -47,7 +47,7 @@
   "state": null,
   "category": "insurance",
   "benefit": "Crop insurance where the farmer pays at most 2% premium for kharif, 1.5% for rabi and 5% for commercial or horticultural crops.",
-  "amount": "Premium from 1.5%",
+  "amount": "Premium 1.5% to 5%",
   "eligibility": [
    "Farmers growing a notified crop in a notified area",
    "Tenant farmers and sharecroppers can also enrol"

@@ -247,7 +247,9 @@ async def sell_advice(ctx: Context, crop: Crop, quantity: MaybeNumber = None) ->
     found = ctx.c.market.outlook(crop, ctx.here, ctx.user.get("state") or "", ctx.rate)
     if not found:
         return Result(fact=f"No recent {crop} prices")
-    card = await ctx.save("sell", {**found, "quantity": quantity or 10, "source": _source(ctx, found["as_of"])})
+    card = await ctx.save(
+        "sell", {**found, "quantity": quantity or 10, "asked": bool(quantity), "source": _source(ctx, found["as_of"])}
+    )
     best, near = found["best"], found["nearest"]
     fact = (
         f"{crop}: best after transport {best['name']} {rupees(best['modal'])}/quintal"
@@ -513,7 +515,10 @@ async def water_need(ctx: Context, crop: AnyCrop = None) -> Result:
 # ---- crop health
 
 
-@tool('{problem: in English, crop?} signs of disease or pest told by voice: "yellow spots on leaves"', lookup=True)
+@tool(
+    '{problem: the signs exactly as told, in English, never a disease name: "yellow spots on leaves", crop?} disease or pest signs told by voice',
+    lookup=True,
+)
 async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Result:
     crop = crop or next(iter(crops.mentioned(ctx.said)), None) or ctx.main_crop
     rows = (
@@ -544,7 +549,7 @@ async def open_camera(ctx: Context, crop: AnyCrop = None) -> Result:
 
 @tool('{query} government schemes for a need: "tractor", "crop insurance", "loan"', lookup=True)
 async def find_scheme(ctx: Context, query: str = "") -> Result:
-    rows = schemes.listing(ctx.user, query=query)[:4] if query else schemes.listing(ctx.user)[:5]
+    rows = schemes.listing(ctx.user, query=query)[:4]
     rows = rows or schemes.listing(ctx.user)[:4]
     card = await ctx.save("schemes", {"query": query, "rows": rows})
     fact = "; ".join(

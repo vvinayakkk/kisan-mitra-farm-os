@@ -52,8 +52,8 @@ export function CropPage({ info }: { info: CropInfo }) {
     </section>
     <div className="cr-split">
       <div>
-        <Verdict tone={sowOk && cutOk ? 'good' : sowOk ? 'plain' : 'warn'} icon={CalendarCheck} title={sowOk ? t.cr_sowOk : fmt(t.cr_sowOff, { months: [...sowMonths(info)].map((month) => monthShort(month, language)).join(', ') })}>
-          <span>{cutOk ? fmt(t.cr_cutOk, { month: monthShort(monthOf(harvest), language) }) : fmt(t.cr_cutOff, { month: monthShort(monthOf(harvest), language) })}</span></Verdict>
+        <Verdict tone={sowOk ? 'good' : 'warn'} icon={CalendarCheck} title={sowOk ? t.cr_sowOk : fmt(t.cr_sowOff, { months: [...sowMonths(info)].map((month) => monthShort(month, language)).join(', ') })}>
+          <span>{cutOk ? fmt(t.cr_cutOk, { month: monthShort(monthOf(harvest), language) }) : sowOk ? `${t.harvest}: ${monthShort(monthOf(harvest), language)}` : fmt(t.cr_cutOff, { month: monthShort(monthOf(harvest), language) })}</span></Verdict>
         {inWeek && <p className="cr-rain"><CloudRain size={18} />{fmt(t.cr_rainSow, { mm: Math.round(rain) })}</p>}
       </div>
       <div className="cr-start"><Stepper label={t.landAcres} value={acres} step={0.25} min={0.25} onChange={setAcres} />
