@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { installFitWords } from './lib/fitWords'
 import { installTapHaptics } from './lib/haptics'
 import { AppProvider } from './state'
 import './styles/theme.css'
@@ -12,6 +13,7 @@ import './styles/world.css'
 import './styles/kit.css'
 
 installTapHaptics()
+installFitWords()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
