@@ -16,6 +16,11 @@ test('odd prices never win', () => {
   expect(rank(rows, load).map((row) => row.market_id)).toEqual([3, 2, 1])
 })
 
+test('an old price never wins', () => {
+  const rows = [{ market_id: 1, modal: 2500, km: 5, day: '2026-12-18' }, { market_id: 2, modal: 1700, km: 5, day: '2026-12-23' }] as Quote[]
+  expect(rank(rows, load)[0].market_id).toBe(2)
+})
+
 test('break even price covers storage and loss', () => {
   const plan = holding(10, 1000, 30 / 7, 20, 10)
   expect(plan.left).toBeCloseTo(9)

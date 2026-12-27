@@ -18,8 +18,12 @@ export function inHand(modal: number, km: number, load: Load) {
 }
 
 export type Ranked = Quote & { sum: ReturnType<typeof inHand> }
-export const rank = (quotes: Quote[], load: Load): Ranked[] =>
-  quotes.map((row) => ({ ...row, sum: inHand(row.modal, row.km ?? 0, load) })).sort((a, b) => Number(Boolean(a.odd)) - Number(Boolean(b.odd)) || b.sum.hand - a.sum.hand)
+/** Most money first. Odd prices, and prices over two days older than the newest one, never win. */
+export const rank = (quotes: Quote[], load: Load): Ranked[] => {
+  const newest = quotes.map((row) => row.day ?? '').sort().at(-1)
+  const weak = (row: Quote) => Number(Boolean(row.odd) || Boolean(newest && row.day && gap(row.day, newest) > 2))
+  return quotes.map((row) => ({ ...row, sum: inHand(row.modal, row.km ?? 0, load) })).sort((a, b) => weak(a) - weak(b) || b.sum.hand - a.sum.hand)
+}
 
 /** The usual price around a day, or null when the records do not reach it. */
 export function around(history: PricePoint[], day: string, width = 5): number | null {
