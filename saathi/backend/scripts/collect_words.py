@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 
 def strings() -> list[str]:
+    from app.agent.tools import SAMPLE_WORK
     from app.services import forms, schemes
 
     domain = ROOT / "app" / "domain"
@@ -33,6 +35,8 @@ def strings() -> list[str]:
     found += sorted({crop["category"] for crop in crops})
     found += ["kg", "quintal", "tonne", "bag", "litre", "piece", "hour", "day", "acre", "dozen", "crate"]
     found += ["Water", "Seed", "Fertiliser", "Labour", "Tractor", "Straw", "Milk", "Fodder", "Tractor with driver"]
+    found += ["clay", "clay loam", "sandy clay loam", "sandy", "sandy loam", "loam", "Home field", *SAMPLE_WORK]
+    found += re.findall(r'"(?:item|want)": "([^"]+)"', (ROOT / "app/services/exchange.py").read_text(encoding="utf-8"))
     return list(dict.fromkeys(text for text in found if text and any(c.isalpha() for c in text)))
 
 

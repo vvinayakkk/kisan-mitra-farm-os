@@ -19,13 +19,13 @@ import { WorkPanel } from './Work'
 import { useLand, type Mode } from './useLand'
 
 export function Land() {
-  const { t, home, go } = useApp()
+  const { t, tr, home, go } = useApp()
   const fields = home?.fields ?? []
   const [chosen, setChosen] = useState('')
   const field = fields.find((item) => item.id === chosen) ?? fields[0]
   if (home && !field) return <Page title={t.landTitle}><Empty art="map" text={t.addLandNote}><button className="btn" onClick={() => go('mark')}>{t.addLand}</button></Empty></Page>
   if (!field) return <Page title={t.landTitle}><div className="farm-stage wait" /></Page>
-  return <LandOf key={field.id} field={field} head={fields.length > 1 && <Chips options={fields.map((item) => [item.id, `${item.name} · ${item.acres}`])} value={field.id} onChange={setChosen} />} />
+  return <LandOf key={field.id} field={field} head={fields.length > 1 && <Chips options={fields.map((item) => [item.id, `${tr(item.name)} · ${item.acres}`])} value={field.id} onChange={setChosen} />} />
 }
 
 function LandOf({ field, head }: { field: Field; head: React.ReactNode }) {
@@ -54,7 +54,7 @@ function LandOf({ field, head }: { field: Field; head: React.ReactNode }) {
   const views: [View, string, typeof Eye][] = [['corner', t.ld_viewCorner, Move3d], ['top', t.ld_viewTop, Layers], ['walk', t.ld_viewWalk, Footprints]]
   const Panel = { look: Explore, grow: Grow, work: WorkPanel, water: WaterPanel, plan: Plan, weather: WhatIf, soil: Soil }[land.mode]
   return (
-    <Page title={field.name} className="land-page" action={<button className="icon-btn soft" aria-label={t.addLand} onClick={() => go('mark')}><Plus size={20} /></button>}>
+    <Page title={land.tr(field.name)} className="land-page" action={<button className="icon-btn soft" aria-label={t.addLand} onClick={() => go('mark')}><Plus size={20} /></button>}>
       {head}
       <div className={`farm-stage land-stage ${full ? 'full' : ''}`} ref={stage}>
         <Farm3D ref={scene} label={t.farm3d} onReady={() => setReady(true)} plan={{ points: field.points, heights: field.height, soil: field.soil?.texture, plots: land.plots, layer, sky: land.sky, hour: land.hour, marks: land.marks, flood: land.flood, thirst: land.thirst }}

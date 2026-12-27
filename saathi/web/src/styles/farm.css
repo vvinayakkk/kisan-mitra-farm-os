@@ -475,6 +475,7 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 
 /* cards that live in the voice screen */
 .fc-land { position: relative; height: 230px; margin: 12px 0 4px; border-radius: 16px; overflow: hidden; background: linear-gradient(#bfdded 0%, #e6f0e6 58%, #dfe8cf 100%); }
+.voice .fc-land { height: min(44dvh, 400px); }
 .fc-offer { width: 100%; padding: 10px 0; border-top: 1px solid var(--line); }
 .fc-offer:first-of-type { border-top: 0; }
 .fc-offer .two { margin-top: 8px; }
