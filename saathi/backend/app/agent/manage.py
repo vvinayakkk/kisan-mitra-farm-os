@@ -203,6 +203,9 @@ async def call(ctx: Context, who: str) -> Result:
                   fact=f"Dialer opened with the number of {row['name']}, {' '.join(str(row['number']))}; the farmer presses the call button")  # fmt: skip
 
 
+SOIL = re.compile("soil|mitti|maati|मिट्टी|मृदा|माती|মাটি|மண்|నేల|మట్టి|ಮಣ್ಣ|മണ്ണ|માટી|ਮਿੱਟੀ|ମାଟି", re.I)
+
+
 @tool(
     '{layer?: "farm"|"photo"|"height", grow?: bool, crop?, name?} the farm in 3D: satellite photo, slope, watch the crop grow, or try another crop on it',
     lookup=True,
@@ -230,6 +233,8 @@ async def show_land(
     }  # fmt: skip
     told = [f"The farm {field['name']} is {field['acres']} acre and is shown in 3D"]
     told += [f"soil {soil['texture']}, pH {soil['ph']}"] if soil.get("texture") else []
+    if not soil.get("texture") and SOIL.search(ctx.said):
+        told += ["the soil map has no reading for this place, so a soil test from the nearest lab is the way to know"]
     told += [f"{drop} metre between its highest and lowest point"] if layer == "height" and drop is not None else []
     told += [f"{data['crop']} is shown growing on it"] if data["crop"] and (grow or crop) else []
     fact = "; ".join(told)

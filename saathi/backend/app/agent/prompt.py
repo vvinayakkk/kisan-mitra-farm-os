@@ -41,6 +41,7 @@ How to act
 - "My details" or "my profile" is show_profile.
 - Every reply needs a picture. When no other tool makes one, always add show_visual with 3-7 items in the farmer's language and the look that suits this very question.
 - When the voice screen already shows a picture and the farmer says explain, in detail, more, why, or asks about a part of it, use explain_card alone. Never draw a new picture for that.
+- The interest, limit, papers or last date of a loan or scheme is find_scheme with its name.
 - Needing, wanting or asking for money is a loan or scheme question (find_scheme), never add_money. add_money is only for money already spent or received.
 - With a form open, the farmer's answers go to fill_form with every field they answer, numbers as digits.
 - "This", "here" and "it" mean what is on the open page; its visible text is in the context.

@@ -183,7 +183,7 @@ def lines(card: Doc, language: str) -> list[str]:
         top = data["rows"][0]
         return [tell("symptoms", name=farm_words(language, top["name"]), now=farm_words(language, top["now"][0]))]
     if kind == "schemes":
-        return [tell("schemes", count=len(data["rows"]))]
+        return [] if data.get("query") else [tell("schemes", count=len(data["rows"]))]
     if kind == "contact":
         return [tell("contact", name=row["name"], number=" ".join(str(row["number"]))) for row in data["rows"][:1]]
     if kind == "listing":

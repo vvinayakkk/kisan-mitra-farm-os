@@ -154,7 +154,18 @@ class Turn:
             "max_completion_tokens": 200, **prompt.model_options(model),
         }  # fmt: skip
         with suppress(ProviderUnavailable, ProviderNotConfigured):
-            line = JUNK.sub("", (await self.c.groq.complete(payload)).strip().split("\n")[0]).strip(" \"'")
+            if self.c.writer.configured and not self.language.startswith("en"):
+                raw = "".join(
+                    [
+                        part
+                        async for part in self.c.writer.stream(
+                            {"messages": payload["messages"], "max_completion_tokens": 60, "temperature": 0.5}
+                        )
+                    ]
+                )
+            else:
+                raw = await self.c.groq.complete(payload)
+            line = JUNK.sub("", raw.strip().split("\n")[0]).strip(" \"'")
             if not line or len(line) > 90 or re.search(r"\d", line):
                 return
             audio = await self.c.tts.speak(line, self.language) if self.c.tts.configured else None

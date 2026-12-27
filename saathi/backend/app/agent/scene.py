@@ -184,10 +184,11 @@ def lead(said: str, language: str, before: list[str]) -> list[Doc]:
     return [
         {
             "role": "system",
-            "content": f"A farmer just asked a helper for something. Write the 3 to 8 words the helper says while starting on it, in {resolve(language).style}. "
-            "It must be about this exact request, name its subject, and sound like a friendly neighbour thinking aloud. Do not answer, "
-            "say that anything is done, given or found, promise, ask, greet or repeat the whole request. Never say one second, one minute, wait, hold on, a moment, let me check or "
-            f"okay, in any language. Do not begin like any of these: {' / '.join(before) or 'none'}. Only the words.",
+            "content": f"A farmer just asked a helper something. Write only the 3 to 8 words the helper murmurs while turning to it, in {resolve(language).style}. "
+            "It says in the first person that the helper is now looking at, thinking about or going through the subject the farmer named, such as 'Looking into yellow rust in wheat' or 'Thinking about your onion price'. Use only facts the farmer said; add nothing new about the crop, weather or price. "
+            "It is never the answer: no advice, medicine, fertiliser, number, cause, result, plan or promise, nothing you will bring, give or do in the field, and no question. "
+            "Never call the farmer brother, sister, sir, madam or friend. Never say one second, one minute, wait, hold on, a moment, let me check or "
+            f"okay, in any language. Do not begin like any of these: {' / '.join(before) or 'none'}.",
         },
         {"role": "user", "content": said[:300]},
     ]

@@ -166,6 +166,10 @@ async def run(ctx: Context, action: Doc) -> Result:
         wrong = str(problem["loc"][0]) if problem["loc"] else ""
         if wrong in values and known[wrong].default is not inspect.Parameter.empty:
             return await run(ctx, {key: value for key, value in action.items() if key != wrong})
+        if wrong == "crop" and values.get("crop"):
+            return Result(
+                fact=f"The app has no information on {values['crop']} yet, only on 40 main crops", lookup=True
+            )
         return Result(fact=f"{name} not done: the {wrong or 'request'} was not clear", lookup=True)
     except (LookupError, ValueError) as error:
         return Result(fact=f"{name} not done: {error}", lookup=True)
@@ -493,7 +497,10 @@ async def water_need(ctx: Context, crop: AnyCrop = None) -> Result:
 @tool('{problem: in English, crop?} signs of disease or pest told by voice: "yellow spots on leaves"', lookup=True)
 async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Result:
     crop = crop or next(iter(crops.mentioned(ctx.said)), None) or ctx.main_crop
-    rows = doctor.search(problem, crop) or [doctor.cited(d, crop) for d in doctor.DISEASES if crop in d["crops"]][:3]
+    rows = (
+        doctor.search(f"{problem} {ctx.said}", crop)
+        or [doctor.cited(d, crop) for d in doctor.DISEASES if crop in d["crops"]][:3]
+    )
     if not rows:
         raise LookupError("ask for a photo of the plant")
     card = await ctx.save("symptoms", {"crop": crop, "problem": problem, "rows": rows[:3]})
@@ -558,9 +565,11 @@ async def fill_form(ctx: Context, form: str, values: dict[str, Any] | None = Non
 @tool("{topic} phone number of a help line", lookup=True)
 async def helpline(ctx: Context, topic: str = "") -> Result:
     words = geo.plain(topic).split()
-    ranked = sorted(
-        schemes.CONTACTS, key=lambda c: -sum(w in geo.plain(f"{c['name']} {c['for']}") for w in words if len(w) > 2)
-    )
+    scored = [
+        (sum(w in geo.plain(f"{c['name']} {c['for']}") for w in words if len(w) > 2), c) for c in schemes.CONTACTS
+    ]
+    found = [c for points, c in sorted(scored, key=lambda pair: -pair[0]) if points]
+    ranked = found or schemes.CONTACTS
     if not ranked:
         raise LookupError("no number found")
     card = await ctx.save("contact", {"rows": ranked[:3]})
