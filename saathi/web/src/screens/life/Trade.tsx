@@ -1,6 +1,6 @@
 import '../../styles/life.css'
 import { Check, Handshake, LogOut, Plus, RefreshCw, Scale, Truck as TruckIcon, Users, Volume2, WandSparkles } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Slide, Stepper, Verdict } from '../../components/Kit'
 import { Chips, Empty, Field, Loading, Page, ReadAloud, Section, speakOnce } from '../../components/Ui'
 import { Scene } from '../../life3d/Scene'
@@ -132,6 +132,7 @@ export function Truck() {
   const rows = data?.rows ?? []
   const pool = rows.find((row) => row.id === at) ?? rows[0]
   const mine = pool?.members.find((row: Json) => row.me)
+  useEffect(() => { if (mine) setQty(mine.qty) }, [pool?.id, mine?.qty])
   const act = async (work: () => Promise<unknown>) => { setBusy(true); try { await work(); haptic.success(); await reload() } catch { toast(t.tryAgain) } finally { setBusy(false) } }
   const scene = useMemo(() => pool ? { members: making ? [{ qty }] : pool.members, room: making ? 40 : pool.room } : { members: making ? [{ qty }] : [], room: 40 }, [pool, making, qty])
   return <Page title={t.lf_truck} eyebrow={t.tr_eyebrow}>
@@ -141,7 +142,7 @@ export function Truck() {
       <div className="life-route"><b>{cropName(pool.crop)}</b><span>{mandi(pool.mandi)} · {pool.km} km</span><span>{dayText(pool.day, language)}</span></div>
       <div className="figures"><div className="figure"><b>{pool.total} / {pool.room} q</b><small>{t[`tr_${pool.vehicle}` as 'tr_truck']}</small></div><div className="figure"><b>{rupee(pool.cost)}</b><small>{t.tr_cost}</small></div><div className="figure up"><b>{rupee(pool.saved)}</b><small>{t.tr_saved}</small></div></div>
       <ul className="life-crew">{pool.members.map((row: Json, i: number) => <li key={i} className={`${row.me ? 'me' : ''} ${who === i ? 'on' : ''}`}><i data-shade={i % 8} /><span className="grow"><b>{row.me ? t.tr_you : row.name}</b> <Demo on={row.demo} /><small>{[row.village, `${row.qty} q`].filter(Boolean).join(' · ')}</small></span><span className="mandi-price"><b>{rupee(row.part)}</b>{row.saved > 0 && <small>{fmt(t.tr_less, { amount: rupee(row.saved) })}</small>}</span></li>)}</ul>
-      <Slide label={t.tr_load} value={mine && !who ? mine.qty : qty} min={1} max={100} show={(value) => `${value} q`} onChange={setQty} />
+      <Slide label={t.tr_load} value={qty} min={1} max={100} show={(value) => `${value} q`} onChange={setQty} />
       <div className="row"><button className="btn grow" disabled={busy} onClick={() => void act(() => api.post(`/life/trucks/${pool.id}/join`, { qty }))}><Users size={18} />{mine ? t.tr_change : t.tr_join}</button>{mine && <button className="btn soft" disabled={busy} onClick={() => void act(() => api.post(`/life/trucks/${pool.id}/leave`))}><LogOut size={18} />{t.tr_leave}</button>}</div>
       <p className="tiny">{t.tr_note}</p>
     </>}
