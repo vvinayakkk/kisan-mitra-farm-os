@@ -57,7 +57,7 @@ export function App() {
 }
 
 function Shell({ welcome }: { welcome: boolean }) {
-  const { t, tr, place, overlay, message, home, go, show, touring, setTouring } = useApp()
+  const { t, tr, place, overlay, message, takeBack, home, go, show, touring, setTouring } = useApp()
   const { active, begin } = useVoice()
   const updates = useUpdates(active)
   const Screen = SCREENS[place.route] ?? Home
@@ -84,7 +84,7 @@ function Shell({ welcome }: { welcome: boolean }) {
       {overlay === 'voice' && <Voice />}
       {overlay === 'call' && <Suspense fallback={null}><Call /></Suspense>}
       {overlay === 'chat' && <Chat />}
-      {message && <div className="toast" role="status">{message}</div>}
+      {message && <div className="toast" role="status">{message}{takeBack && <button onClick={() => takeBack.run()}>{t.undo}</button>}</div>}
       {touring && !overlay && place.route === 'home' && <Tour steps={steps} onDone={() => { write('km.toured', true); setTouring(false) }} />}
       {updates.webReady && <div className="banner"><span className="grow">{t.updateReady}</span><button className="btn sm" onClick={() => window.location.reload()}><RefreshCw size={15} />{t.refresh}</button></div>}
       <Sheet open={Boolean(updates.apk)} onClose={() => updates.dismissApk?.()} label={t.updateApp}>{updates.apk && <><h2 className="subtitle">{t.updateApp}</h2><p className="body">{updates.apk.version}</p><button className="btn block" onClick={() => void openDownload(updates.apk!.url)}><Download size={18} />{t.download}</button></>}</Sheet>

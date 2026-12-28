@@ -29,18 +29,18 @@ PAGES = (
     "school",
 )
 VOICE = {
-    "claim": {"report_loss", "show_losses"},
+    "claim": {"report_loss", "claim_reported", "show_losses"},
     "bill": {"check_bill"},
     "haggle": {"bargain"},
-    "label": {"check_label"},
+    "label": {"check_label", "mix_dose"},
     "health": {"field_health"},
-    "near": {"disease_near"},
+    "near": {"disease_near", "protect_crop"},
     "walk": {"walk", "walk_pin"},
     "radio": {"farm_radio"},
     "talk": {"crop_talk"},
     "story": {"season_story", "look_back"},
     "truck": {"show_trucks", "share_truck", "join_truck"},
-    "family": {"show_family", "invite_family", "change_family"},
+    "family": {"show_family", "invite_family", "join_family", "change_family"},
     "school": {"lesson"},
 }
 

@@ -41,7 +41,8 @@ interface App {
   back: () => void
   overlay: Overlay
   show: (overlay: Overlay) => void
-  toast: (text: string) => void
+  toast: (text: string, undo?: () => unknown) => void
+  takeBack: { run: () => unknown } | null
   message: string
   touring: boolean
   setTouring: (on: boolean) => void
@@ -162,11 +163,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { if (token) visit(place) }, [place, token])
 
-  const toast = useCallback((text: string) => {
+  const [takeBack, setTakeBack] = useState<{ run: () => unknown } | null>(null)
+  const toast = useCallback((text: string, undo?: () => unknown) => {
     setMessage(text)
     note(text)
+    setTakeBack(undo ? { run: () => { setMessage(''); void undo() } } : null)
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setMessage(''), 2600)
+    timer.current = window.setTimeout(() => setMessage(''), undo ? 7000 : 2600)
   }, [])
 
   const byId = useMemo(() => new Map((crops ?? []).map((crop) => [crop.id, crop])), [crops])
@@ -179,8 +182,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<App>(() => ({
     t, tr, language, setLanguage, friend, setFriend, scarf, setScarf, foundFriends, config, profile, setProfile, token, signIn, signOut, home, refresh: reload, crops: crops ?? [], cropName,
-    place, go, back, overlay, show, toast, message, touring, setTouring,
-  }), [t, tr, language, setLanguage, friend, setFriend, scarf, setScarf, foundFriends, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, message, touring])
+    place, go, back, overlay, show, toast, takeBack, message, touring, setTouring,
+  }), [t, tr, language, setLanguage, friend, setFriend, scarf, setScarf, foundFriends, config, profile, setProfile, token, signIn, signOut, home, reload, crops, cropName, place, go, back, overlay, show, toast, takeBack, message, touring])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

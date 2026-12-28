@@ -1,6 +1,7 @@
 """Short lessons for the crop in the field, made only from the sourced crop, disease and rule data."""
 
 import random
+import re
 
 from app.agent.spoken import farm_words, money, say
 from app.domain import crops
@@ -13,15 +14,29 @@ PASS = 0.6
 
 
 def _quiz(dice: random.Random, ask: str, right: str, wrong: list[str]) -> Doc | None:
-    options = [right, *[text for text in dict.fromkeys(wrong) if text != right][:2]]
+    options = [right, *[text for text in dict.fromkeys(wrong) if text != right and not _same(text, right)][:2]]
     if len(options) < 2:
         return None
     dice.shuffle(options)
     return {"ask": ask, "options": options, "answer": options.index(right)}
 
 
+def _same(one: str, other: str) -> bool:
+    """Two answers that share a main word, such as "weed" and "weed by 30 days", cannot both be offered."""
+    a, b = ({word for word in re.findall(r"\w+", text.casefold()) if len(word) > 3} for text in (one, other))
+    return bool(a & b) and not any(char.isdigit() for char in one + other)
+
+
 def _near(value: float, *shares: float) -> list[float]:
     return [round(value * share, 1) for share in shares]
+
+
+def _prevent(row: Doc, crop: str) -> str:
+    """A disease shared by two crops must not teach the other crop's work."""
+    fits = [
+        text for text in row["prevent"] if crop in ("potato", "ginger", "turmeric") or "tuber" not in text.casefold()
+    ]
+    return (fits or row["prevent"])[0]
 
 
 def lessons(crop: str, stage: int, language: str) -> list[Doc]:
@@ -36,7 +51,13 @@ def lessons(crop: str, stage: int, language: str) -> list[Doc]:
 
     dice = random.Random(f"{crop}{stage}")
     now = info["stages"][min(stage, len(info["stages"]) - 1)]
-    elsewhere = [work for row in info["stages"] if row is not now for work in row["work"] if work not in now["work"]]
+    elsewhere = [
+        work
+        for row in info["stages"]
+        if row is not now
+        for work in row["work"]
+        if not any(_same(work, mine) or work == mine for mine in now["work"])
+    ]
     dice.shuffle(elsewhere)
     after = info["stages"][stage + 1]["name"] if stage + 1 < len(info["stages"]) else ""
     rows: list[Doc] = [
@@ -68,6 +89,8 @@ def lessons(crop: str, stage: int, language: str) -> list[Doc]:
         }
     ]
     bags = {row["name"]: row["bags"] for row in farm.fertiliser(crop, 1)["items"]}
+    # Pulses need almost no urea, so their question is about DAP.
+    main = "Urea" if bags["Urea"] >= 0.5 else "DAP"
     dose = tell("sl_food_dose", urea=f"{bags['Urea']:g}", dap=f"{bags['DAP']:g}", mop=f"{bags['MOP']:g}")
     rows.append(
         {
@@ -82,9 +105,9 @@ def lessons(crop: str, stage: int, language: str) -> list[Doc]:
             "quiz": [
                 _quiz(
                     dice,
-                    tell("sl_food_q"),
-                    f"{bags['Urea']:g}",
-                    [f"{value:g}" for value in _near(bags["Urea"] or 1, 2.5, 0.3)],
+                    tell("sl_food_q" if main == "Urea" else "sl_dap_q"),
+                    f"{bags[main]:g}",
+                    [f"{value:g}" for value in _near(bags[main], 2.5, 0.3)],
                 )
             ],
             "source": info["source"],
@@ -127,7 +150,7 @@ def lessons(crop: str, stage: int, language: str) -> list[Doc]:
                     tell("sl_signs", signs=", ".join(words(text) for text in row["symptoms"][:2])),
                     tell("sl_spread", how=words(row["spread"])),
                     tell("sl_do", work=words(row["now"][0])),
-                    tell("sl_later", work=words(row["prevent"][0])),
+                    tell("sl_later", work=words(_prevent(row, crop))),
                 ],
                 "quiz": [
                     _quiz(

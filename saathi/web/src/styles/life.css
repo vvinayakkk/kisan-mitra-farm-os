@@ -94,6 +94,7 @@
 .life-options button { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; text-align: start; opacity: 1; }
 .life-options button > b { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--sage); border-radius: 50%; color: var(--forest); font-size: 13px; }
 .life-options .right { border-color: var(--sage); background: var(--mist); }
+.life-options .wrong { border-color: var(--clay); background: var(--clay-soft); }
 .life-lessons { display: grid; gap: 8px; margin-top: 14px; }
 .life-lessons > button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-align: start; }
 .life-lessons small { display: block; color: var(--muted); } .life-lessons .won { border-color: var(--sun); background: #fffaec; }

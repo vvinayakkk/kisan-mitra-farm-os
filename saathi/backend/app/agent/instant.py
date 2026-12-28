@@ -5,7 +5,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.agent import words
+from app.agent import counting, words
 from app.agent.lexicon import JOIN, LETTER, MONTHS, WEEKDAYS, has, pick, tables
 from app.core.clock import today
 from app.domain import crops, geo
@@ -20,119 +20,6 @@ SCALE = [
     (1000, r"thousand|hazaa?r|hajaa?r|k|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|వేల|ಸಾವಿರ|ആയിരം|હજાર|ਹਜ਼ਾਰ|ହଜାର"),
     (100, r"hundred|sau|सौ|शे|শো|শ|நூறு|వందలు|వందల|ನೂರು|നൂറ്|સો|ਸੌ|ଶହ"),
 ]
-HINDI = [
-    "एक",
-    "दो",
-    "तीन",
-    "चार",
-    "पांच|पाँच",
-    "छह|छः|छे",
-    "सात",
-    "आठ",
-    "नौ",
-    "दस",
-    "ग्यारह",
-    "बारह",
-    "तेरह",
-    "चौदह",
-    "पंद्रह|पन्द्रह",
-    "सोलह",
-    "सत्रह",
-    "अठारह",
-    "उन्नीस",
-    "बीस",
-    "इक्कीस",
-    "बाईस|बाइस",
-    "तेईस|तेइस",
-    "चौबीस",
-    "पच्चीस",
-    "छब्बीस",
-    "सत्ताईस|सत्ताइस",
-    "अट्ठाईस|अठ्ठाईस|अट्ठाइस",
-    "उनतीस",
-    "तीस",
-    "इकतीस",
-    "बत्तीस",
-    "तैंतीस",
-    "चौंतीस",
-    "पैंतीस",
-    "छत्तीस",
-    "सैंतीस",
-    "अड़तीस",
-    "उनतालीस",
-    "चालीस",
-    "इकतालीस",
-    "बयालीस",
-    "तैंतालीस",
-    "चौवालीस",
-    "पैंतालीस",
-    "छियालीस",
-    "सैंतालीस",
-    "अड़तालीस",
-    "उनचास",
-    "पचास",
-    "इक्यावन",
-    "बावन",
-    "तिरपन",
-    "चौवन",
-    "पचपन",
-    "छप्पन",
-    "सत्तावन",
-    "अट्ठावन",
-    "उनसठ",
-    "साठ",
-    "इकसठ",
-    "बासठ",
-    "तिरसठ",
-    "चौंसठ",
-    "पैंसठ",
-    "छियासठ",
-    "सड़सठ",
-    "अड़सठ",
-    "उनहत्तर",
-    "सत्तर",
-    "इकहत्तर",
-    "बहत्तर",
-    "तिहत्तर",
-    "चौहत्तर",
-    "पचहत्तर",
-    "छिहत्तर",
-    "सतहत्तर",
-    "अठहत्तर",
-    "उन्यासी",
-    "अस्सी",
-    "इक्यासी",
-    "बयासी",
-    "तिरासी",
-    "चौरासी",
-    "पचासी",
-    "छियासी",
-    "सत्तासी",
-    "अट्ठासी",
-    "नवासी",
-    "नब्बे",
-    "इक्यानवे",
-    "बानवे",
-    "तिरानवे",
-    "चौरानवे",
-    "पचानवे",
-    "छियानवे",
-    "सत्तानवे",
-    "अट्ठानवे",
-    "निन्यानवे",
-]
-SPOKEN = {word: count for count, words in enumerate(HINDI, 1) for word in words.split("|")}
-ONES = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
-TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
-SPOKEN |= {word: count for count, word in enumerate(ONES, 1)}
-SPOKEN |= {ten: tens * 10 for tens, ten in enumerate(TENS, 2)}
-SPOKEN |= {
-    f"{ten} {one}": tens * 10 + count for tens, ten in enumerate(TENS, 2) for count, one in enumerate(ONES[:9], 1)
-}
-SPELT = re.compile(
-    rf"(?<![{LETTER}])({'|'.join(sorted(SPOKEN, key=len, reverse=True))})(?=\s+(?:{'|'.join(unit for _, unit in SCALE)})(?![{LETTER}]))",
-    re.I,
-)  # fmt: skip
 NUMBER = re.compile(
     rf"(?<![\d.])(\d+(?:\.\d+)?)(?:\s*({'|'.join(unit for _, unit in SCALE)})(?![{LETTER}]))?", re.I
 )  # fmt: skip
@@ -186,8 +73,16 @@ class Match:
 
 def clean(text: str) -> str:
     text = text.translate(DIGITS).replace("₹", " ").replace("\u200c", "\u200c")
-    text = SPELT.sub(lambda found: str(SPOKEN[found[1].lower()]), text)
-    return re.sub(r"\s+", " ", re.sub(r"(?<=\d),(?=\d)", "", text)).strip()
+    return re.sub(r"\s+", " ", counting.digits(re.sub(r"(?<=\d),(?=\d)", "", text))).strip()
+
+
+MANDI = re.compile(
+    r"mandi|market|मंडी|बाजार|बाज़ार|বাজার|মান্ডি|சந்தை|மண்டி|మార్కెట్|మండి|ಮಾರುಕಟ್ಟೆ|ಮಂಡಿ|മാർക്കറ്റ്|ചന്ത|બજાર|મંડી|ਮੰਡੀ|ବଜାର|ମଣ୍ଡି", re.I
+)
+
+
+def _is(unit: str, rest: str) -> bool:
+    return bool(tables()[0][unit].match(rest.lstrip()))
 
 
 def rate(text: str) -> float | None:
@@ -396,6 +291,8 @@ def understand(text: str) -> list[Doc] | None:
         return None
     if has("remind", text) and amounts and has("spent", text):
         return None
+    if has("remind", text) and has("if", text):
+        return None
     if has("remind", text):
         clock, rest = _clock(text)
         title = _title(_undated(rest))
@@ -415,6 +312,8 @@ def understand(text: str) -> list[Doc] | None:
         return [{"type": "open_camera"}]
     if has("history", text) and not (grown and has("price", text)):
         return None
+    if has("open", text) and size <= 7 and not amounts and pick(2, text) == ["money"] and len(pick(1, text)) == 1:
+        return [{"type": "show_money", "category": pick(1, text)[0], **one}]
     if has("open", text) and not grown and size <= 7 and not amounts:
         found = pick(2, text)
         if found == ["land"] and size > 5 or found == ["tools"] and size > 3 or has("part", text):
@@ -472,18 +371,26 @@ def understand(text: str) -> list[Doc] | None:
     if has("scheme", text):
         needs = pick(3, text)
         return [{"type": "find_scheme", "query": needs[0] if needs else ""}] if len(needs) <= 1 and size <= 12 else None
-    if amounts and not has("price", text):
+    if amounts and not has("price", text) and (not has("sell", text) or has("ask", text)):
         return None
     if has("helpline", text):
         return [{"type": "helpline", "topic": text[:80]}] if size <= 8 else None
     if has("price", text) and (has("weather", text) or has("rain", text)):
+        return None
+    if amounts and has("sell", text) and not has("ask", text):
+        sale = [(value, unit) for value, _, end in amounts for unit in ("quintal", "kg") if _is(unit, text[end:])]
+        price = [value for value, *_ in amounts if value not in [amount for amount, _ in sale]]
+        if one and len(sale) == 1 and len(price) == 1 and not has("where", text) and not has("if", text):
+            quantity, unit = sale[0]
+            goods = {"item": crops.BY_ID[one["crop"]]["name"].split(" (")[0], "quantity": quantity, "unit": unit}
+            return [{"type": "post_listing", "kind": "sell", **goods, "price": price[0], "per": unit}]
         return None
     if has("price", text) and not has("if", text):
         if not grown or len(grown) > 4 or has("sell", text) and has("where", text):
             return [{"type": "sell_advice", **one}] if one else None
         place = _place(text)
         return [{"type": "show_price", "crop": crop, **({"place": place} if place else {})} for crop in grown]
-    if one and has("sell", text) and has("where", text):
+    if one and has("where", text) and (has("sell", text) or MANDI.search(text) and not has("rain", text)):
         return [{"type": "sell_advice", **one}]
     if has("spray", text) and (has("ask", text) or has("where", text) or has("tomorrow", text)) and size <= 10:
         return [{"type": "spray_time"}]

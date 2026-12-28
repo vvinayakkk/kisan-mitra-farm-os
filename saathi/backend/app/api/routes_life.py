@@ -51,6 +51,7 @@ class Say(BaseModel):
     reason: Literal["quality", "other_mandi", "wait", "bulk", ""] = ""
     accept: bool = False
     fresh: bool = False
+    leave: bool = False
     who: Literal["kind", "sharp", "tough", ""] = ""
 
 
@@ -140,7 +141,7 @@ async def haggle(body: Say, user: UserDep, c: ContainerDep) -> Doc:
             await keepsake.put(c.store, user, "haggle", "now", {**old, "done": "walk"})
     try:
         game, _ = await life.haggle_step(
-            ctx, tools.crops.resolve(body.crop), body.price, body.reason, body.accept, body.who
+            ctx, tools.crops.resolve(body.crop), body.price, body.reason, body.accept, body.who, body.leave
         )
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
@@ -221,6 +222,19 @@ async def photo(photo_id: str, user: UserDep, c: ContainerDep) -> Response:
     )
 
 
+class Way(BaseModel):
+    track: list[tuple[float, float]] = Field(max_length=2000)
+
+
+@router.put("/walk/track")
+async def walk_track(body: Way, user: UserDep, c: ContainerDep) -> dict[str, bool]:
+    """Only the way walked, so a pin spoken at the same moment is never written over."""
+    walk = await keepsake.one(c.store, user, "walk", "now")
+    if walk:
+        await keepsake.put(c.store, user, "walk", "now", {**walk, "track": body.track})
+    return {"ok": bool(walk)}
+
+
 @router.post("/walk/finish")
 async def finish_walk(user: UserDep, c: ContainerDep) -> Doc:
     walk = await keepsake.one(c.store, user, "walk", "now")
@@ -270,9 +284,11 @@ async def join_truck(pool_id: str, body: Load, user: UserDep, c: ContainerDep) -
 @router.post("/trucks/{pool_id}/leave")
 async def leave_truck(pool_id: str, user: UserDep, c: ContainerDep) -> dict[str, bool]:
     try:
-        await trucks.leave(c.store, user, pool_id)
+        _, pool = await trucks.leave(c.store, user, pool_id)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
+    for row in pool["members"]:
+        await push.send(c, row["user_id"], pool["mandi"], f"{user.get('name') or 'Farmer'} left the truck", "truck")
     return {"ok": True}
 
 
@@ -302,6 +318,24 @@ async def join_family(body: Code, user: VoiceUserDep, c: ContainerDep) -> Doc:
 @router.put("/family/{link_id}")
 async def change_family(link_id: str, body: Sees, user: UserDep, c: ContainerDep) -> dict[str, bool]:
     return await _change(link_id, user, c, body.sees, False)
+
+
+@router.post("/family/{link_id}/code")
+async def new_code(link_id: str, user: UserDep, c: ContainerDep) -> Doc:
+    try:
+        link = await family.renew(c.store, user, link_id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    return {key: link[key] for key in ("id", "code", "until", "name", "sees")}
+
+
+@router.post("/family/{link_id}/back")
+async def share_again(link_id: str, user: UserDep, c: ContainerDep) -> dict[str, bool]:
+    try:
+        await family.back(c.store, user, link_id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    return {"ok": True}
 
 
 @router.delete("/family/{link_id}")

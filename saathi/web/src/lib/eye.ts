@@ -11,6 +11,7 @@ export class Eye {
   private told: Uint8ClampedArray | null = null
   private back = true
   private shut = false
+  private opens = 0
   /** How much the picture moved since the last sample, 0 when still. */
   moved = 99
 
@@ -18,10 +19,11 @@ export class Eye {
 
   async open(back = this.back): Promise<void> {
     this.back = back
+    const mine = ++this.opens
     this.stopTracks()
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: back ? 'environment' : 'user' }, width: { ideal: 1280 }, height: { ideal: 960 } } })
-    // Closed while the camera was still starting: let it go and leave the video to its next owner.
-    if (this.shut) return stream.getTracks().forEach((track) => track.stop())
+    // Closed or turned again while the camera was still starting: let it go and leave the video to its next owner.
+    if (this.shut || mine !== this.opens) return stream.getTracks().forEach((track) => track.stop())
     this.stream = stream
     this.video.srcObject = stream
     await this.video.play().catch(() => undefined)

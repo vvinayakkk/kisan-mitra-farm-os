@@ -241,7 +241,7 @@ export const school: Maker = {
         if (now !== mark) {
           mark = now
           kit.empty(table)
-          kit.model(next.art === 'stage' || !next.art ? next.crop || 'sprout' : ART[next.art] ?? 'sprout', [0, 0, 0], 1.15, table, 0.7)
+          kit.model(next.art === 'stage' || !next.art ? next.crop || 'sprout' : next.art === 'enemy' && next.kind && !['insect', 'mite'].includes(next.kind) ? 'sickleaf' : ART[next.art] ?? 'sprout', [0, 0, 0], 1.15, table, 0.7)
           table.scale.setScalar(0.1)
         }
         kit.write(chalk, (next.title ?? '').slice(0, 26), 0.32, { ink: '#fffdf6', back: '' })
@@ -308,12 +308,13 @@ export const packet: Maker = {
           kit.shape(new THREE.CylinderGeometry(0.712, 0.712, 1.3, 48, 1, true), paper, [0, 0.92, 0], thing)
         }
         if (!next.level) return
-        const tone = next.level === 'stop' ? '#c4463a' : next.level === 'care' ? '#e2a12e' : '#52734d'
+        const tone = next.level === 'stop' ? '#c4463a' : next.level === 'care' ? '#e2a12e' : next.level === 'unknown' ? '#8a9a84' : '#52734d'
         kit.shape(new THREE.TorusGeometry(0.46, 0.075, 14, 44), kit.plain(tone), [0, 0, 0], stamp)
         kit.shape(new THREE.CircleGeometry(0.44, 40), kit.plain('#ffffff', { side: THREE.DoubleSide }), [0, 0, 0], stamp)
         const bar = (wide: number, x: number, y: number, turn: number) => { kit.shape(new THREE.BoxGeometry(wide, 0.11, 0.1), kit.plain(tone), [x, y, 0.05], stamp).rotation.z = turn }
         if (next.level === 'stop') { bar(0.58, 0, 0, Math.PI / 4); bar(0.58, 0, 0, -Math.PI / 4) }
         else if (next.level === 'care') { bar(0.36, 0, 0.08, Math.PI / 2); bar(0.11, 0, -0.22, 0) }
+        else if (next.level === 'unknown') bar(0.44, 0, 0, 0)
         else { bar(0.24, -0.15, -0.07, -Math.PI / 4); bar(0.46, 0.09, 0.02, Math.PI / 4) }
       },
       tick: (time) => {

@@ -1,18 +1,224 @@
-{"source":{"name":"Directorate of Plant Protection, list of banned and restricted pesticides","url":"https://ppqs.gov.in/"},"as_of":"2024-03-31",
-"banned":["Alachlor","Aldicarb","Aldrin","Benzene hexachloride","Benomyl","Calcium cyanide","Carbaryl","Chlorobenzilate","Chlordane","Chlorfenvinphos","Copper acetoarsenite","Diazinon","Dibromochloropropane","Dichlorvos","Dicofol","Dieldrin","Dinocap","Endosulfan","Endrin","Ethylmercury chloride","Ethyl parathion","Ethylene dibromide","Fenarimol","Fenthion","Heptachlor","Lindane","Linuron","Maleic hydrazide","Menazon","Methomyl","Methoxyethylmercury chloride","Methyl parathion","Metoxuron","Nitrofen","Paraquat dimethyl sulfate","Pentachloronitrobenzene","Pentachlorophenol","Phenylmercury acetate","Phorate","Phosphamidon","Sodium cyanide","Sodium methanearsonate","Tetradifon","Thiometon","Toxaphene","Triazophos","Tridemorph","Trichloroacetic acid","Trichlorfon"],
-"restricted":[
-{"name":"Aluminium phosphide","rule":"Only government or approved experts may use it","crops":[]},
-{"name":"Captafol","rule":"Only for treating seed, never as a spray on leaves","crops":[]},
-{"name":"Carbofuran","rule":"Only the 3% granule is allowed","crops":[]},
-{"name":"Chlorpyrifos","rule":"Not allowed on ber, citrus and tobacco","crops":["lemon","orange","tobacco"]},
-{"name":"Dazomet","rule":"Not allowed on tea","crops":["tea"]},
-{"name":"DDT","rule":"Not allowed in farming","crops":["*"]},
-{"name":"Dimethoate","rule":"Not allowed on fruits and vegetables eaten raw","crops":["tomato","cucumber","carrot","radish","grapes","guava","apple"]},
-{"name":"Fenitrothion","rule":"Not allowed in farming, only for locusts","crops":["*"]},
-{"name":"Malathion","rule":"Not allowed on jowar, peas, soybean, castor, sunflower, mango, grapes and some more","crops":["sorghum","jowar","pea","soybean","castor","sunflower","mango","grapes","apple"]},
-{"name":"Mancozeb","rule":"Not allowed on guava, jowar and tapioca","crops":["guava","sorghum","jowar","tapioca"]},
-{"name":"Methyl bromide","rule":"Only government or approved experts may use it","crops":[]},
-{"name":"Monocrotophos","rule":"Not allowed on vegetables; the 36% liquid is being stopped, only old stock may be sold","crops":["tomato","onion","potato","brinjal","okra","chilli","cabbage","cauliflower","cucumber","pea"]},
-{"name":"Oxyfluorfen","rule":"Not allowed on potato and groundnut","crops":["potato","groundnut"]},
-{"name":"Quinalphos","rule":"Not allowed on jute, cardamom and jowar","crops":["jute","cardamom","sorghum","jowar"]},
-{"name":"Trifluralin","rule":"Allowed only on wheat","crops":[]}]}
+{
+ "source": {
+  "name": "Directorate of Plant Protection, list of banned and restricted pesticides",
+  "url": "https://ppqs.gov.in/"
+ },
+ "as_of": "2024-03-31",
+ "banned": [
+  "Alachlor",
+  "Aldicarb",
+  "Aldrin",
+  "Benzene hexachloride",
+  "Benomyl",
+  "Calcium cyanide",
+  "Carbaryl",
+  "Chlorobenzilate",
+  "Chlordane",
+  "Chlorfenvinphos",
+  "Copper acetoarsenite",
+  "Diazinon",
+  "Dibromochloropropane",
+  "Dichlorvos",
+  "Dicofol",
+  "Dieldrin",
+  "Dinocap",
+  "Endosulfan",
+  "Endrin",
+  "Ethylmercury chloride",
+  "Ethyl parathion",
+  "Ethylene dibromide",
+  "Fenarimol",
+  "Fenthion",
+  "Heptachlor",
+  "Lindane",
+  "Linuron",
+  "Maleic hydrazide",
+  "Menazon",
+  "Methomyl",
+  "Methoxyethylmercury chloride",
+  "Methyl parathion",
+  "Metoxuron",
+  "Nitrofen",
+  "Paraquat dimethyl sulfate",
+  "Pentachloronitrobenzene",
+  "Pentachlorophenol",
+  "Phenylmercury acetate",
+  "Phorate",
+  "Phosphamidon",
+  "Sodium cyanide",
+  "Sodium methanearsonate",
+  "Tetradifon",
+  "Thiometon",
+  "Toxaphene",
+  "Triazophos",
+  "Tridemorph",
+  "Trichloroacetic acid",
+  "Trichlorfon"
+ ],
+ "restricted": [
+  {
+   "name": "Aluminium phosphide",
+   "rule": "Only government or approved experts may use it",
+   "crops": []
+  },
+  {
+   "name": "Captafol",
+   "rule": "Only for treating seed, never as a spray on leaves",
+   "crops": []
+  },
+  {
+   "name": "Carbofuran",
+   "rule": "Only the 3% granule is allowed",
+   "crops": []
+  },
+  {
+   "name": "Chlorpyrifos",
+   "rule": "Not allowed on ber, citrus and tobacco",
+   "crops": [
+    "lemon",
+    "orange",
+    "tobacco"
+   ]
+  },
+  {
+   "name": "Dazomet",
+   "rule": "Not allowed on tea",
+   "crops": [
+    "tea"
+   ]
+  },
+  {
+   "name": "DDT",
+   "rule": "Not allowed in farming",
+   "crops": [
+    "*"
+   ]
+  },
+  {
+   "name": "Dimethoate",
+   "rule": "Not allowed on fruits and vegetables eaten raw",
+   "crops": [
+    "tomato",
+    "cucumber",
+    "carrot",
+    "radish",
+    "grapes",
+    "guava",
+    "apple"
+   ]
+  },
+  {
+   "name": "Fenitrothion",
+   "rule": "Not allowed in farming, only for locusts",
+   "crops": [
+    "*"
+   ]
+  },
+  {
+   "name": "Malathion",
+   "rule": "Not allowed on jowar, peas, soybean, castor, sunflower, mango, grapes and some more",
+   "crops": [
+    "sorghum",
+    "jowar",
+    "pea",
+    "soybean",
+    "castor",
+    "sunflower",
+    "mango",
+    "grapes",
+    "apple"
+   ]
+  },
+  {
+   "name": "Mancozeb",
+   "rule": "Not allowed on guava, jowar and tapioca",
+   "crops": [
+    "guava",
+    "sorghum",
+    "jowar",
+    "tapioca"
+   ]
+  },
+  {
+   "name": "Methyl bromide",
+   "rule": "Only government or approved experts may use it",
+   "crops": []
+  },
+  {
+   "name": "Monocrotophos",
+   "rule": "Not allowed on vegetables; the 36% liquid is being stopped, only old stock may be sold",
+   "crops": [
+    "tomato",
+    "onion",
+    "potato",
+    "brinjal",
+    "okra",
+    "chilli",
+    "cabbage",
+    "cauliflower",
+    "cucumber",
+    "pea"
+   ]
+  },
+  {
+   "name": "Oxyfluorfen",
+   "rule": "Not allowed on potato and groundnut",
+   "crops": [
+    "potato",
+    "groundnut"
+   ]
+  },
+  {
+   "name": "Quinalphos",
+   "rule": "Not allowed on jute, cardamom and jowar",
+   "crops": [
+    "jute",
+    "cardamom",
+    "sorghum",
+    "jowar"
+   ]
+  },
+  {
+   "name": "Trifluralin",
+   "rule": "Allowed only on wheat",
+   "crops": [],
+   "only": [
+    "wheat"
+   ]
+  },
+  {
+   "name": "Glyphosate",
+   "rule": "It kills the crop too. It is allowed only in tea and on land with no crop",
+   "crops": [
+    "*"
+   ]
+  }
+ ],
+ "also": {
+  "Dichlorvos": "nuvan ddvp nogos vapona नुवान नुवान डीडीवीपी डाइक्लोरवास",
+  "Phorate": "thimet foratox umet थिमेट थाइमेट फोरेट फ़ोरेट फॉरेट",
+  "Triazophos": "hostathion trizocel sutathion होस्टाथियान ट्राइजोफॉस",
+  "Benzene hexachloride": "bhc gammexane बीएचसी गैमेक्सीन",
+  "Methyl parathion": "parathion metacid folidol मेटासिड फोलीडोल पैराथियान",
+  "Phosphamidon": "dimecron डाइमेक्रॉन",
+  "Endosulfan": "thiodan endocel thionex थायोडान एंडोसेल",
+  "Carbaryl": "sevin सेविन",
+  "Methomyl": "lannate dunet लैनेट",
+  "Dicofol": "kelthane केल्थेन",
+  "Fenthion": "lebaycid लेबैसिड",
+  "Alachlor": "lasso",
+  "Benomyl": "benlate बेनलेट",
+  "Tridemorph": "calixin कैलिक्सिन",
+  "Carbofuran": "furadan फ्यूराडान फुराडान फ्युराडान कार्बोफ्यूरान",
+  "Chlorpyrifos": "dursban chlorpyriphos chloropyriphos डर्सबन क्लोरपायरीफॉस क्लोरोपायरीफॉस",
+  "Dimethoate": "rogor रोगोर रोगर डाइमेथोएट",
+  "Monocrotophos": "monocil nuvacron मोनोसिल मोनोक्रोटोफॉस न्यूवाक्रॉन",
+  "Mancozeb": "dithane indofil डाइथेन इंडोफिल मैंकोजेब मैन्कोजेब मॅन्कोझेब",
+  "Quinalphos": "ekalux एकालक्स",
+  "Malathion": "cythion malathion मैलाथियान मेलाथियान मॅलॅथिऑन",
+  "Aluminium phosphide": "celphos quickphos सेल्फॉस सल्फास",
+  "Trifluralin": "treflan ट्रेफ्लान",
+  "Fenitrothion": "sumithion folithion सुमिथियान",
+  "Glyphosate": "roundup glycel राउंडअप ग्लाइसेल ग्लाइफोसेट"
+ }
+}

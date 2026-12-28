@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 import sqlite3
 import struct
 import time
@@ -228,6 +229,8 @@ class Market:
     ) -> list[Doc]:  # fmt: skip
         oldest = (today() - timedelta(days=days)).isoformat()
         wanted = geo.plain(place)
+        whole = re.compile(rf"\b{re.escape(wanted)}\b") if wanted else None
+        ranks: dict[int, int] = {}
         best: dict[int, Doc] = {}
         for crop_id in self._ids(crop):
             for quote in self._crop_quotes(crop_id):
@@ -235,10 +238,19 @@ class Market:
                     continue
                 if wanted and wanted not in geo.plain(f"{quote['name']} {quote['district']} {quote['state']}"):
                     continue
+                if whole:
+                    parts = (quote["name"], quote["district"], quote["state"])
+                    ranks[quote["market_id"]] = next(
+                        (i for i, part in enumerate(parts) if whole.search(geo.plain(part))), 3
+                    )
                 known = best.get(quote["market_id"])
                 if not known or quote["day"] > known["day"]:
                     best[quote["market_id"]] = quote
         found = []
+        if ranks:
+            # "Pune" is the mandi of that name, then its district; "Kalyan" is Kalyanpur only when nothing else fits.
+            closest = min(ranks.values())
+            best = {key: quote for key, quote in best.items() if ranks[key] == closest}
         for quote in best.values():
             item = {**quote}
             if near and quote["lat"] is not None:

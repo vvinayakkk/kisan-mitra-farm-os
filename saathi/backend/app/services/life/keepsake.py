@@ -55,7 +55,8 @@ async def add_photo(
     if len(image) > HEAVIEST:
         raise ValueError("the photo is too large")
     rows = await store.find("photos", user_id=user["id"], limit=200)
-    for old in sorted(rows, key=lambda row: row["at"])[: max(0, len(rows) - MOST + 1)]:
+    spare = [row for row in rows if row.get("about") != "claim"]
+    for old in sorted(spare, key=lambda row: row["at"])[: max(0, len(rows) - MOST + 1)]:
         await store.delete("photos", old["id"])
     photo = {
         "id": new_id("pho"),

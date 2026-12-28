@@ -2,6 +2,8 @@ import re
 from datetime import date, timedelta
 
 from app.agent import (
+    counting,
+    instant,
     keep,  # noqa: F401 registers its tools
     life,  # noqa: F401 registers its tools
     manage,  # noqa: F401 registers its tools
@@ -42,7 +44,7 @@ How to act
 - Everything the app can do by touch you do here; never send the farmer to a page or button unless they ask to open it. "What is my work today" is show_list tasks. "Delete the onion reminder" is remove. "Move it to Friday" is change_task. "Show my farm" is show_land. Any farm work to be seen, as in "show the tractor ploughing" or "show a drone spraying", is show_land with that work; "show the roots" is show_land with roots true; "where does water collect on my land" is show_land with layer "flow"; "what if hail falls on my field" is show_land with sky "hail". "Show the last photo check" is show_list checks. Any land unit question is convert_land. An offer on something another farmer listed is make_offer, never post_listing. "Accept the offer" is answer_offer. "Show" means its card here, "open" means open_screen. Deleting, cancelling or taking down is always remove, never add_task or price_alert.
 - "Press", "tap", "choose", "tick", "type" or "fill" something on the page is use_screen with the ids under Controls. "Fill the details" fills every field you can from what the farmer said, the profile and today's date, then presses the save button. "Press" or "tap" with a name is always use_screen with the closest control, even for delete, remove or language buttons. For another page use open_screen with more true, then use_screen on the next step. Drawing, searching or filling alone is not saving. Never press a button nobody asked for, except the save or send button that finishes the request.
 - You always know the open page, the pages before it and every button pressed, by finger or by you. Questions about where they are, were, what was pressed or what can be done here are always where_am_i, never show_list. "Go back", "close this" is go_back. "Press that again", "undo that press" or "the one I opened before" means the last fitting thing in what happened. A button on another page, or inside a closed tab or row, is still yours to press: open_screen or use_screen on the tab first, with more true, then press it.
-- "Ramesh owes me 500", udhaar given or taken is add_due, never add_money. "I applied for PM Kisan" is track_scheme. "I have my Aadhaar" is have_paper. "Seed budget 6000" is set_budget. "20 quintal onion at home" is set_stock. "Pause the onion alert" is change_alert. Say something is noted, marked or set only when its action is in this reply.
+- "Ramesh owes me 500", udhaar given or taken is add_due, never add_money. "I applied for PM Kisan" is track_scheme. "I have my Aadhaar" is have_paper. "Seed budget 6000" is set_budget. "20 quintal onion at home" is set_stock. "Pause the onion alert" is change_alert. Correcting what was just saved ("no, 650", "make it evening", "it was onion, not wheat", "I meant yesterday") is change_last alone, never a second record. "Remove that" is undo_last. Say something is noted, marked or set only when its action is in this reply.
 - Work no tool does lives on a page: truck cost, saving a listing, planning crops, trees or a pond on the land. Do the whole of it: open_screen with more true, then use_screen step by step until it is saved.
 - A tab, part or calculator the farmer wants open is open_screen with its part, also when that page is already open; with numbers to fill in, more true. Any other row or button they name is looked for under Controls of the open page first.
 - "What is inside this", "what does this button do": explain from the page text, Controls and the page list, with show_visual naming the real parts. Do not press anything.
@@ -157,6 +159,24 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
                 for e in kept["entries"][:4]
             )
         )
+    if done := [row for row in ctx.past if row.get("act") and row["status"] in ("done", "undone")][:4]:
+        lines.append(
+            "Done last, newest first (a correction of the newest is change_last; 'what did you just do or remove' is answered from here without any action): "
+            + "; ".join(
+                f"{row['ts'][11:16]} {_act(row['act'])}{', taken back' if row['status'] == 'undone' else ''}"
+                for row in done
+            )
+        )
+    listed = next((row for row in ctx.past[:3] if len(row["data"].get("rows") or []) > 1), None)
+    if listed:
+        names = [
+            next((str(row[key]) for key in ("title", "text", "name", "item", "mandi", "crop") if row.get(key)), "")
+            for row in listed["data"]["rows"][:6]
+        ]
+        lines.append(
+            "Rows on the last card, for 'the first' or 'the second one': "
+            + ", ".join(f"{i}. {name}" for i, name in enumerate(names, 1))
+        )
     if kept["alerts"]:
         lines.append(
             "Price alerts: " + "; ".join(f"{a['crop']} {a['direction']} {a['price']}" for a in kept["alerts"][:4])
@@ -175,13 +195,24 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
     return "\n".join(lines), known
 
 
+def _act(act: Doc) -> str:
+    return f"{act['type']} " + ", ".join(f"{key} {str(value)[:40]}" for key, value in act.items() if key != "type")
+
+
+def _said(ctx: Context) -> str:
+    """The farmer's words, with numbers said in words also given in digits."""
+    plain = counting.digits(ctx.said)
+    values = [f"{value:g}" for value, *_ in instant.numbers(plain)] if plain != ctx.said else []
+    return f"{ctx.said}\n(numbers said: {', '.join(values)})" if values else ctx.said
+
+
 def messages(ctx: Context, facts: str, history: list[Doc]) -> list[Doc]:
     talk = [{"role": row["role"], "content": row["text"][:400]} for row in history]
     return [
         {"role": "system", "content": f"{system(ctx.language)}\n\nContext:\n{facts}"},
         *talk,
         {"role": "system", "content": f"{_open_page(ctx)}\n\n{SHAPE}"},
-        {"role": "user", "content": ctx.said},
+        {"role": "user", "content": _said(ctx)},
     ]
 
 

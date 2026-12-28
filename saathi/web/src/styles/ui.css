@@ -431,6 +431,15 @@
   }
 }
 
+.toast button {
+  margin-left: 12px;
+  padding: 6px 4px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .toast {
   position: fixed;
   left: 50%;

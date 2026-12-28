@@ -12,6 +12,7 @@ from app.domain import crops
 from app.store import Doc
 
 FOLDER = Path(__file__).parent / "phrases"
+EXACT = {"money", "harvest", "alert", "crop"}
 SAVED = {"task", "money", "diary", "harvest", "alert", "done", "crop"}
 
 
@@ -121,6 +122,8 @@ def plainly(card: Doc) -> bool:
     """Replies the model may not reword: it would call an old price today's, or name a disease nobody matched."""
     return (
         bool(card["data"].get("say"))
+        or card["kind"] in EXACT
+        and bool(card.get("undo"))
         or dated(card)
         or card["kind"] == "symptoms"
         and not card["data"]["rows"][0].get("sure")
@@ -187,7 +190,7 @@ def lines(card: Doc, language: str) -> list[str]:
     if kind == "crop":
         near = day(language, data["harvest"])
         if data.get("tasks"):
-            return [tell("crop_new", crop=crop, count=data["tasks"], day=near)]
+            return [tell("crop_new", crop=crop, acres=f"{data.get('acres') or 1:g}", count=data["tasks"], day=near)]
         return [tell("crop", crop=crop, age=data["age"], day=near)]
     if kind == "guide":
         return [tell("guide", crop=crop, count=data["info"]["days"])]
@@ -256,6 +259,8 @@ UI = {
     "profile": "profile",
     "tour": "tour",
     "end": "bye",
+    "stay": "unchanged",
+    "pace": "pace",
 }
 PROBLEMS = {
     "ask for a photo": "photo",

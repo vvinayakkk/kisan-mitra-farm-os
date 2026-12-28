@@ -4,6 +4,7 @@ import asyncio
 import inspect
 import re
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Literal
@@ -90,6 +91,7 @@ class Context:
     focus: str = ""
     known: set[float] = field(default_factory=set)
     cards: list[Doc] = field(default_factory=list)
+    past: list[Doc] = field(default_factory=list)
 
     @property
     def here(self) -> tuple[float, float] | None:
@@ -110,11 +112,14 @@ class Context:
             "id": new_id("crd"), "user_id": self.user["id"], "kind": kind, "status": status, "data": data,
             "undo": undo or [], "ts": now().isoformat(timespec="seconds"),
         }  # fmt: skip
+        if undo and (doing := DOING.get()):
+            card["act"] = doing
         self.cards.append(card)
         return await self.c.store.put("cards", card) if self.keep else card
 
 
 Handler = Callable[..., Awaitable[Result]]
+DOING: ContextVar[Doc | None] = ContextVar("doing", default=None)
 TOOLS: dict[str, Handler] = {}
 GUIDE: list[str] = []
 LOOKUPS: set[str] = set()
@@ -138,7 +143,12 @@ EVERY = re.compile(
     r"every|daily|weekly|each|roz|har |रोज|हर |दर|প্রতি|রোজ|தினமும்|ஒவ்வொரு|வாரம்|రోజూ|ప్రతి|ಪ್ರತಿ|ದಿನವೂ|എല്ലാ|ദിവസവും|દરરોજ|રોજ|દર |ਰੋਜ਼|ਹਰ |ପ୍ରତି|ସବୁଦିନ",
     re.I,
 )
-ALIAS = {"update_profile": {"crops": "crops_grown", "acres": "land_acres"}}
+ALIAS = {
+    "update_profile": {"crops": "crops_grown", "acres": "land_acres"},
+    "check_label": dict.fromkeys(
+        ("pesticide", "product", "active", "ingredient", "active_ingredient", "label"), "name"
+    ),
+}
 
 
 def plain(action: Doc) -> Doc:
@@ -147,6 +157,10 @@ def plain(action: Doc) -> Doc:
         (action[key] for key in ("inputs", "input", "args", "parameters") if isinstance(action.get(key), dict)), {}
     )
     flat = {**{k: v for k, v in action.items() if not isinstance(v, dict)}, **inner}
+    if flat.get("type") == "change_last":
+        changes = action.get("changes")
+        flat = {**(changes if isinstance(changes, dict) else {}), **flat}
+        return {"type": "change_last", "changes": {k: v for k, v in flat.items() if k not in ("type", "changes")}}
     names = ALIAS.get(str(flat.get("type")), {})
     return {names.get(key, key): value for key, value in flat.items()}
 
@@ -161,6 +175,8 @@ async def run(ctx: Context, action: Doc) -> Result:
     for key, value in values.items():
         if isinstance(value, list) and known[key].annotation is str:
             values[key] = ", ".join(map(str, value))
+    if name not in ("undo_last", "change_last"):
+        DOING.set({"type": name, **values})
     if values.get("repeat") and not EVERY.search(ctx.said):
         del values["repeat"]
     try:
@@ -582,6 +598,7 @@ async def fill_form(ctx: Context, form: str, values: dict[str, Any] | None = Non
     before = await ctx.c.store.get("forms", doc_id)
     base = before["values"] if before else forms.prefill(form, ctx.user, ctx.farm)
     filled = forms.fill(form, base, values or {})
+    changed = [key for key in filled if filled[key] != base.get(key)]
     await ctx.c.store.put(
         "forms", {"id": doc_id, "user_id": ctx.user["id"], "form": form, "values": filled, "status": "draft"}
     )
@@ -593,7 +610,11 @@ async def fill_form(ctx: Context, form: str, values: dict[str, Any] | None = Non
     missing = [f"{labels[key]} (field {key})" for key in view["missing"][:3]]
     return Result(
         await ctx.save("form", view, undo=undo),
-        fact=f"{view['title']} filled. "
+        fact=(
+            f"Written now: {', '.join(f'{labels.get(key, key)} {filled[key]}' for key in changed[:4])}. "
+            if changed
+            else f"{view['title']} is open with what is known; nothing new was written. "
+        )
         + (f"Still needed: {', '.join(missing)}" if missing else "Complete, ready to print"),
     )
 
@@ -942,7 +963,16 @@ async def remember(ctx: Context, fact: Annotated[str, Field(min_length=3, max_le
 @tool("{} take back the last saved thing")
 async def undo_last(ctx: Context) -> Result:
     rows = await ctx.c.store.find("cards", user_id=ctx.user["id"], limit=12)
-    card = next((row for row in rows if row.get("undo") and row["status"] == "done"), None)
+    # "Remove that" said after a removal means the thing before it, not to bring the removed one back.
+    removing = has("remove", ctx.said)
+    card = next(
+        (
+            row
+            for row in rows
+            if row.get("undo") and row["status"] == "done" and not (removing and row["kind"] == "removed")
+        ),
+        None,
+    )
     if not card:
         raise LookupError("nothing to undo")
     data = card["data"]
@@ -953,6 +983,41 @@ async def undo_last(ctx: Context) -> Result:
     ]
     return Result(
         await undo(ctx.c, card), fact=f"Undone as asked, it no longer counts: {card['kind']} {', '.join(about)}"
+    )
+
+
+@tool(
+    "{changes: {input name: new value}} the farmer corrects what was saved last: 'no, 650', 'make it 15 quintal', 'it was onion, not wheat', '70 percent, not half', 'yesterday, not today'. Give only the inputs that change; never save a second one"
+)
+async def change_last(ctx: Context, changes: dict[str, Any]) -> Result:
+    rows = await ctx.c.store.find("cards", user_id=ctx.user["id"], limit=12)
+    card = next((row for row in rows if row.get("undo") and row.get("act") and row["status"] == "done"), None)
+    if not card:
+        raise LookupError("nothing to change")
+    act = card["act"]
+    known = inspect.signature(TOOLS[act["type"]]).parameters
+    new = {ALIAS.get(act["type"], {}).get(key, key): value for key, value in changes.items()}
+    new = {key: value for key, value in new.items() if key in known and value not in (None, "")}
+    if not new:
+        raise LookupError(f"say what to change: {', '.join(key for key in known if key != 'ctx')}")
+    await undo(ctx.c, card)
+    ctx.farm = await farm.snapshot(ctx.c.store, ctx.user)
+    done = await run(ctx, {**act, **new})
+    if done.card:
+        return done
+    await run(ctx, act)
+    raise LookupError(done.fact or "that change does not fit")
+
+
+@tool("{} the farmer takes back the request made in this same sentence; never for leaving a truck or a page")
+async def never_mind(ctx: Context) -> Result:
+    return Result(ui={"type": "stay"}, fact="Nothing was changed")
+
+
+@tool('{pace: "slow"|"normal"} speak slower, or at the usual speed again')
+async def speak_pace(ctx: Context, pace: Literal["slow", "normal"] = "slow") -> Result:
+    return Result(
+        ui={"type": "pace", "pace": pace}, fact="The voice is slower now" if pace == "slow" else "Usual speed"
     )
 
 
@@ -968,7 +1033,19 @@ async def end_talk(ctx: Context) -> Result:
 
 async def undo(c: Container, card: Doc) -> Doc:
     for step in card.get("undo") or []:
-        if step.get("before"):
+        now_row = await c.store.get("pools", step["id"]) if step["collection"] == "pools" else None
+        if now_row and (before := step.get("before") or {"members": [], "status": "closed"}):
+            # Only this farmer's place in a shared truck goes back; others may have joined since.
+            who = card["user_id"]
+            old = [row for row in before["members"] if row["user_id"] == who]
+            rest = [row for row in now_row["members"] if row["user_id"] != who]
+            crew = [*old, *rest]
+            owner = who if old and before.get("user_id") == who else rest[0]["user_id"] if rest else now_row["user_id"]
+            keep = now_row["user_id"] if any(row["user_id"] == now_row["user_id"] for row in rest) else owner
+            await c.store.put(
+                "pools", {**now_row, "members": crew, "user_id": keep, "status": "open" if crew else "closed"}
+            )
+        elif step.get("before"):
             await c.store.put(step["collection"], step["before"])
         else:
             await c.store.delete(step["collection"], step["id"])

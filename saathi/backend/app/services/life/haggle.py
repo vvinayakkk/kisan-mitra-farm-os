@@ -14,6 +14,8 @@ LINES = {
     "angry": "{asked}? Nobody pays that here. {price} is my word.",
     "last": "Last price, {price}. Yes or no?",
     "deal": "Done, {price} a quintal. Load the truck!",
+    "sure": "I already give {price}. Shall I load it?",
+    "left": "Fine, take it to the mandi then. Ram Ram.",
     "walk": "Then keep your crop, I am going to the next cart.",
 }
 
@@ -45,7 +47,19 @@ def start(crop: str, fair: float, market: str, day: str, qty: float = 20, who: s
         "log": [],
         "done": "",
         "move": "open",
+        "ask": _ten(fair * 1.06),
+        "take": False,
     }
+
+
+def advise(game: Doc) -> Doc:
+    """What to ask next, and whether his offer is already worth taking."""
+    fair, offer = game["fair"], game["offer"]
+    left = max(0.0, 1 - game["round"] / (ROUNDS - 2))
+    high = fair * 1.06
+    game["ask"] = max(_ten(offer + 10), _ten(offer + (high - offer) * (0.25 + 0.75 * left)))
+    game["take"] = offer >= fair * 0.985 or game["move"] == "last" and offer >= fair * 0.95
+    return game
 
 
 def _ten(value: float) -> int:
@@ -57,8 +71,10 @@ def answer(state: Doc, asked: float | None, reason: str = "none", accept: bool =
     game = {**state, "log": [*state["log"]], "used": [*state["used"]], "first": state["first"] or state["offer"]}
     if game["done"]:
         return game
-    if accept or asked and asked <= game["offer"]:
-        return _close(game, "deal", game["offer"] if accept or not asked else max(asked, game["offer"]))
+    if accept:
+        return _close(game, "deal", game["offer"])
+    if asked and asked <= game["offer"]:
+        return {**game, "move": "sure", "asked": _ten(asked), "take": True}
     asked = _ten(asked or game["offer"] * 1.12)
     fresh = reason in REASONS and reason != "none" and reason not in game["used"]
     if fresh:
@@ -82,17 +98,26 @@ def answer(state: Doc, asked: float | None, reason: str = "none", accept: bool =
     game["offer"] = offer
     if game["round"] >= ROUNDS:
         return _close(game, "walk", 0)
-    return game
+    return advise(game)
+
+
+def leave(state: Doc) -> Doc:
+    """The farmer says no and goes. Refusing a price well below the market is a good move, so it scores."""
+    game = {**state, "log": [*state["log"]], "first": state["first"] or state["offer"]}
+    return game if game["done"] else _close(game, "left", 0)
 
 
 def _close(game: Doc, how: str, price: float) -> Doc:
     game |= {"done": how, "move": how, "deal": round(price)}
     if how == "deal":
-        room = max(1, game["top"] - game["first"])
+        # The market price earns 60, the most this trader would have paid 100, a fifth below the market nothing.
+        fair, best = game["fair"], max(game["top"], game["fair"] * 1.01)
+        share = 60 + 40 * (price - fair) / (best - fair) if price >= fair else 60 * (price / fair - 0.8) / 0.2
         game["offer"] = round(price)
-        game["score"] = max(5, min(100, round(100 * (price - game["first"]) / room)))
+        game["score"] = max(0, min(100, round(share)))
+        game["gap"] = round((price - fair) * game["qty"])
     else:
-        game["score"] = 0
+        game["score"] = 60 if how == "left" and game["offer"] < game["fair"] * 0.95 else 0
     return game
 
 

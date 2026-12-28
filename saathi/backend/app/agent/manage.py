@@ -6,10 +6,25 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field
 
-from app.agent.tools import AnyCrop, Clock, Context, Crop, Day, MaybeNumber, Result, _drop, _number, rupees, tool
+from app.agent import heard
+from app.agent.tools import (
+    AnyCrop,
+    Clock,
+    Context,
+    Crop,
+    Day,
+    MaybeNumber,
+    Result,
+    _drop,
+    _number,
+    rupees,
+    tool,
+    undo_last,
+)  # fmt: skip
 from app.core.clock import today
 from app.domain import crops, geo
 from app.services import doctor, exchange, forms, push, schemes
+from app.services.life.labels import sound
 from app.store import Doc
 
 ACRES = {
@@ -49,7 +64,15 @@ def pick(rows: list[Doc], name: str) -> list[Doc]:
         )
 
     scored = sorted(((points(row), index) for index, row in enumerate(rows)), key=lambda pair: (-pair[0], pair[1]))
-    return [rows[index] for score, index in scored if score]
+    found = [rows[index] for score, index in scored if score]
+    if found or crop:
+        return found
+    # The same name in another script, such as Sunita and सुनिता.
+    asked = {sound(word) for word in name.split()} - {""}
+    alike = {
+        index for index, row in enumerate(rows) if asked & {sound(word) for word in str(row.get("name") or "").split()}
+    }
+    return [rows[index] for index in sorted(alike)] if len(min(asked, key=len, default="")) > 1 else []
 
 
 def _row(row: Doc) -> Doc:
@@ -109,16 +132,24 @@ async def change_task(ctx: Context, title: str, day: Day | None = None, time: Cl
 
 
 @tool(
-    '{what: "task"|"entry"|"alert"|"crop"|"listing"|"land", name, all?: bool} delete one saved thing by name, or all of that kind; entry is a diary, expense or income line'
+    '{what: "task"|"entry"|"alert"|"crop"|"listing"|"land"|"claim"|"bill", name, all?: bool} delete one saved thing by name, or all of that kind only when they say all; entry is a diary, expense or income line, claim is a crop loss report'
 )
 async def remove(
-    ctx: Context, what: Literal["task", "entry", "alert", "crop", "listing", "land"], name: str = "", all: bool = False
-) -> Result:
+    ctx: Context, what: Literal["task", "entry", "alert", "crop", "listing", "land", "claim", "bill"], name: str = "",
+    all: bool = False,
+) -> Result:  # fmt: skip
     store = ctx.c.store
+    if ctx.said:
+        all = all and bool(heard.ALL.search(ctx.said))
+        name = name or ", ".join(crops.mentioned(ctx.said)[:1])
+    if what in ("claim", "bill"):
+        return await _remove_kept(ctx, what, name, all)
+    if not all and (not name or not re.sub(r"\W", "", heard.IT.sub("", name))):
+        return await undo_last(ctx)
     listed = await store.find("listings", user_id=ctx.user["id"], status="open", limit=50)
     kept = {**ctx.farm, "listings": listed}
-    found = pick(kept[HOME[what]], "" if all else name)
-    if not found and name:
+    found = pick(kept[HOME[what]], name if not all or crops.resolve(name) else "")
+    if not found and name and not all:
         what = next((other for other in HOME if pick(kept[HOME[other]], name)), what)
         found = pick(kept[HOME[what]], name)
     kind = HOME[what]
@@ -137,6 +168,25 @@ async def remove(
         undo=[{"collection": collection, "id": row["id"], "before": row} for collection, row in gone],
     )
     return Result(card, fact=f"Removed {what}: " + "; ".join(map(_told, main[:3])))
+
+
+async def _remove_kept(ctx: Context, what: str, name: str, all: bool) -> Result:
+    """Loss reports and bills live among the kept things; the newest one is meant unless a crop is named."""
+    rows = await ctx.c.store.find("kept", user_id=ctx.user["id"], limit=500)
+    rows = sorted((row for row in rows if row["kind"] == f"{what}s"), key=lambda row: row.get("at") or "", reverse=True)
+    crop = crops.resolve(name) if name else None
+    rows = [row for row in rows if not crop or row["value"].get("crop") == crop]
+    if not rows:
+        raise LookupError(f"no {what} is saved")
+    gone = rows if all else rows[:1]
+    for row in gone:
+        await ctx.c.store.delete("kept", row["id"])
+    shown = [{"crop": row["value"].get("crop"), "day": (row.get("at") or "")[:10]} for row in gone[:4]]
+    undo = [{"collection": "kept", "id": row["id"], "before": row} for row in gone]
+    return Result(
+        await ctx.save("removed", {"what": what, "total": len(gone), "rows": shown}, undo=undo),
+        fact=f"Removed the {what} of {shown[0]['crop']}",
+    )
 
 
 @tool(
@@ -256,6 +306,10 @@ async def show_land(
 async def convert_land(
     ctx: Context, value: Annotated[float, BeforeValidator(_number), Field(gt=0, le=1e9)], unit: str = "acre"
 ) -> Result:
+    if unit.startswith("bigha"):
+        # A bigha differs by state, so the farmer's own state decides unless another place was named.
+        east = (ctx.user.get("state") or "") in ("West Bengal", "Assam", "Tripura")
+        unit = "bigha_wb" if east or re.search(r"bengal|assam|बंगाल|বাংলা|অসম", ctx.said, re.I) else "bigha_up"
     if unit not in ACRES:
         raise ValueError("unknown land unit")
     rows = [

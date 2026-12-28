@@ -26,10 +26,11 @@ const PARTS: Record<string, [LucideIcon, Route?]> = { hello: [Hand], sky: [Cloud
 export function Radio() {
   const { t, language, config, go } = useApp()
   const { active, end } = useVoice()
-  const { data, error } = useData<{ parts: Json[]; day: string }>('/life/radio')
+  const { data, error, reload } = useData<{ parts: Json[]; day: string }>('/life/radio')
   const parts = data?.parts ?? []
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [failed, setFailed] = useState(false)
   const player = useRef(new SpeechPlayer())
   const round = useRef(0)
   const stop = () => { round.current += 1; player.current.reset(); setPlaying(false) }
@@ -39,7 +40,7 @@ export function Radio() {
     stop()
     const mine = round.current
     player.current.unlock()
-    setPlaying(true)
+    setPlaying(true); setFailed(false)
     let next = api.speak(parts[from].text, language)
     for (let i = from; i < parts.length; i += 1) {
       const url = await next.catch(() => '')
@@ -47,9 +48,9 @@ export function Radio() {
       // The part after is fetched while this one plays, so the show has no gaps.
       if (parts[i + 1]) { next = api.speak(parts[i + 1].text, language); next.catch(() => undefined) }
       setAt(i)
-      if (url) await player.current.playUrl(url).catch(() => undefined)
-      else await new Promise((resolve) => window.setTimeout(resolve, 2600))
+      const heard = url ? await player.current.playUrl(url).then(() => true, () => false) : false
       if (mine !== round.current) return
+      if (!heard) { setFailed(true); return stop() }
     }
     setPlaying(false)
     setAt(0)
@@ -64,7 +65,8 @@ export function Radio() {
     over={part && <div className="crop-says" aria-live="polite">{part.text}</div>}
     main={<div className="radio-deck"><button className="walk-round" aria-label={t.rd_back} onClick={() => jump(at - 1)}><SkipBack size={20} /></button><button className="btn grow life-go" disabled={!config?.voice.tts || !parts.length} onClick={() => (playing ? stop() : void play())}>{playing ? <Pause size={24} /> : <Play size={24} />}{playing ? t.rd_pause : t.rd_play}</button><button className="walk-round" aria-label={t.rd_next} onClick={() => jump(at + 1)}><SkipForward size={20} /></button></div>}>
     {!data && !error && <Loading rows={3} />}
-    {error && !data && <Empty art="bell" text={t.tryAgain} />}
+    {error && !data && <Failed onRetry={reload} />}
+    {failed && <Verdict tone="warn" title={t.rd_failed} />}
     <ol className="show-list">{parts.map((row, i) => { const [Icon, page] = PARTS[row.kind] ?? [RadioIcon]; return <li key={i} className={i === at ? 'on' : i < at ? 'past' : ''}><button aria-pressed={i === at} onClick={() => { setAt(i); void play(i) }}><Icon size={22} /><span className="grow"><b>{t[`rd_p_${row.kind}` as 'rd_p_sky']}</b><small>{row.text}</small></span></button>{page && <button className="icon-btn" aria-label={fmt(t.lv_r_open, { name: t[`rd_p_${row.kind}` as 'rd_p_sky'] })} onClick={() => go(page)}><ArrowRight size={19} /></button>}</li> })}</ol>
     <p className="tiny">{t.rd_note}</p>
   </LifePage>
@@ -78,11 +80,13 @@ export function Talk() {
   const { active, phase, items } = useVoice()
   const [crop, setCrop] = useState(place.crop ?? '')
   useEffect(() => { if (place.crop) setCrop(place.crop) }, [place])
-  const { data } = useData<{ talk: Json | null; crops: Json[] }>(`/life/crop?crop=${crop}`)
+  const { data, error, reload } = useData<{ talk: Json | null; crops: Json[] }>(`/life/crop?crop=${crop}`)
   const [about, setAbout] = useState('hello')
   const [speaking, setSpeaking] = useState(false)
   const [poke, setPoke] = useState(0)
   const talk = data?.talk
+  // The voice hears which crop is on the page through the place.
+  useEffect(() => { if (talk) place.crop = talk.crop }, [talk?.crop, place])
   const say = async (topic: string) => { setAbout(topic); setSpeaking(true); haptic.tap(); await speakOnce(talk!.lines[topic], language); setSpeaking(false) }
   const talking = speaking || (active && phase === 'speaking')
   const scene = useMemo(() => ({ crop: talk?.crop, share: talk ? talk.age / talk.days : 0.5, mood: talk?.mood ?? 'happy', speaking: talking, poke }), [talk, talking, poke])
@@ -91,7 +95,7 @@ export function Talk() {
   return <LifePage className="tall" title={talk ? fmt(t.lv_k_name, { crop: cropName(talk.crop) }) : t.lf_talk} eyebrow={talk ? `${t[`tk_m_${talk.mood}` as 'tk_m_happy']} · ${fmt(t.st_day, { n: talk.age })}` : t.tk_eyebrow} hello={talk?.lines.hello ?? t.tk_none}
     scene={<Scene name="talking" state={scene} label={t.lf_talk} onPick={() => { if (!talk) return; setPoke(poke + 1); void say(order[(order.indexOf(about) + 1) % order.length]) }} />}
     over={talk && !(active && items.length) && <button className="crop-says" onClick={() => void say(about)}>{talk.lines[about]}</button>}>
-    {!data && <Loading rows={2} />}
+    {!data && (error ? <Failed onRetry={reload} /> : <Loading rows={2} />)}
     {data && !talk && <Empty art="sprout" text={t.tk_none}><button className="btn" onClick={() => go('crops')}>{t.myCrops}</button></Empty>}
     {talk && <>
       {names.length > 1 && <Chips label={t.crop} value={talk.id} onChange={(id) => { setCrop(id); setAbout('hello') }} options={names} />}
@@ -107,7 +111,7 @@ const SEES: [string, LucideIcon][] = [['work', ListChecks], ['crops', Wheat], ['
 /** Who may look into the farm: each face has its own open and closed doors. */
 export function Family() {
   const { t, tr, language, toast, cropName } = useApp()
-  const { data, reload } = useData<{ members: Json[]; farms: Json[] }>('/life/family')
+  const { data, error, reload } = useData<{ members: Json[]; farms: Json[] }>('/life/family')
   const [tab, setTab] = useState<'mine' | 'theirs'>('mine')
   const [at, setAt] = useState('')
   const [adding, setAdding] = useState(false)
@@ -119,7 +123,7 @@ export function Family() {
   const [busy, setBusy] = useState(false)
   const members = data?.members ?? []
   const member = members.find((row) => row.id === at) ?? members[0]
-  const act = async (job: () => Promise<unknown>, done?: string) => { setBusy(true); try { await job(); await reload(); haptic.success(); if (done) toast(done) } catch { toast(t.tryAgain) } finally { setBusy(false) } }
+  const act = async (job: () => Promise<unknown>, done?: string, wrong = t.tryAgain) => { setBusy(true); try { await job(); await reload(); haptic.success(); if (done) toast(done) } catch { toast(wrong) } finally { setBusy(false) } }
   const open: string[] = adding || !member ? sees : member.sees
   const flip = (id: string) => {
     const next = open.includes(id) ? open.filter((row) => row !== id) : [...open, id]
@@ -130,19 +134,20 @@ export function Family() {
   const scene = useMemo(() => ({ people: members.filter((row) => row.status === 'joined').length + (adding ? 1 : 0), sees: open }), [data, adding, open.join()])
   const share = (row: Json) => openLink(`https://wa.me/?text=${encodeURIComponent(fmt(t.fm_message, { code: row.code }))}`)
   const farm = data?.farms[0]
+  const end = (id: string) => act(async () => { await api.del(`/life/family/${id}`); toast(t.fm_ended, () => act(() => api.post(`/life/family/${id}/back`))) })
   const makes = () => void act(async () => { const made = await api.post<Json>('/life/family', { name, relation, sees }); setAdding(false); setName(''); setAt(made.id) })
   return <LifePage title={tab === 'theirs' ? farm ? fmt(t.lv_f_farm, { name: farm.farmer }) : t.fm_theirs : member ? fmt(t.lv_f_sees, { name: member.name }) : t.lf_family} eyebrow={tab === 'mine' && !member ? t.fm_eyebrow : tab === 'theirs' ? farm?.village : undefined} hello={t.lv_h_family}
     scene={tab === 'theirs' && farm?.land?.[0]?.points ? <Farm3D className="life-farm" label={t.farm3d} plan={{ points: farm.land[0].points, heights: farm.land[0].height, soil: farm.land[0].soil?.texture }} /> : <Scene name="home" state={scene} label={t.lf_family} onPick={(id) => { if (adding || member) flip(id) }} />}
     main={tab === 'mine' ? <button className="btn" onClick={() => { setAdding(true) }}><UserPlus size={20} />{t.fm_add}</button> : undefined}>
     <Tabs label={t.lf_family} value={tab} onChange={setTab} options={[['mine', t.fm_mine], ['theirs', t.fm_theirs]]} />
-    {!data && <Loading rows={2} />}
+    {!data && (error ? <Failed onRetry={reload} /> : <Loading rows={2} />)}
     {tab === 'mine' && <>
       {members.length > 0 && <div className="faces" role="group" aria-label={t.lf_family}>{members.map((row) => <button key={row.id} aria-pressed={row.id === member?.id} className={`${row.id === member?.id ? 'on' : ''} ${row.status === 'joined' ? '' : 'wait'}`} onClick={() => { haptic.tap(); setAt(row.id) }}><i>{[...row.name][0]}</i>{row.name}</button>)}</div>}
       {member ? <>
-        <p className="small">{[member.relation && (t[`fm_r_${member.relation}` as 'fm_r_son'] ?? member.relation), member.status === 'joined' ? t.fm_joined : fmt(t.fm_waiting, { day: dayText(member.until.slice(0, 10), language) })].filter(Boolean).join(' · ')} <Demo on={member.demo} /></p>
-        {member.status !== 'joined' && <div className="code-card"><small>{t.lv_f_code}</small><b>{member.code}</b><button className="btn block" onClick={() => void share(member)}><Share2 size={18} />{t.lv_f_send}</button></div>}
+        <p className="small">{[member.relation && (t[`fm_r_${member.relation}` as 'fm_r_son'] ?? member.relation), member.status === 'joined' ? t.fm_joined : member.old ? t.fm_oldCode : fmt(t.fm_waiting, { day: dayText(member.until.slice(0, 10), language) })].filter(Boolean).join(' · ')} <Demo on={member.demo} /></p>
+        {member.status !== 'joined' && <div className="code-card"><small>{t.lv_f_code}</small>{member.old ? <button className="btn block" disabled={busy} onClick={() => void act(() => api.post(`/life/family/${member.id}/code`))}><KeyRound size={18} />{t.fm_newCode}</button> : <><b>{member.code}</b><button className="btn block" onClick={() => void share(member)}><Share2 size={18} />{t.lv_f_send}</button></>}</div>}
         <Doors open={member.sees} busy={busy} onFlip={flip} />
-        <button className="link" disabled={busy} onClick={() => void act(() => api.del(`/life/family/${member.id}`))}><Trash2 size={15} /> {fmt(t.fm_stop, { name: member.name })}</button>
+        <button className="link" disabled={busy} onClick={() => void end(member.id)}><Trash2 size={15} /> {fmt(t.fm_stop, { name: member.name })}</button>
       </> : data && <p className="body">{t.lv_f_why}</p>}
       <p className="tiny">{t.fm_note}</p>
     </>}
@@ -152,14 +157,20 @@ export function Family() {
         {row.crops?.map((crop: Json, i: number) => <p key={i} className="life-bar"><span>{cropName(crop.crop)}</span><i><b style={{ width: `${crop.percent}%` }} /></i><small>{crop.percent}%</small></p>)}
         {row.tasks && <ul className="ticks">{row.tasks.map((task: Json) => <li key={task.id}><ListChecks size={14} /><span>{tr(task.title)} · {dayText(task.day, language)}</span></li>)}</ul>}
         {row.tasks && <form className="row life-ask" onSubmit={(event) => { event.preventDefault(); if (work.trim().length > 1) void act(async () => { await api.post(`/life/family/${row.id}/tasks`, { title: work.trim() }); setWork('') }, t.fm_added) }}><input value={work} onChange={(event) => setWork(event.target.value)} aria-label={t.fm_task} placeholder={t.fm_task} /><button className="btn soft" aria-label={t.fm_addTask} disabled={busy}><Plus size={18} /></button></form>}
+        <button className="link" disabled={busy} onClick={() => void end(row.id)}><Trash2 size={15} /> {fmt(t.fm_leaveFarm, { name: row.farmer })}</button>
       </div>)}
-      <form className="code-card" onSubmit={(event) => { event.preventDefault(); void act(async () => { await api.post('/life/family/join', { code }); setCode('') }, t.fm_joined) }}><Field label={t.fm_noFarm}><input value={code} maxLength={12} autoCapitalize="characters" onChange={(event) => setCode(event.target.value.toUpperCase())} /></Field><button className="btn block" disabled={busy || code.length < 6}><KeyRound size={18} />{t.fm_join}</button></form>
+      <form className="code-card" onSubmit={(event) => { event.preventDefault(); void act(async () => { await api.post('/life/family/join', { code }); setCode('') }, t.fm_joined, t.fm_badCode) }}><Field label={t.fm_noFarm}><input value={code} maxLength={12} autoCapitalize="characters" onChange={(event) => setCode(event.target.value.toUpperCase())} /></Field><button className="btn block" disabled={busy || code.length < 6}><KeyRound size={18} />{t.fm_join}</button></form>
     </>}
     <Sheet open={adding} onClose={() => setAdding(false)} label={t.fm_add}><div className="stack"><Field label={t.fm_name}><input value={name} maxLength={40} onChange={(event) => setName(event.target.value)} /></Field>
       <Chips label={t.fm_relation} value={relation} onChange={setRelation} options={(['son', 'daughter', 'wife', 'husband', 'brother', 'helper'] as const).map((id) => [id, t[`fm_r_${id}`]])} />
       <p className="small">{t.fm_choose}</p><Doors open={sees} busy={busy} onFlip={flip} />
       <button className="btn block" disabled={busy || !name.trim()} onClick={makes}><KeyRound size={18} />{t.fm_make}</button></div></Sheet>
   </LifePage>
+}
+
+function Failed({ onRetry }: { onRetry: () => unknown }) {
+  const { t } = useApp()
+  return <Empty art="cloud" text={t.loadFailed}><button className="btn soft" onClick={() => void onRetry()}><RotateCcw size={18} />{t.loadAgain}</button></Empty>
 }
 
 function Doors({ open, busy, onFlip }: { open: string[]; busy: boolean; onFlip: (id: string) => void }) {
@@ -171,33 +182,39 @@ const ART: Record<string, LucideIcon> = { stage: Sprout, food: Wheat, water: Dro
 
 /** Lessons as stops on a path. Each is a few spoken cards and a short quiz that wins a badge. */
 export function School() {
-  const { t, tr, language, cropName, home } = useApp()
+  const { t, tr, language, toast, cropName, home } = useApp()
   const [crop, setCrop] = useState('')
-  const { data, reload } = useData<{ crop: string; rows: Json[]; at: Json | null }>(`/life/school?crop=${crop}`)
+  const { data, error, reload } = useData<{ crop: string; rows: Json[]; at: Json | null }>(`/life/school?crop=${crop}`)
   const rows = data?.rows ?? []
   const badges = rows.filter((row) => row.badge).length
   const [id, setId] = useState('')
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<number[]>([])
   const [right, setRight] = useState<boolean | undefined>()
+  const [marked, setMarked] = useState(-1)
   const spoken = data?.at
   useEffect(() => { if (spoken?.lesson && rows.some((row) => row.id === spoken.lesson) && Date.now() - Date.parse(spoken.when ?? 0) < 60000) { const from = rows.find((row) => row.id === spoken.lesson)!; setId(spoken.lesson); setStep(99); setAnswers(from.quiz.slice(0, spoken.quiz).map((one: Json, i: number) => (i < spoken.right ? one.answer : -1))) } }, [spoken?.lesson, spoken?.quiz])
   const lesson = rows.find((row) => row.id === id)
   const cards: string[] = lesson?.cards ?? []
   const quiz = lesson && step >= cards.length ? lesson.quiz[answers.length] : null
   const done = lesson && answers.length >= lesson.quiz.length
-  const start = (row: Json) => { setId(row.id); setStep(0); setAnswers([]); setRight(undefined); haptic.tap(); void speakOnce(row.cards[0], language) }
+  const start = (row: Json) => { setId(row.id); setStep(0); setAnswers([]); setRight(undefined); setMarked(-1); haptic.tap(); void speakOnce(row.cards[0], language) }
   const next = () => { const to = step + 1; setStep(to); void speakOnce(cards[to] ?? [lesson!.quiz[0].ask, ...lesson!.quiz[0].options].join('. '), language) }
-  const answer = async (index: number) => {
+  const answer = (index: number) => {
     const good = index === quiz!.answer
-    setRight(good); if (good) haptic.success(); else haptic.tap()
-    const all = [...answers, index]
-    window.setTimeout(async () => {
-      setAnswers(all); setRight(undefined)
-      if (all.length >= lesson!.quiz.length) { await api.post(`/life/school/${lesson!.id}`, { crop: data!.crop, answers: all }).catch(() => undefined); await reload() }
-    }, 1500)
+    setRight(good); setMarked(index); if (good) haptic.success(); else haptic.tap()
+    void speakOnce(good ? t.sc_right : fmt(t.sc_wrong, { answer: tr(quiz!.options[quiz!.answer]) }), language)
   }
-  const scene = useMemo(() => ({ art: lesson?.art, crop: data?.crop, title: lesson ? lesson.title : data ? cropName(data.crop) : '', badges, total: rows.length, right, score: lesson ? '★'.repeat(lesson.badge ? 3 : 0) : '' }), [lesson, data, badges, rows.length, right, cropName])
+  const goOn = async () => {
+    const all = [...answers, marked]
+    setAnswers(all); setRight(undefined); setMarked(-1)
+    const ask = lesson!.quiz[all.length]
+    if (ask) return void speakOnce([ask.ask, ...ask.options].join('. '), language)
+    const won = lesson!.quiz.filter((one: Json, i: number) => one.answer === all[i]).length
+    void speakOnce(won === all.length ? t.sc_won : t.sc_retry, language)
+    await api.post(`/life/school/${lesson!.id}`, { crop: data!.crop, answers: all }).catch(() => toast(t.tryAgain)); await reload()
+  }
+  const scene = useMemo(() => ({ art: lesson?.art, kind: lesson?.kind, crop: data?.crop, title: lesson ? lesson.title : data ? cropName(data.crop) : '', badges, total: rows.length, right, score: lesson ? '★'.repeat(lesson.badge ? 3 : 0) : '' }), [lesson, data, badges, rows.length, right, cropName])
   const mine = [...new Set((home?.crops ?? []).map((row) => row.crop))]
   const first = rows.findIndex((row) => !row.badge)
   const good = lesson ? answers.filter((value, i) => value === lesson.quiz[i]?.answer).length : 0
@@ -207,13 +224,13 @@ export function School() {
     hud={<span className="hud-pill"><Star size={18} /><b>{badges}</b><small>/ {rows.length}</small></span>}
     main={!lesson ? first >= 0 ? <button className="btn" onClick={() => start(rows[first])}><Play size={20} />{t.lv_e_start}</button> : undefined
       : step < cards.length ? <button className="btn" onClick={next}>{step + 1 < cards.length ? t.sc_next : t.sc_quiz}<ArrowRight size={20} /></button>
-        : done ? open ? <button className="btn" onClick={() => start(open)}>{t.lv_e_more}<ArrowRight size={20} /></button> : <button className="btn" onClick={() => setId('')}>{t.sc_all}</button> : undefined}>
-    {!data && <Loading rows={4} />}
+        : done ? open ? <button className="btn" onClick={() => start(open)}>{t.lv_e_more}<ArrowRight size={20} /></button> : <button className="btn" onClick={() => setId('')}>{t.sc_all}</button> : right !== undefined ? <button className="btn" onClick={() => void goOn()}>{t.lv_next}<ArrowRight size={20} /></button> : undefined}>
+    {!data && (error ? <Failed onRetry={reload} /> : <Loading rows={4} />)}
     {mine.length > 1 && !lesson && <Chips label={t.crop} value={data?.crop ?? ''} onChange={setCrop} options={mine.map((one) => [one, cropName(one)])} />}
     {lesson && <>
       <div className="life-dots" aria-hidden>{[...cards, ...lesson.quiz].map((_, i) => <i key={i} className={i <= step + answers.length - (done ? 1 : 0) ? 'on' : ''} />)}</div>
       {step < cards.length && <button className="lesson-card" key={step} onClick={() => void speakOnce(cards[step], language)}><span>{cards[step]} <Volume2 size={19} /></span></button>}
-      {quiz && !done && <><h2 className="title">{quiz.ask}</h2><div className="life-options">{quiz.options.map((text: string, i: number) => <button key={i} disabled={right !== undefined} className={right !== undefined && i === quiz.answer ? 'right' : ''} onClick={() => void answer(i)}><b>{i + 1}</b>{tr(text)}</button>)}</div>{right !== undefined && <Verdict tone={right ? 'good' : 'warn'} title={right ? t.sc_right : fmt(t.sc_wrong, { answer: quiz.options[quiz.answer] })} />}</>}
+      {quiz && !done && <><h2 className="title">{quiz.ask}</h2><div className="life-options">{quiz.options.map((text: string, i: number) => <button key={i} disabled={right !== undefined} className={right === undefined ? '' : i === quiz.answer ? 'right' : i === marked ? 'wrong' : ''} onClick={() => answer(i)}><b>{i + 1}</b>{tr(text)}</button>)}</div>{right !== undefined && <Verdict tone={right ? 'good' : 'warn'} title={right ? t.sc_right : fmt(t.sc_wrong, { answer: tr(quiz.options[quiz.answer]) })} />}</>}
       {done && <><div className="deal-stars" role="img" aria-label={fmt(t.sc_score, { n: good, all: lesson.quiz.length })}>{lesson.quiz.map((_: Json, i: number) => <span key={i} className={i < good ? 'on' : ''}>★</span>)}</div><Verdict tone={good === lesson.quiz.length ? 'good' : 'warn'} icon={Sparkles} title={good === lesson.quiz.length ? t.sc_won : t.sc_retry}>{fmt(t.sc_score, { n: good, all: lesson.quiz.length })}</Verdict></>}
       <div className="row"><button className="link" onClick={() => start(lesson)}><RotateCcw size={15} /> {t.sc_again}</button><span className="grow" /><button className="link" onClick={() => setId('')}>{t.sc_all}</button></div>
       <Source {...lesson.source} />
@@ -286,11 +303,10 @@ export function Story() {
 
 function Back({ data, onFilm }: { data: Json | null; onFilm: () => void }) {
   const { t, cropName, language, go } = useApp()
-  const [sale, setSale] = useState(0)
+  const [sale, setSale] = useState('')
   const [at, setAt] = useState<number | null>(null)
   const rows: Json[] = data?.rows ?? []
-  const start = Math.max(0, rows.findIndex((row) => row.id === data?.missed?.id))
-  const row = rows[Math.min(sale || start, rows.length - 1)]
+  const row = rows.find((one) => one.id === (sale || data?.missed?.id)) ?? rows[0]
   const points: Json[] = row?.points ?? []
   const index = at ?? Math.max(0, points.findIndex((p) => p.week === (row?.best?.week ?? 0)))
   const point = points[index]
@@ -306,8 +322,8 @@ function Back({ data, onFilm }: { data: Json | null; onFilm: () => void }) {
     {data && !row && <Empty art="coins" text={t.rp_none}><button className="btn" onClick={() => go('money')}>{t.moneyTitle}</button></Empty>}
     {row && <>
       <Slide label={t.rp_slide} value={index} min={0} max={points.length - 1} show={() => point ? dayText(point.day, language) : ''} onChange={setAt} />
-      {rows.length > 1 && <Chips label={t.rp_sales} value={row.id} onChange={(id) => { setSale(rows.findIndex((one) => one.id === id) || 0.001); setAt(null) }} options={rows.map((one) => [one.id, `${cropName(one.crop)} · ${dayText(one.day, language)}`])} />}
-      {data!.months.length > 6 && <Section title={fmt(t.rp_months, { crop: cropName(data!.crop) })}><div className="life-months">{data!.months.map((m: Json) => <span key={m.month} className={m.month === data!.top?.month ? 'top' : ''}><i style={{ height: `${Math.max(6, (m.level / top) * 76)}px` }} /><small>{monthShort(m.month, language)}</small></span>)}</div>{data!.top && <p className="small">{fmt(t.rp_plan, { crop: cropName(data!.crop), month: monthShort(data!.top.month, language), share: data!.top.level - 100 })}</p>}</Section>}
+      {rows.length > 1 && <Chips label={t.rp_sales} value={row.id} onChange={(id) => { setSale(id); setAt(null) }} options={rows.map((one) => [one.id, `${cropName(one.crop)} · ${dayText(one.day, language)}`])} />}
+      {data!.months.length > 6 && <Section title={fmt(t.rp_months, { crop: cropName(data!.crop) })}><div className="life-months">{data!.months.map((m: Json) => <span key={m.month} className={m.month === data!.top?.month ? 'top' : ''}><i style={{ height: `${Math.max(6, (m.level / top) * 76)}px` }} /><small>{monthShort(m.month, language)}</small></span>)}</div>{data!.top && <p className="small">{fmt((data!.years ?? 3) >= 3 ? t.rp_plan : t.rp_planOne, { crop: cropName(data!.crop), month: monthShort(data!.top.month, language), share: data!.top.level - 100 })}</p>}</Section>}
       <div><p className="tiny">{t.rp_note}</p><Source name={data!.source.name} url={data!.source.url} /></div>
     </>}
   </LifePage>

@@ -104,8 +104,9 @@ async def bill(ctx: Context, image: bytes) -> Doc:
 async def checked(ctx: Context, raw: Doc, seen: str = "", key: str = "") -> Doc:
     found = bills.check(ctx.c.market, raw, ctx.here, ctx.user.get("state") or "")
     key = key or new_id("bil")[-8:].replace("-", "x")
-    saved = await keepsake.put(ctx.c.store, ctx.user, "bills", key, {**found, "seen": seen})
-    return {**saved, "bill": True, "say": life.bill_lines(ctx, found)}
+    say = life.bill_lines(ctx, found)
+    saved = await keepsake.put(ctx.c.store, ctx.user, "bills", key, {**found, "seen": seen, "say": say})
+    return {**saved, "bill": True, "say": say}
 
 
 PRINTED = (

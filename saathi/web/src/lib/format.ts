@@ -35,6 +35,7 @@ const write = (language: string, options: Intl.DateTimeFormatOptions, value: Dat
 }
 
 export const dayText = (day: string, language: string) => write(language, { day: 'numeric', month: 'short' }, date(day))
+export const longDay = (day: string, language: string) => write(language, { day: 'numeric', month: 'short', ...(day.slice(0, 4) === todayIso().slice(0, 4) ? {} : { year: 'numeric' }) }, date(day))
 export const dayLong = (day: string, language: string) => write(language, { weekday: 'long', day: 'numeric', month: 'long' }, date(day))
 export const weekday = (day: string, language: string) => write(language, { weekday: 'short' }, date(day))
 export const weekdayLetter = (day: string, language: string) => {

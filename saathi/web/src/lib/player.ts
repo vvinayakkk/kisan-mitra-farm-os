@@ -1,3 +1,7 @@
+import { read } from './storage'
+
+/** Slower speech when the farmer asked for it, kept on this phone. */
+const rate = () => (read<string>('km.pace', 'normal') === 'slow' ? 0.85 : 1)
 type Segment = { audio: string | null; text: string }
 
 function decodeBase64(data: string): ArrayBuffer {
@@ -116,6 +120,7 @@ export class SpeechPlayer {
       if (generation !== this.generation) return resolve()
       const source = this.context!.createBufferSource()
       source.buffer = buffer
+      source.playbackRate.value = rate()
       source.connect(this.context!.destination)
       source.onended = () => {
         this.sources.delete(source)
@@ -132,7 +137,7 @@ export class SpeechPlayer {
     return new Promise((resolve) => {
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = this.language
-      utterance.rate = 1.02
+      utterance.rate = 1.02 * rate()
       utterance.onend = () => resolve()
       utterance.onerror = () => resolve()
       synth.speak(utterance)

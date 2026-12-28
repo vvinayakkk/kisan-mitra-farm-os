@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { shrink } from '../../components/ScanView'
 import { Sheet } from '../../components/Sheet'
 import { Section, speakOnce } from '../../components/Ui'
-import { useKept } from '../../components/Kit'
+import { useKept, Verdict } from '../../components/Kit'
 import { Scene } from '../../life3d/Scene'
 import { api } from '../../lib/api'
 import { dayText } from '../../lib/format'
@@ -13,6 +13,7 @@ import type { Json, Point } from '../../lib/types'
 import { useVoice } from '../../lib/voice'
 import { fmt, useApp } from '../../state'
 import { KeptPhoto, sendPhoto } from './common'
+import { clockOf } from './sums'
 
 export const SIGHTS: [string, LucideIcon][] = [['sick', Leaf], ['pest', Bug], ['dry', SunMedium], ['wet', Droplets], ['weed', Sprout], ['broken', Wrench], ['good', Sparkles], ['note', Flag]]
 type Step = [number, number]
@@ -43,7 +44,6 @@ export function WalkMap({ points, track, pins, here, on, onPin }: { points: Poin
 
 /** Long walks keep every second step of the older half. */
 const thin = (steps: Step[]) => (steps.length > 400 ? steps.filter((_, i) => i > 200 || i % 2 === 0) : steps)
-const clockOf = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 /** One look at the photo tells which kind of pin it is. */
 const lookAt = async (photo: Blob, language: string) => {
   const form = new FormData()
@@ -54,7 +54,7 @@ const lookAt = async (photo: Blob, language: string) => {
 
 export function Walk() {
   const { t, tr, home, toast, refresh, language, back, show } = useApp()
-  const { begin: talk, tap, active, phase, level, items } = useVoice()
+  const { begin: talk, end, tap, active, phase, level, items } = useVoice()
   const field = home?.fields[0]
   const growing = home?.crops[0]
   const now = useKept<Json>('walk')
@@ -65,7 +65,7 @@ export function Walk() {
   const [look, setLook] = useState('')
   const [open, setOpen] = useState<Json | null>(null)
   const [done, setDone] = useState<Json | null>(null)
-  const [paused, setPaused] = useState(false)
+  const paused = Boolean(walk?.stopped)
   const [text, setText] = useState('')
   const [writing, setWriting] = useState(false)
   const [here, setHere] = useState<Step | null>(null)
@@ -76,15 +76,34 @@ export function Walk() {
   const latest = useRef({ walk, track, here })
   latest.current = { walk, track, here }
 
-  const save = (value: Json) => {
-    const { key: _, kept_at: __, ...rest } = { ...latest.current.walk, ...value } as Json
-    return now.save({ ...rest, track: value.track ?? latest.current.track }, 'now')
+  // Saves go one after the other, each on top of the one before, so two quick pins are both kept.
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const save = (change: Json | ((walk: Json) => Json)) => {
+    const next = queue.current.then(() => {
+      const old = (latest.current.walk ?? {}) as Json
+      const { key: _, kept_at: __, at: ___, ...rest } = { ...old, track: latest.current.track, ...(typeof change === 'function' ? change(old) : change) } as Json
+      latest.current.walk = { ...rest, key: 'now' } as typeof walk
+      return now.save(rest, 'now')
+    })
+    queue.current = next.catch(() => undefined)
+    return next
+  }
+  const drop = async (pin: Json) => {
+    const at = pins.findIndex((row) => row.id === pin.id)
+    await save((walk) => ({ pins: walk.pins.filter((row: Json) => row.id !== pin.id) }))
+    toast(t.wk_pinGone, () => save((walk) => ({ pins: [...walk.pins.slice(0, at), pin, ...walk.pins.slice(at)] })))
+  }
+  const cancel = async () => {
+    const { key: _, at: __, ...old } = walk!
+    if (active) end()
+    await now.drop('now')
+    toast(t.wk_dropped, async () => { await now.save(old as Json, 'now') })
   }
   const began = walk?.began as string | undefined
   useEffect(() => {
     if (!began) { setTrack([]); setSeconds(0); return }
     setTrack((mine) => (mine.length ? mine : ((latest.current.walk?.track ?? []) as Step[])))
-    const tick = () => setSeconds(Math.max(0, (Date.now() - Date.parse(began)) / 1000))
+    const tick = () => { const { rest = 0, stopped } = (latest.current.walk ?? {}) as Json; setSeconds(Math.max(0, ((stopped ? Date.parse(stopped) : Date.now()) - Date.parse(began)) / 1000 - rest)) }
     tick()
     const timer = window.setInterval(tick, 1000)
     return () => window.clearInterval(timer)
@@ -103,15 +122,16 @@ export function Walk() {
     return () => navigator.geolocation.clearWatch(watch)
   }, [began, paused])
   // ponytail: the way is kept every tenth step and with each pin, so a closed app loses a few metres at most.
-  useEffect(() => { if (began && track.length && track.length % 10 === 0 && track.length !== (walk?.track?.length ?? 0)) void save({ track }) }, [track.length])
+  useEffect(() => { if (began && track.length && track.length % 10 === 0 && track.length !== (walk?.track?.length ?? 0)) queue.current = queue.current.then(() => api.put('/life/walk/track', { track })).catch(() => undefined) }, [track.length])
 
   // A pin spoken by voice has no place yet; the phone adds it here.
   const bare = pins.find((pin) => pin.lat === undefined && Date.now() - Date.parse(pin.at) < 90000)
-  useEffect(() => { if (bare && here) void save({ pins: pins.map((pin) => (pin.id === bare.id ? { ...pin, lat: here[0], lon: here[1] } : pin)) }) }, [bare?.id, Boolean(here)])
+  useEffect(() => { if (bare && here) void save((walk) => ({ pins: walk.pins.map((pin: Json) => (pin.id === bare.id ? { ...pin, lat: here[0], lon: here[1] } : pin)) })) }, [bare?.id, Boolean(here)])
 
   const begin = async () => {
-    haptic.success(); setDone(null); setPaused(false)
-    await save({ began: new Date().toISOString(), crop: growing?.crop, pins: [], track: [] })
+    haptic.success(); setDone(null); setTrack([])
+    latest.current.track = []
+    await save({ began: new Date().toISOString(), crop: growing?.crop, pins: [], track: [], rest: 0, stopped: null })
     talk(undefined, t.wk_hello)
   }
   const add = async (kind: string, words = '', photo?: Blob) => {
@@ -126,11 +146,13 @@ export function Walk() {
       if (seen.status === 'fulfilled') { kind = seen.value.sight ?? kind; words ||= seen.value.seen ?? '' }
       if (!shot && seen.status === 'rejected') { setBusy(false); return toast(t.tryAgain) }
     }
-    await save({ began: began ?? new Date().toISOString(), crop: latest.current.walk?.crop ?? growing?.crop, pins: [...((latest.current.walk?.pins ?? []) as Json[]), { id: crypto.randomUUID().slice(0, 6), kind, text: words.trim().slice(0, 140), at: new Date().toISOString(), lat: place?.[0] ?? null, lon: place?.[1] ?? null, photo: shot }] })
+    await save((walk) => ({ began: walk.began ?? new Date().toISOString(), crop: walk.crop ?? growing?.crop, pins: [...((walk.pins ?? []) as Json[]), { id: crypto.randomUUID().slice(0, 6), kind, text: words.trim().slice(0, 140), at: new Date().toISOString(), lat: place?.[0] ?? null, lon: place?.[1] ?? null, photo: shot }] }))
     setBusy(false); setText(''); setWriting(false)
   }
+  const pause = () => { const now = new Date().toISOString(); void save((walk) => (walk.stopped ? { rest: (walk.rest ?? 0) + (Date.now() - Date.parse(walk.stopped)) / 1000, stopped: null } : { stopped: now })) }
   const finish = async () => {
     setBusy(true)
+    if (active) end()
     try {
       await save({ track, metres: Math.round(lengthOf(track)) })
       const { card } = await api.post<{ card: Json }>('/life/walk/finish')
@@ -149,6 +171,7 @@ export function Walk() {
   const said = active ? items.findLast((item) => item.kind !== 'card') : undefined
   const listening = phase === 'listening'
   const label = (pin: Json) => t[`wk_${pin.kind}` as 'wk_sick']
+  const long = Boolean(began) && Date.now() - Date.parse(began!) > 6 * 3600e3
   const jobs: Json[] = done ? (home?.tasks ?? []).filter((task) => done.data.tasks?.includes(task.id)) : []
   const spots = field?.points ?? []
 
@@ -158,7 +181,7 @@ export function Walk() {
       <header className="walk-top">
         <button className="walk-round" onClick={back} aria-label={t.back}><ArrowLeft size={21} /></button>
         {walk ? <p className="walk-count"><b>{clockOf(seconds)}</b><span>{fmt(t.wk_metres, { n: far })}</span><span>{blocked ? <LocateOff size={15} /> : <LocateFixed size={15} />}</span></p> : <span className="grow" />}
-        {walk && <button className="walk-round" onClick={() => setPaused(!paused)} aria-label={paused ? t.wk_go : t.wk_pause}>{paused ? <Play size={19} /> : <Pause size={19} />}</button>}
+        {walk && <button className="walk-round" onClick={pause} aria-label={paused ? t.wk_go : t.wk_pause}>{paused ? <Play size={19} /> : <Pause size={19} />}</button>}
       </header>
       {walk && spots.length > 2 && <div className="walk-corner"><WalkMap points={spots} track={track} pins={pins} here={here} on={look} onPin={setLook} /></div>}
       {!walk && !done && <div className="walk-words"><h1 className="display">{t.lf_walk}</h1><p>{t.wk_intro}</p></div>}
@@ -179,10 +202,11 @@ export function Walk() {
         {writing && <form className="life-ask row" onSubmit={(event) => { event.preventDefault(); if (text.trim()) void add('note', text) }}><input autoFocus aria-label={t.wk_say} value={text} maxLength={140} onChange={(event) => setText(event.target.value)} placeholder={t.wk_hint} /><button className="walk-round on" aria-label={t.save}><Check size={19} /></button></form>}
         {pins.length > 0 && <ol className="walk-pins">{pins.map((pin, i) => <li key={pin.id} data-kind={pin.kind} className={pin.id === look ? 'on' : ''}>
           <button className="walk-pin" onClick={() => setLook(look === pin.id ? '' : pin.id)}><b>{i + 1}</b>{pin.photo && <KeptPhoto id={pin.photo} alt={t.yourPhoto} />}<span className="grow"><b>{label(pin)}</b>{pin.text && <small>{pin.text}</small>}</span></button>
-          <button className="icon-btn" aria-label={fmt(t.wk_drop, { n: i + 1 })} onClick={() => void save({ pins: pins.filter((row) => row.id !== pin.id) })}><Trash2 size={16} /></button>
+          <button className="icon-btn" aria-label={fmt(t.wk_drop, { n: i + 1 })} onClick={() => void drop(pin)}><Trash2 size={16} /></button>
         </li>)}</ol>}
-        {pins.length > 0 && <button className="btn block" disabled={busy} onClick={() => void finish()}><Flag size={18} />{t.wk_finish}</button>}
-        <button className="link walk-drop" onClick={() => void now.drop('now')}>{t.wk_cancel}</button>
+        {long && <Verdict tone="warn" title={t.wk_long} />}
+        <button className="btn block" disabled={busy} onClick={() => void finish()}><Flag size={18} />{t.wk_finish}</button>
+        <button className="link walk-drop" onClick={() => void cancel()}>{t.wk_cancel}</button>
       </>}
       {done && !walk && <div className="walk-done">
         <h2 className="title">{t.wk_saved}</h2>
@@ -190,12 +214,12 @@ export function Walk() {
         {jobs.length > 0 && <><h3 className="subtitle">{t.wk_planned}</h3><ul className="walk-jobs">{jobs.map((job) => <li key={job.id}><Check size={16} /><span className="grow">{tr(job.title)}</span></li>)}</ul></>}
         <div className="two"><button className="btn soft" onClick={() => void undo()}><Undo2 size={17} />{t.undo}</button><button className="btn" onClick={() => void begin()}><Footprints size={17} />{t.wk_again}</button></div>
       </div>}
-      {!walk && old.rows.length > 0 && <Section title={t.wk_old}><div className="walk-old">{old.rows.slice(0, 8).map((row) => <button key={row.key} onClick={() => setOpen(row)}><WalkMap points={spots} track={(row.track ?? []) as Step[]} pins={row.pins} /><b>{dayText(row.began.slice(0, 10), language)}</b><small>{fmt(t.wk_pinsN, { n: row.pins.length })}</small></button>)}</div></Section>}
+      {!walk && old.rows.length > 0 && <Section title={t.wk_old}><div className="walk-old">{[...old.rows].reverse().slice(0, 8).map((row) => <button key={row.key} onClick={() => setOpen(row)}><WalkMap points={spots} track={(row.track ?? []) as Step[]} pins={row.pins} /><b>{dayText(row.began.slice(0, 10), language)}</b><small>{fmt(t.wk_pinsN, { n: row.pins.length })}</small></button>)}</div></Section>}
     </section>
     <Sheet open={Boolean(open)} onClose={() => setOpen(null)} label={open ? dayText(open.began.slice(0, 10), language) : ''}>{open && <div className="walk-done">
       <WalkMap points={spots} track={(open.track ?? []) as Step[]} pins={open.pins} />
       <ol className="walk-pins">{open.pins.map((pin: Json, i: number) => <li key={pin.id} data-kind={pin.kind}><span className="walk-pin"><b>{i + 1}</b>{pin.photo && <KeptPhoto id={pin.photo} alt={t.yourPhoto} />}<span className="grow"><b>{label(pin)}</b>{pin.text && <small>{pin.text}</small>}</span></span></li>)}</ol>
-      <button className="btn soft block" onClick={() => { void old.drop(open.key); setOpen(null) }}><X size={17} />{t.remove}</button>
+      <button className="btn soft block" onClick={() => { const { key, at: _, ...row } = open; setOpen(null); void old.drop(key).then(() => toast(t.wk_dropped, () => old.save(row as Json, key))) }}><X size={17} />{t.remove}</button>
     </div>}</Sheet>
   </main>
 }

@@ -10,6 +10,7 @@ import { note, pageBefore, readTrail } from './trail'
 import { SpeechPlayer } from './player'
 import { VoiceRecorder } from './recorder'
 import type { Card, Scan, UiAction } from './types'
+import { write } from './storage'
 
 export type Phase = 'idle' | 'listening' | 'thinking' | 'speaking'
 export type Item =
@@ -175,6 +176,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     } else if (action.type === 'end') ending.current = true
     else if (action.type === 'call' && action.number) void openLink(`tel:${action.number}`)
     else if (action.type === 'download') void (action.what === 'all' ? saveRecords() : saveAccounts(app.home?.entries ?? [])).catch(() => undefined)
+    else if (action.type === 'pace') write('km.pace', action.pace)
     else if (action.type === 'sign_out') app.signOut()
     return action.type === 'open' ? `opened the ${action.screen} page` : action.type
   }, [])

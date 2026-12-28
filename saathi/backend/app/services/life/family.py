@@ -22,8 +22,24 @@ async def links(store: DocumentStore, user: Doc) -> list[Doc]:
     ]
 
 
+def _old(link: Doc) -> bool:
+    return link["status"] == "invited" and datetime.fromisoformat(link["until"]) < now()
+
+
+async def renew(store: DocumentStore, user: Doc, link_id: str) -> Doc:
+    """A new code for someone who did not join in time, with the same doors."""
+    link = await store.get("links", link_id)
+    if not link or link["user_id"] != user["id"] or link["status"] != "invited":
+        raise LookupError("no such family member")
+    until = (now() + timedelta(days=DAYS)).isoformat(timespec="seconds")
+    return await store.put(
+        "links", {**link, "code": "".join(secrets.choice(LETTERS) for _ in range(8)), "until": until}
+    )
+
+
 async def invite(store: DocumentStore, user: Doc, name: str, relation: str, sees: list[str]) -> Doc:
-    if len([row for row in await links(store, user) if row["user_id"] == user["id"]]) >= MOST:
+    live = [row for row in await links(store, user) if row["user_id"] == user["id"] and not _old(row)]
+    if len(live) >= MOST:
         raise ValueError("the family list is full")
     return await store.put(
         "links",
@@ -35,7 +51,7 @@ async def invite(store: DocumentStore, user: Doc, name: str, relation: str, sees
             "relation": relation[:20],
             "code": "".join(secrets.choice(LETTERS) for _ in range(8)),
             "until": (now() + timedelta(days=DAYS)).isoformat(timespec="seconds"),
-            "sees": [key for key in SEES if key in sees] or ["work"],
+            "sees": [key for key in SEES if key in sees],
             "farmer": user.get("name") or "",
         },
     )
@@ -72,10 +88,22 @@ async def change(
     if not link or user["id"] not in (link["user_id"], link.get("member_id")) or link["status"] == "ended":
         raise LookupError("no such family member")
     if end:
-        return link, await store.put("links", {**link, "status": "ended", "code": ""})
+        was = {"status": link["status"], "code": link["code"], "by": user["id"], "at": iso_now()}
+        return link, await store.put("links", {**link, "status": "ended", "code": "", "was": was})
     if link["user_id"] != user["id"]:
         raise LookupError("only the farmer can change this")
     return link, await store.put("links", {**link, "sees": [key for key in SEES if key in (sees or [])]})
+
+
+async def back(store: DocumentStore, user: Doc, link_id: str) -> Doc:
+    """Takes back an end pressed by mistake: only by the one who pressed it, and only for a few minutes."""
+    link = await store.get("links", link_id)
+    was = (link or {}).get("was")
+    if not link or link["status"] != "ended" or not was or was["by"] != user["id"]:
+        raise LookupError("no such family member")
+    if now() - datetime.fromisoformat(was["at"]) > timedelta(minutes=5):
+        raise LookupError("this was ended some time ago")
+    return await store.put("links", {**link, "status": was["status"], "code": was["code"], "was": None})
 
 
 async def allowed(store: DocumentStore, user: Doc, link_id: str, what: str) -> tuple[Doc, Doc]:
@@ -95,8 +123,11 @@ async def view(store: DocumentStore, user: Doc) -> Doc:
         if link["user_id"] == user["id"]:
             mine.append(
                 {
-                    k: link.get(k)
-                    for k in ("id", "status", "name", "relation", "code", "until", "sees", "joined", "demo")
+                    "old": _old(link),
+                    **{
+                        k: link.get(k)
+                        for k in ("id", "status", "name", "relation", "code", "until", "sees", "joined", "demo")
+                    },
                 }
             )
             continue

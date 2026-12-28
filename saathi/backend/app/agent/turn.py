@@ -12,7 +12,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import eyes, instant, life, parts, prompt, scene, spoken, tools, touch, words
+from app.agent import eyes, heard, instant, life, parts, prompt, scene, spoken, tools, touch, words
 from app.agent.lexicon import has
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
@@ -42,14 +42,14 @@ REPEATABLE = {
 } | tools.LOOKUPS
 KEEPS = {"track_scheme", "have_paper", "add_due", "pay_due", "set_budget", "set_stock", "change_alert"}
 LIFE = {
-    "report_loss", "check_bill", "bargain", "walk", "walk_pin", "share_truck", "join_truck", "invite_family", "change_family", "lesson",
+    "report_loss", "claim_reported", "protect_crop", "join_family", "check_bill", "bargain", "walk", "walk_pin", "share_truck", "join_truck", "invite_family", "change_family", "lesson",
 }  # fmt: skip
 SAVES = (
     KEEPS | LIFE | {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
 )
 TOLD = {
     "whatsapp", "post_listing", "remove", "change_task", "make_offer", "answer_offer", "call", "show_paper", "download",
-    "open_camera", "use_screen", "open_screen", "set_friend", "where_am_i", "go_back", "scroll", "compare_schemes",
+    "open_camera", "use_screen", "open_screen", "set_friend", "undo_last", "change_last", "never_mind", "speak_pace", "fill_form", "where_am_i", "go_back", "scroll", "compare_schemes",
     *KEEPS, *LIFE,
 }  # fmt: skip
 FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact", "here", "kept"}
@@ -75,6 +75,8 @@ DOSE = re.compile(
     r"ಮಿ\.?ಲೀ|ಮಿಲಿ|ಗ್ರಾಂ|മില്ലി|മി\.?ലി|ഗ്രാം|મિલી|મિ\.?લી|ગ્રામ|ਮਿਲੀ|ਗ੍ਰਾਮ|ମିଲି|ଗ୍ରାମ)(?!\w)",
     re.I,
 )
+HEAD = {"update_profile", "undo_last", "remove", "change_last"}
+SPOKEN_BACK = {"add_money", "add_harvest", "price_alert", "start_crop"}
 POINTS = {"check_symptoms", "check_label", "check_bill", "open_camera", "crop_talk", "add_task", "add_diary", "walk_pin", "post_listing", "show_crop", "remember", "use_screen", "press"}  # fmt: skip
 SEEN = re.compile(r"\s*\[?(say|do|sick|label|bill)\]\s*", re.I)
 LEADS: dict[str, deque[str]] = defaultdict(lambda: deque(maxlen=8))
@@ -208,7 +210,8 @@ class Turn:
         recent = asyncio.create_task(store.find("messages", user_id=uid, limit=HISTORY + 12))
         cards = asyncio.create_task(store.find("cards", user_id=uid, status="waiting", limit=3))
         sky = asyncio.create_task(self._sky())
-        jobs: list[asyncio.Task] = [kept, recent, cards, sky]
+        done = asyncio.create_task(store.find("cards", user_id=uid, limit=8))
+        jobs: list[asyncio.Task] = [kept, recent, cards, sky, done]
         try:
             text = await self._hear()
             if text is None:
@@ -224,6 +227,7 @@ class Turn:
                 trail=self.data.trail, step=self.data.step, before=self.data.before,
             )  # fmt: skip
             waiting = self._fresh(await cards)
+            ctx.past = await done
             held = self.user.get("focus") or {}
             ctx.focus = held["page"] if held.get("ts", 0) > time.time() - 600 else ""
             latest = self._latest(await recent)
@@ -269,6 +273,7 @@ class Turn:
     ) -> AsyncIterator[Event]:
         """One question on the camera call. The first line says which work it needs, the rest is spoken at once."""
         image = self.data.frame or b""
+        page_text, ctx.seen = ctx.seen, ""
         facts, _ = prompt.context(ctx, sky.result() if sky.done() else None, None, None)
         self.known |= numbers(facts)
         history = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
@@ -297,7 +302,7 @@ class Turn:
         except ProviderUnavailable:
             kind = kind or "do"
         if kind == "do":
-            ctx.seen = f"The camera shows ('this' means it): {text.strip()[:300]}. {ctx.seen}"[:1900]
+            ctx.seen = f"The camera shows ('this' means it): {text.strip()[:300]}. {page_text}"[:1900]
             async for event in self._think(ctx, recent, waiting, sky):
                 yield event
             return
@@ -382,6 +387,12 @@ class Turn:
         """Work that needs no model to decide. Page steps in progress and page fields always do."""
         if ctx.step:
             return None
+        if heard.refused(ctx.said):
+            return instant.Match("work", [{"type": "never_mind"}])
+        if not waiting and heard.bare_removal(ctx.said) and not touch.direct(ctx.said, ctx.controls):
+            return instant.Match("undo", [{"type": "undo_last"}])
+        if "bill" in (ctx.page, ctx.screen) and not heard.MONEY.search(ctx.said) and (told := heard.slip(ctx.said)):
+            return instant.Match("work", [told])
         if here := life.haggling(ctx) or life.walking(ctx) or life.answering(ctx) or life.asked(ctx):
             return instant.Match("work", [here])
         pressed = (
@@ -588,6 +599,8 @@ class Turn:
                     yield event
         self._mark("tools")
         failed = [r for r in results if " not done: " in r.fact]
+        if self.spoken or len(failed) < len(results):
+            failed = [r for r in failed if not r.fact.startswith("show_visual")]
         if failed:
             again = [a for a in instant.rescue(ctx.said) if any(r.fact.startswith(a["type"]) for r in failed)]
             fixed = await asyncio.gather(*(tools.run(ctx, action) for action in again))
@@ -619,7 +632,8 @@ class Turn:
             if isinstance(rows, list)
             else set()
         )
-        return not ctx.step and kinds <= {"show_visual"} and any(has(word, ctx.said) for word in WORK_WORDS)
+        asks = heard.looks_back(ctx.said) or has("not", ctx.said)
+        return not ctx.step and not asks and kinds <= {"show_visual"} and any(has(w, ctx.said) for w in WORK_WORDS)
 
     async def _second_try(self, payload: Doc) -> ReplySplitter | None:
         note = "Your last answer had no working action. Give the action that does what the farmer asked."
@@ -639,7 +653,22 @@ class Turn:
         raw = splitter.actions()
         rows = raw.get("actions") if isinstance(raw, dict) else raw
         rows = [tools.plain(row) for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
-        actions = [self._right_amount(ctx, row) for row in rows if row.get("type")][:MAX_ACTIONS]
+        actions = [heard.settle(ctx.said, ctx.page, self._right_amount(ctx, row)) for row in rows if row.get("type")][
+            :MAX_ACTIONS
+        ]
+        turned = {row["type"] for row in actions} - {str(row.get("type")) for row in rows}
+        kinds = {row["type"] for row in actions}
+        if kinds & (SAVES | HEAD):
+            actions = [row for row in actions if row["type"] != "show_visual"]
+        refused = has("not", ctx.said) and any(
+            has(w, ctx.said) for w in ("sell", "remove", "listing", "move", "whatsapp")
+        )
+        if kinds <= {"show_visual"} and refused and not heard.looks_back(ctx.said):
+            # "Do not sell my wheat" is no work, and nothing may be said to be done.
+            return [asyncio.create_task(tools.run(ctx, {"type": "never_mind"}))], True
+        if any(row["type"] == "change_last" for row in actions):
+            last = next((card["act"]["type"] for card in ctx.past if card.get("act") and card.get("undo")), "")
+            actions = [row for row in actions if row["type"] not in ("undo_last", last)]
         if any(row["type"] == "explain_card" for row in actions):
             actions = (
                 [{"type": "explain_card"}] if self.data.shown else [a for a in actions if a["type"] != "explain_card"]
@@ -691,7 +720,19 @@ class Turn:
             has("sick", ctx.said)
             and (crops.mentioned(ctx.said) or ctx.main_crop)
             and not names
-            & {"open_camera", "remove", "walk_pin", "disease_near", "lesson", "check_label", "report_loss", "crop_talk"}
+            & {
+                "open_camera",
+                "remove",
+                "change_last",
+                "protect_crop",
+                "claim_reported",
+                "walk_pin",
+                "disease_near",
+                "lesson",
+                "check_label",
+                "report_loss",
+                "crop_talk",
+            }
         ):
             seen = next(
                 (a for a in unique if a["type"] == "check_symptoms"), {"type": "check_symptoms", "problem": ctx.said}
@@ -699,15 +740,17 @@ class Turn:
             unique = [*(a for a in unique if a["type"] in SAVES), seen]
             names = {a["type"] for a in unique}
         need = any(action.get("type") in tools.LOOKUPS | TOLD and action.get("type") not in known for action in unique)
-        need = need or (len(names) > 0 and len(unique) > 1 and names <= SAVES)
-        first = next(
-            (asyncio.create_task(tools.run(ctx, a)) for a in unique if a.get("type") == "update_profile"), None
-        )
+        need = need or (len(names) > 0 and len(unique) > 1 and names <= SAVES) or bool(names & (SPOKEN_BACK | turned))
+        first: list[asyncio.Task[tools.Result]] = []
 
-        async def then(action: Doc) -> tools.Result:
-            if first:
-                await first
+        async def then(action: Doc, before: list[asyncio.Task[tools.Result]]) -> tools.Result:
+            """Removals and corrections come first, one after the other, so a new record is never the one removed."""
+            if before:
+                await asyncio.wait(before)
             return await tools.run(ctx, action)
+
+        for action in sorted((a for a in unique if a.get("type") in HEAD), key=lambda a: a["type"] != "update_profile"):
+            first.append(asyncio.create_task(then(action, first[:])))
 
         async def share(action: Doc) -> tools.Result:
             """A message about prices or weather carries what was looked up, not what the model remembers."""
@@ -718,10 +761,10 @@ class Turn:
         sends = [a for a in unique if a.get("type") == "whatsapp"]
         if not sends and has("whatsapp", ctx.said) and any(a.get("type") in tools.LOOKUPS for a in unique):
             sends = [{"type": "whatsapp", "text": ""}]
-        others = [a for a in unique if a.get("type") not in ("update_profile", "whatsapp")]
-        lookups = [asyncio.create_task(then(action)) for action in others]
+        others = [a for a in unique if a.get("type") not in HEAD | {"whatsapp"}]
+        lookups = [asyncio.create_task(then(action, first)) for action in others]
         rest = [*lookups, *(asyncio.create_task(share(action)) for action in sends)]
-        return [first, *rest] if first else rest, need
+        return [*first, *rest], need
 
     @staticmethod
     def _right_amount(ctx: tools.Context, action: Doc) -> Doc:
@@ -732,15 +775,16 @@ class Turn:
         entry = instant.money(text)
         if entry and entry["kind"] == action.get("kind"):
             return {**action, "amount": entry["amount"], **({"note": entry["note"]} if entry.get("note") else {})}
-        heard = [value for value, *_ in instant.numbers(text)]
+        told = [value for value, *_ in instant.numbers(text)]
         try:
             amount = float(action.get("amount") or 0)
         except (TypeError, ValueError):
             return action
-        if len(heard) == 2 and amount == heard[0] * heard[1] and max(heard) >= 1000 and not has("each", ctx.said):
-            return {**action, "amount": max(heard)}
-        near = next((v for v in heard if amount and v != amount and v / amount in (10, 100, 1000, 0.1, 0.01)), None)
-        return {**action, "amount": near} if near and amount not in heard else action
+        if len(told) == 2 and amount == told[0] * told[1] and max(told) >= 1000 and not has("each", ctx.said):
+            return {**action, "amount": max(told)}
+        near = next((v for v in told if amount and v != amount and v / amount in (10, 100, 1000, 0.1, 0.01)), None)
+        near = near or (told[0] if len(told) == 1 and told[0] >= 10 else None)
+        return {**action, "amount": near} if near and amount not in told else action
 
     def _again(self, said: str, action: Doc) -> bool:
         """True when the model redoes work from an earlier message that this message does not mention."""

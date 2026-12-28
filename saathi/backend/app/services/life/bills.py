@@ -18,6 +18,10 @@ Turn kg into quintals (100 kg is 1). Never guess a number that cannot be read.""
 CUTS = ("commission", "loading", "weighing", "market_fee", "packing", "transport", "advance", "other")
 
 
+# A price further than this many days from the sale says nothing about that day.
+NEAR = 10
+
+
 def _number(value: object) -> float:
     try:
         return max(0.0, float(str(value or 0).replace(",", "").replace("₹", "")))
@@ -39,24 +43,29 @@ def check(market: Market, bill: Doc, here: tuple[float, float] | None, state: st
         if isinstance(cut, dict) and _number(cut.get("amount"))
     ]
     taken = sum(cut["amount"] for cut in cuts)
-    paid = round(_number(bill.get("paid"))) or max(0, gross - taken)
+    told = bill.get("paid") is not None
+    due = max(0, gross - taken)
+    paid = round(_number(bill.get("paid"))) if told else None
     try:
         day = date.fromisoformat(str(bill.get("day") or "")[:10])
     except ValueError:
         day = today()
     day = min(day, today())
     fair = average(market, crop, here, state, day, str(bill.get("mandi") or "")) if crop else None
-    miss = gross - taken - paid
-    flags = []
+    if fair and abs((date.fromisoformat(fair["day"]) - day).days) > NEAR:
+        fair = None
+    miss = gross - taken - paid if told else 0
+    flags = [] if told else [{"kind": "unpaid", "level": "care", "amount": due}]
+    market_cuts = sum(cut["amount"] for cut in cuts if cut["name"] != "advance")
     if gross and miss > max(5, gross * 0.002):
         flags.append({"kind": "sum", "level": "stop", "amount": miss})
-    if gross and taken:
+    if gross and market_cuts:
         flags.append(
             {
                 "kind": "cuts",
-                "level": "care" if taken > gross * 0.06 else "fine",
-                "amount": taken,
-                "share": round(100 * taken / gross, 1),
+                "level": "care" if market_cuts > gross * 0.06 else "fine",
+                "amount": market_cuts,
+                "share": round(100 * market_cuts / gross, 1),
             }
         )
     if fair and rate:
@@ -87,6 +96,7 @@ def check(market: Market, bill: Doc, here: tuple[float, float] | None, state: st
         "cuts": cuts,
         "taken": taken,
         "paid": paid,
+        "due": due,
         "fair": fair,
         "flags": flags,
         "level": level,

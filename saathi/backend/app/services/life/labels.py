@@ -25,6 +25,9 @@ Leave a field empty when it cannot be read. Never guess a date or a number."""
 TONES = {"red": 4, "yellow": 3, "blue": 2, "green": 1}
 
 
+BRANDS = {word: name for name, words in LAW["also"].items() for word in words.split()}
+
+
 def _plain(text: str) -> str:
     return re.sub(r"[^a-z]+", " ", text.casefold().replace("sulph", "sulf")).strip()
 
@@ -33,10 +36,25 @@ def law(names: list[str]) -> list[Doc]:
     """The rule for each banned or limited ingredient. Whole names only: one paraquat salt is banned, another is not."""
     found = []
     text = f" {' | '.join(map(_plain, names))} "
-    for name in LAW["banned"]:
+    sold = {
+        BRANDS[word]: word
+        for name in names
+        for word in re.split(r"[^\w\u0900-\u0d7f]+", name.casefold())
+        if word in BRANDS
+    }
+
+    def called(name: str) -> str:
+        """The name to say, with the trade name the farmer used."""
         if f" {_plain(name)} " in text:
-            found.append({"name": name, "banned": True, "rule": "Banned in India", "crops": ["*"]})
-    return found + [{**row, "banned": False} for row in LAW["restricted"] if f" {_plain(row['name'])} " in text]
+            return name
+        return f"{sold[name].title()} ({name})" if name in sold else ""
+
+    for name in LAW["banned"]:
+        if said := called(name):
+            found.append({"name": said, "banned": True, "rule": "Banned in India", "crops": ["*"]})
+    return found + [
+        {**row, "name": said, "banned": False} for row in LAW["restricted"] if (said := called(row["name"]))
+    ]
 
 
 SOUNDS = {
@@ -73,8 +91,10 @@ KNOWN = {
 
 
 def heard(text: str) -> str:
-    """A banned or limited pesticide named in what the farmer said, in any script."""
+    """A banned or limited pesticide named in what the farmer said, by its trade name or in any script."""
     words = re.findall(r"[\w\u0900-\u0d7f]+", text)
+    if sold := next((word for word in words if word.casefold() in BRANDS), ""):
+        return sold
     return next((KNOWN[made] for word in words if (made := sound(word)) in KNOWN), "")
 
 
@@ -95,6 +115,7 @@ def check(read: Doc, grown: list[str]) -> Doc:
     flags: list[Doc] = []
     for rule in rules:
         here = "*" in rule["crops"] or bool(set(rule["crops"]) & set(grown))
+        here = here or bool(rule.get("only") and grown and not set(rule["only"]) & set(grown))
         flags.append(
             {
                 "kind": "banned" if rule["banned"] else "limited",
