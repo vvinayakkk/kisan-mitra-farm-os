@@ -130,3 +130,11 @@ export function forget() {
   memory.clear()
   Object.keys(localStorage).filter((key) => key.startsWith('km.d.')).forEach((key) => localStorage.removeItem(key))
 }
+
+/** Saved copies can have the shape of an older app, so each new build starts with fresh ones. */
+export function freshFor(build: string) {
+  if (read('km.build', '') === build) return
+  forget()
+  write('km.build', build)
+}
+freshFor(__BUILD__)
