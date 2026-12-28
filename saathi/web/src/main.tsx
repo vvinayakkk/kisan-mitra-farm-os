@@ -4,6 +4,8 @@ import { App } from './App'
 import { Crash } from './components/Crash'
 import { installFitWords } from './lib/fitWords'
 import { installTapHaptics } from './lib/haptics'
+import { labelOf } from './lib/screen'
+import { installTrail } from './lib/trail'
 import { AppProvider } from './state'
 import './styles/theme.css'
 import './styles/ui.css'
@@ -15,6 +17,7 @@ import './styles/kit.css'
 
 installTapHaptics()
 installFitWords()
+installTrail(labelOf)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

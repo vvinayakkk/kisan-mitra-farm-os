@@ -5,6 +5,7 @@ import { english, fmt, loadStrings, loadWords, type Strings } from './lib/i18n'
 import { signOutPhone } from './lib/phoneAuth'
 import { isFriend, usualScarf, type Friend } from './components/friends'
 import { read, write } from './lib/storage'
+import { clearTrail, note, visit } from './lib/trail'
 import type { AppConfig, CropInfo, Home, Profile } from './lib/types'
 
 export type Route =
@@ -121,6 +122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProfileState(null)
     write('km.profile', null)
     forget()
+    clearTrail()
     setOverlay(null)
     setPlace({ route: 'home' })
   }, [config?.firebase])
@@ -157,8 +159,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', pop)
   }, [move])
 
+  useEffect(() => { if (token) visit(place) }, [place, token])
+
   const toast = useCallback((text: string) => {
     setMessage(text)
+    note(text)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setMessage(''), 2600)
   }, [])

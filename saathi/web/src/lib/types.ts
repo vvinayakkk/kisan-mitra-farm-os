@@ -111,7 +111,7 @@ export interface Listing {
   id: string; kind: string; item: string; crop?: string; qty?: number; unit?: string; price?: number; per?: string; want?: string; note?: string
   farmer: string; village?: string; district?: string; km?: number; mine?: boolean; sample?: boolean; fair?: Json | null; created_at?: string; phone?: string
 }
-export type UiAction = { type: string; screen?: string; crop?: string; view?: string; language?: string; friend?: string; scarf?: boolean; profile?: Profile; number?: string; what?: string; steps?: { id: number; value?: string }[]; more?: boolean }
+export type UiAction = { type: string; screen?: string; crop?: string; view?: string; language?: string; friend?: string; scarf?: boolean; profile?: Profile; number?: string; what?: string; to?: string; steps?: { id: number; value?: string }[]; more?: boolean }
 export type TurnEvent =
   | { type: 'transcript'; text: string }
   | { type: 'card'; card: Card }
