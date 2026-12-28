@@ -1,5 +1,5 @@
 import { Minus, Plus, type LucideIcon } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { api, useData } from '../lib/api'
 import { haptic } from '../lib/haptics'
 import type { Json } from '../lib/types'
@@ -21,9 +21,12 @@ export function Slide({ label, value, min, max, step = 1, show, onChange, note, 
 }
 
 export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999, show }: { label: string; value: number; onChange: (value: number) => void; step?: number; min?: number; max?: number; show?: (value: number) => string }) {
-  const set = (next: number) => { haptic.tap(); onChange(Math.min(max, Math.max(min, Math.round(next * 100) / 100))) }
+  const [typed, setTyped] = useState<string | null>(null)
+  const put = (next: number) => onChange(Math.min(max, Math.max(min, Math.round(next * 100) / 100)))
+  const set = (next: number) => { haptic.tap(); setTyped(null); put(next) }
+  const done = () => { if (typed && Number.isFinite(Number(typed))) put(Number(typed)); setTyped(null) }
   return <div className="stepper" role="group" aria-label={label}><span className="grow">{label}</span>
-    <button type="button" aria-label={`${label} -`} onClick={() => set(value - step)}><Minus size={17} /></button><b>{show ? show(value) : value}</b><button type="button" aria-label={`${label} +`} onClick={() => set(value + step)}><Plus size={17} /></button></div>
+    <button type="button" aria-label={`${label} -`} onClick={() => set(value - step)}><Minus size={17} /></button><input inputMode="decimal" aria-label={label} value={typed ?? (show ? show(value) : String(value))} onFocus={() => setTyped(String(value))} onChange={(event) => setTyped(event.target.value.replace(/[^\d.]/g, ''))} onBlur={done} /><button type="button" aria-label={`${label} +`} onClick={() => set(value + step)}><Plus size={17} /></button></div>
 }
 
 export function Tabs<T extends string>({ options, value, onChange, label }: { options: [T, string, LucideIcon?][]; value: T; onChange: (value: T) => void; label?: string }) {

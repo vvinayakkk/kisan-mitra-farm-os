@@ -123,7 +123,7 @@
 .cr-part.on { background: var(--bg); }
 .cr-part > i { width: 12px; height: 26px; border-radius: 5px; flex: none; }
 .cr-part .stepper { flex: 1; min-width: 0; font-weight: 550; }
-.cr-part .stepper b { min-width: 34px; }
+.cr-part .stepper input { width: 58px; }
 .cr-part .stepper { gap: 5px; }
 .cr-part .icon-btn { width: 40px; color: var(--muted); }
 .cr-addcrop { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; padding: 0 14px; border: 1.5px dashed var(--leaf); border-radius: 15px; color: var(--forest); font-weight: 600; }
