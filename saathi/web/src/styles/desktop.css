@@ -99,18 +99,6 @@
     margin-top: 0;
   }
 
-  .tool-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 28px;
-  }
-
-  .two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-
   .auth {
     display: grid;
     grid-template-columns: minmax(380px, 0.9fr) 1fr;
@@ -206,16 +194,6 @@
   .voice-panel {
     width: min(620px, 100%);
   }
-
-  .task-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .stat-row {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 
 @media (min-width: 900px) {
@@ -226,6 +204,4 @@
 @media (min-width: 900px) {
   .frame-landing .home-choices-grid { grid-template-columns: minmax(0, 1fr); }
   .frame-landing .home-choices-grid > .stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
-  .frame-landing .home-farm { grid-column: 2; grid-row: 1 / span 2; height: 100%; min-height: 380px; margin: 0; }
-  .frame-landing .home-farm > :first-child:not(.home-farm-name) { height: 100%; }
 }

@@ -48,3 +48,21 @@ test('one sheet replacing another keeps one step', () => {
   go(-1)
   expect(second).toHaveBeenCalledOnce()
 })
+
+test('each page back is one step, and going home drops them all', () => {
+  sheet.holdPages(2)
+  vi.runAllTimers()
+  expect(at).toBe(3)
+  sheet.holdPages(0)
+  vi.runAllTimers()
+  expect([at, left]).toEqual([1, 0])
+})
+
+test('a page opened from a sheet leaves only its own step', () => {
+  const release = sheet.holdBack(vi.fn())
+  vi.runAllTimers()
+  release()
+  sheet.holdPages(1)
+  vi.runAllTimers()
+  expect([at, left, steps[at]]).toEqual([2, 0, { step: 1 }])
+})

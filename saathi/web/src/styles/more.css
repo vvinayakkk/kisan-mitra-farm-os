@@ -6,15 +6,6 @@
 .al-where { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 40px; padding: 0 8px; color: var(--forest); font-size: 14px; font-weight: 600; text-align: start; }
 .al-where svg { flex: none; }
 .al-where small { margin-inline-start: auto; color: var(--muted); font-weight: 500; }
-.al-ladder { display: block; width: 100%; max-height: 430px; overflow: visible; user-select: none; }
-.al-ladder text { font-family: var(--font); }
-.al-ladder rect:focus { outline: none; }
-.al-ladder:has(rect:focus-visible) .al-hand path:last-of-type { stroke: var(--ink); stroke-width: 2.5; }
-.al-tick { fill: var(--muted); font-size: 12.5px; }
-.al-now { fill: var(--forest); font-size: 14px; font-weight: 700; }
-.al-msp { fill: #94690b; font-size: 12px; font-weight: 650; }
-.al-hand text { fill: #fff; font-size: 16px; font-weight: 700; }
-.al-hint { text-align: center; }
 .al-side { display: grid; gap: 14px; margin-top: 16px; }
 .al-side > .chips { margin: 0; }
 .al-step { display: flex; align-items: flex-end; gap: 10px; }
@@ -23,14 +14,8 @@
 .al-quick button { padding: 9px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 1.35; }
 .al-quick b { display: block; color: var(--ink); font-size: 14px; }
 .al-quick .on { border-color: var(--sage); background: var(--mist); }
-.al-past { display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--mist); }
-.al-past p { font-size: 14px; line-height: 1.4; }
-.al-past p b { font-size: 25px; line-height: 1; }
-.al-years { display: grid; gap: 6px; }
-.al-years > div { display: grid; grid-template-columns: 36px 1fr 62px; align-items: center; gap: 8px; font-size: 12.5px; }
-.al-years b { text-align: end; }
-.al-years > div > i, .al-way { display: block; height: 8px; border-radius: 9px; background: var(--surface); overflow: hidden; }
-.al-years i i, .al-way i { display: block; height: 100%; border-radius: 9px; background: var(--sage); }
+.al-way { display: block; height: 8px; border-radius: 9px; background: var(--surface); overflow: hidden; }
+.al-way i { display: block; height: 100%; border-radius: 9px; background: var(--sage); }
 .al-row { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .al-row:last-child { border: 0; }
 .al-open { display: flex; align-items: center; gap: 13px; flex: 1; min-width: 0; text-align: start; }
@@ -79,9 +64,11 @@
 @media (min-width: 960px) {
   .al-set, .pf-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .al-side { margin-top: 0; }
-  .al-ladder { max-height: 500px; }
 }
 @media (max-width: 374px) { .pf-face { width: 104px; height: 104px; } .pf-face > span { inset: 10px; } .pf-top { gap: 12px; padding-inline: 14px; } .pf-top h2 { font-size: 22px; } }
 
 .pf-end .btn.danger { color: var(--clay); }
-.al-past .chips { margin: 0; }
+
+.al-today { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+.al-today small { color: var(--muted); }
+.al-today b { font-size: 24px; }

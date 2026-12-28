@@ -6,21 +6,7 @@
 .ex-filter i { position: absolute; top: -4px; right: -6px; min-width: 20px; padding: 0 5px; border: 2px solid var(--bg); border-radius: 99px; background: var(--mist); color: var(--forest); font-size: 11px; font-style: normal; font-weight: 700; line-height: 17px; }
 .ex-filter .on { color: var(--forest); font-weight: 700; }
 .ex-filter .on span { border-color: var(--forest); background: var(--forest); color: #fff; }
-.ex-radar { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 28px; touch-action: pan-y; }
-.ex-radar > svg { display: block; width: 100%; }
-.ex-pulse { transform-origin: 170px 170px; animation: ex-pulse 3.6s ease-out infinite; }
 @keyframes ex-pulse { from { transform: scale(.15); opacity: .7; } to { transform: scale(1); opacity: 0; } }
-.ex-pin { position: absolute; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--sage); border-radius: 50% 50% 50% 12px; background: #fff; color: var(--forest); box-shadow: 0 4px 10px -4px rgba(34, 40, 34, .4); transform: translate(-50%, -50%); transition: left .4s, top .4s, transform .2s; }
-.ex-pin[hidden] { display: none; }
-.ex-pin.sample { border-style: dashed; border-width: 1.5px; }
-.ex-pin.rent, .ex-pin.transport { border-color: #a97b12; color: #76560c; }
-.ex-pin.barter { border-color: #4d7f8c; color: #2f5f6b; }
-.ex-pin.buy { border-color: var(--clay); color: #93402f; }
-.ex-pin.on { z-index: 2; border-style: solid; border-color: var(--forest); background: var(--forest); color: #fff; transform: translate(-50%, -50%) scale(1.12); }
-.ex-me { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; background: var(--ink); color: #fff; transform: translate(-50%, -50%); }
-.ex-me i { position: absolute; top: -8px; right: -8px; min-width: 21px; border: 2px solid #fff; border-radius: 99px; background: var(--sun); color: var(--ink); font-size: 11px; font-style: normal; font-weight: 700; line-height: 17px; }
-.ex-grip { position: absolute; z-index: 3; display: grid; place-items: center; min-width: 62px; height: 40px; padding: 0 10px; border: 3px solid #fff; border-radius: 99px; background: var(--sage); color: #fff; font-size: 13px; font-weight: 700; cursor: grab; touch-action: none; transform: translate(-50%, -50%); user-select: none; }
-.ex-seen { position: absolute; top: 12px; left: 12px; padding: 4px 12px; border-radius: 99px; background: #fff; font-size: 12px; font-weight: 600; }
 .ex-peek { margin-top: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 24px; background: #fff; animation: enter .25s ease-out; }
 .ex-peek-top { display: flex; align-items: center; gap: 12px; }
 .ex-peek > .ex-peek-top { margin-bottom: 10px; }
@@ -42,12 +28,6 @@
 .ex-list { display: grid; margin-top: 6px; }
 .ex-list > button { text-align: start; }
 .ex-list > button.on .listing { margin-block: 6px; padding-inline: 12px; border: 1.5px solid var(--sage); border-radius: 18px; background: #fff; }
-.ex-kept { display: flex; align-items: center; gap: 8px; }
-.ex-kept .grow { text-align: start; }
-.ex-tip { margin: 6px 4px 14px; font-size: 14.5px; line-height: 1.45; }
-.ex-loop { position: relative; width: 100%; max-width: 420px; margin: 4px auto 0; }
-.ex-loop > svg { display: block; width: 100%; }
-.ex-flow { animation: mk-road 1.3s linear infinite; }
 .ex-node { position: absolute; display: grid; justify-items: center; width: 112px; transform: translate(-50%, -31px); }
 .ex-node span { display: grid; place-items: center; width: 62px; height: 62px; border: 2px solid var(--sage); border-radius: 50%; background: #fff; color: var(--forest); }
 .ex-node.me span { background: var(--forest); color: #fff; }
@@ -99,10 +79,6 @@
 .ex-guide button { min-height: 40px; color: var(--forest); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: start; }
 .ex-guide small { display: block; color: var(--muted); font-size: 12.5px; }
 .ex-guide i { display: none; }
-.ex-rope { margin: 12px 0 0; padding: 8px 0 0; border-radius: 20px; background: var(--bg); }
-.ex-rope svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
-.ex-rope text { font-size: 11.5px; fill: var(--muted); font-family: var(--font); }
-.ex-rope .ask { fill: #a83e2d; font-weight: 600; }
 .ex-gains { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 8px; }
 .ex-gains div { padding: 10px 12px; border-radius: 16px; background: var(--mist); }
 .ex-gains .down { background: var(--clay-soft); }
@@ -115,9 +91,7 @@
   .ex .page-action > .btn { flex: 0 0 220px; }
   .ex-filter { justify-content: flex-start; gap: 14px; margin: 0 0 14px; padding: 2px 0; }
   .ex-filter button { flex: 0 0 82px; }
-  .ex-radar { max-width: 520px; }
   .ex-peek { margin-top: 0; }
   .ex-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
   .ex-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) { .ex-pulse { display: none; } .ex-flow { animation: none; } }

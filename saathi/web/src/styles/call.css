@@ -3,7 +3,7 @@
 .call > video.ready { opacity: 1; }
 .call > video.mirror { transform: scaleX(-1); }
 .call-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 40px; text-align: center; }
-.call-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(14px + var(--safe-top)) 16px 44px; background: linear-gradient(rgba(12, 18, 10, .72), transparent); }
+.call-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(14px + var(--safe-top)) 16px 44px; background: linear-gradient(rgba(12, 18, 10, .82) 60%, transparent); }
 .call-mitra { position: relative; display: grid; place-items: center; width: 92px; height: 112px; overflow: hidden; border: 2.5px solid rgba(255, 255, 255, .9); border-radius: 26px; background: linear-gradient(#dcebc9, #a9c49a); box-shadow: 0 0 0 calc(var(--level, 0) * 16px) rgba(255, 255, 255, .25); transition: box-shadow .1s, border-color .2s; }
 .call-mitra.listening { border-color: #f0b93a; }
 .call-mitra .orb-halo { display: none; }
@@ -32,7 +32,6 @@
 .call-sheet { position: relative; display: flex; flex: 0 1 auto; min-height: 120px; overflow: hidden; border-radius: 28px; background: var(--bg); color: var(--ink); animation: call-up .3s; }
 .call-sheet-in { flex: 1; min-width: 0; padding: 14px; overflow: auto; }
 .call-sheet-in > * + * { margin-top: 12px; }
-.call-sheet .life-scene { height: 170px !important; }
 .call-sheet .shot-key { margin: 10px 0 0; }
 .call-sheet .scan-card, .call-sheet .fcard { padding: 4px; border: 0; background: none; box-shadow: none; }
 .call-low > :not(.call-sheet) { flex: none; }

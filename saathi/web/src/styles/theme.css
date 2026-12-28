@@ -248,6 +248,6 @@ html:not([lang='en']) .eyebrow {
 
 
 /* Keep newly mounted screens and async canvases inside the viewport from their first paint. */
-.frame, .content, .page, .provider-studio, .workspace-stage, .chat-panel { min-inline-size: 0; max-inline-size: 100%; }
+.frame, .content, .page, .chat-panel { min-inline-size: 0; max-inline-size: 100%; }
 .content { overflow-x: clip; }
 img, video, canvas, iframe { max-inline-size: 100%; }

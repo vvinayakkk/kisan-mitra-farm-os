@@ -1,27 +1,14 @@
 .tl-page .search { margin-top: 0; }
-.tl-wall { position: relative; margin-inline: -10px; padding: 16px 14px 8px; border: 1px solid #ddd6c2; border-radius: 26px; background-color: #efe9d9; background-image: radial-gradient(#d8cfb6 1.3px, transparent 1.6px); background-size: 15px 15px; background-position: 6px 8px; }
-.tl-rail { margin-bottom: 18px; }
-.tl-rail h2 { margin: 0 0 7px 4px; color: var(--forest); font-size: 13.5px; font-weight: 650; }
-.tl-rail > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; padding: 0 2px; }
-.tl-rail > div { position: relative; }
 .tl-hang { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 5px 0 0; }
 .tl-hang::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: linear-gradient(#b89b6c, #9a7f53); box-shadow: 0 2px 3px rgba(80, 60, 20, .18); }
 .tl-hang:nth-child(4n + 1)::before { border-radius: 5px 0 0 5px; }
 .tl-hang:nth-child(4n)::before, .tl-hang:last-child::before { border-radius: 0 5px 5px 0; }
 .tl-hang:only-child::before { border-radius: 5px; }
-.tl-tag { position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin-top: var(--drop); border: 1.5px solid #cdbf9c; border-radius: 50%; background: var(--surface); color: var(--forest); box-shadow: 0 6px 12px -7px rgba(70, 55, 20, .55); transform-origin: 50% calc(-1 * var(--drop)); }
-.tl-tag::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 0; height: var(--drop); border-left: 1.5px solid #8a7a55; }
-.tl-tag::after { content: ''; position: absolute; bottom: calc(100% + var(--drop) - 6px); left: calc(50% - 5px); width: 11px; height: 11px; border: 2.5px solid #6f6242; border-radius: 50%; }
-.tl-hang:hover .tl-tag, .tl-hang:active .tl-tag, .tl-hang:focus-visible .tl-tag { animation: tl-swing .9s ease-out; }
 .tl-hang b { font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-.tl-mark { position: absolute; right: 1px; bottom: 1px; color: var(--clay); }
 @keyframes tl-swing { 20% { transform: rotate(9deg); } 45% { transform: rotate(-7deg); } 70% { transform: rotate(4deg); } }
 
 .tl-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.tl-liked { color: var(--clay) !important; }
 .tl-board { display: grid; gap: 10px; padding: 12px 14px 16px; }
-.tl-pic { display: block; width: 100%; max-height: 270px; border-radius: 16px; background: var(--bg); }
-.tl-pic text { font-family: var(--font); }
 .tl-answer { text-align: center; }
 .tl-answer small { display: block; color: var(--muted); font-size: 13px; }
 .tl-answer b { font-size: 31px; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -56,18 +43,13 @@
 .tl-next button { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid var(--line); color: var(--forest); font-weight: 600; text-align: start; }
 @media (max-width: 959px) { .tl-sides.flip { display: flex; flex-direction: column-reverse; gap: 14px; } .tl-sides.flip .tl-knobs { margin-top: 0; } }
 @media (min-width: 960px) {
-  .tl-wall { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; margin-inline: 0; padding: 24px 28px 14px; }
-  .tl-rail:has(.tl-hang:nth-child(5)), .tl-wall > .empty-state { grid-column: 1 / -1; }
-  .tl-rail > div { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .tl-hang:nth-child(n)::before { border-radius: 0; }
   .tl-hang:first-child::before { border-radius: 5px 0 0 5px; }
   .tl-hang:last-child::before { border-radius: 0 5px 5px 0; }
-  .tl-tag { width: 72px; height: 72px; }
   .tl-sides { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .tl-board { position: sticky; top: 20px; }
   .tl-knobs { margin-top: 0; }
   .tl-next { grid-template-columns: 1fr 1fr; column-gap: 32px; }
   .tl-next b { grid-column: 1 / -1; }
 }
-@media (max-width: 374px) { .tl-tag { width: 54px; height: 54px; } .tl-answer b { font-size: 27px; } }
-@media (prefers-reduced-motion: reduce) { .tl-tag { animation: none !important; } }
+@media (max-width: 374px) { .tl-answer b { font-size: 27px; } }
