@@ -1,5 +1,5 @@
 import { CalendarPlus, Check, CloudRain, Droplets, FlaskConical, Moon, ShoppingBasket, Sprout, SprayCan, Sun, Thermometer, Wind, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { clock, dayLong, hourOf, todayIso, weekday, weekdayLetter } from '../../lib/format'
 import { haptic } from '../../lib/haptics'
 import type { Sky } from '../../lib/types'
@@ -34,7 +34,7 @@ export function Planner({ sky, plan, crop }: { sky: Sky; plan: Plan; crop?: stri
   const window = good.length ? fmt(t.wx_best, { from: hourOf(good[0].time, language), to: clock(`${hourAt((good.find((row, i) => hourAt(good[i + 1]?.time ?? '') !== hourAt(row.time) + 1) ?? good.at(-1)!).time) + 1}:00`, language) }) : ''
   return <div className="wx-plan">
     <p className="wx-lead">{t.wx_plan_hint}</p>
-    <div className="wx-grid" role="group" aria-label={t.wx_tab_work}>
+    <div className="wx-grid" style={{ '--days': days.length } as CSSProperties} role="group" aria-label={t.wx_tab_work}>
       <span /> {days.map((row, i) => <small key={row.day} className={i === at ? 'on' : ''} aria-label={dayName(i)}>{weekdayLetter(row.day, language)}<b>{Number(row.day.slice(8))}</b></small>)}
       {JOBS.map((name) => { const Art = ART[name]; return [
         <button key={name} type="button" className={`wx-job ${name === job ? 'on' : ''}`} aria-pressed={name === job} onClick={() => pick(name, Math.max(0, plan[name].days.indexOf('g')))}><Art size={18} /><span>{t[`wx_job_${name}`]}</span></button>,

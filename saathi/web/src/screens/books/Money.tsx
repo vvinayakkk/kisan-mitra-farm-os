@@ -1,4 +1,4 @@
-import { BookOpen, CalendarRange, Handshake, Minus, Plus, Scale, Target, Waves } from 'lucide-react'
+import { BookOpen, CalendarRange, Handshake, Minus, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Tabs } from '../../components/Kit'
 import { Sheet } from '../../components/Sheet'
@@ -8,23 +8,21 @@ import { addDays, rupee, todayIso } from '../../lib/format'
 import type { Entry } from '../../lib/types'
 import { fmt, useApp } from '../../state'
 import { AddMoney, type Money as Paid } from './AddMoney'
-import { Budget } from './Budget'
-import { CostPlan } from './CostPlan'
 import { Dues } from './Dues'
 import { useEntries, useUndo } from './keep'
 import { Months } from './Months'
-import { River } from './River'
+import { Bars } from './Bars'
 import { EntryLine } from './Story'
 import { streams } from './sums'
 
-const TABS = ['river', 'dues', 'profit', 'budget', 'months'] as const
+const TABS = ['all', 'dues', 'months'] as const
 type Tab = (typeof TABS)[number]
 
 export function Money() {
-  const { t, home, cropName, crops, toast, go, place } = useApp()
+  const { t, cropName, crops, toast, go, place } = useApp()
   const { entries, add, remove, again, loaded } = useEntries()
   const [undo, undoable] = useUndo()
-  const [tab, setTab] = useState<Tab>('river')
+  const [tab, setTab] = useState<Tab>('all')
   const [span, setSpan] = useState<'365' | '90' | '30'>('365')
   const [crop, setCrop] = useState('')
   const [adding, setAdding] = useState<(Partial<Entry> & { kind: 'expense' | 'income' }) | null>(null)
@@ -33,7 +31,6 @@ export function Money() {
   useEffect(() => { if (TABS.includes(place.view as Tab)) setTab(place.view as Tab); if (place.view === 'expense' || place.view === 'income') setAdding({ kind: place.view }) }, [place])
   const since = addDays(todayIso(), -Number(span))
   const money = useMemo(() => streams(entries, since, crop), [entries, since, crop])
-  const year = useMemo(() => streams(entries, addDays(todayIso(), -365)), [entries])
   const own = [...new Set(entries.filter((entry) => entry.amount && entry.crop).map((entry) => entry.crop!))]
   const isCrop = (id: string) => crops.some((item) => item.id === id)
   const picked = branch && (branch.kind === 'income' ? money.ins : money.outs).find((one) => one.key === branch.key)
@@ -52,12 +49,12 @@ export function Money() {
 
   return (
     <Page title={t.moneyTitle} className="mn-page" action={entries.some((entry) => entry.amount) && <button type="button" className="link" onClick={() => void saveAccounts(entries).catch(() => toast(t.tryAgain))}>{t.download}</button>}>
-      <Tabs<Tab> label={t.mn_parts} value={tab} onChange={setTab} options={[['river', t.mn_river, Waves], ['dues', t.mn_dues, Handshake], ['profit', t.mn_profit, Scale], ['budget', t.mn_budget, Target], ['months', t.mn_months, CalendarRange]]} />
-      {tab === 'river' && <div className="mn-flow">
+      <Tabs<Tab> label={t.mn_parts} value={tab} onChange={setTab} options={[['all', t.all, BookOpen], ['dues', t.mn_dues, Handshake], ['months', t.mn_months, CalendarRange]]} />
+      {tab === 'all' && <div className="mn-flow">
         <div>
           <div className="two mn-add"><button type="button" className="btn soft" onClick={() => start('income')}><Plus size={18} />{t.income}</button><button type="button" className="btn soft clay" onClick={() => start('expense')}><Minus size={18} />{t.expense}</button></div>
           <div className="mn-filters"><Chips label={t.mn_time} scroll={false} value={span} onChange={setSpan} options={[['365', t.year1], ['90', t.month3], ['30', t.month1]]} />{own.length > 0 && <label><select aria-label={t.crop} value={crop} onChange={(event) => setCrop(event.target.value)}><option value="">{t.dy_wholeFarm}</option>{own.map((id) => <option key={id} value={id}>{cropName(id)}</option>)}</select></label>}</div>
-          <River ins={money.ins} outs={money.outs} isCrop={isCrop} onPick={(kind, stream) => setBranch({ kind, key: stream.key })} />
+          <Bars ins={money.ins} outs={money.outs} isCrop={isCrop} onPick={(kind, stream) => setBranch({ kind, key: stream.key })} />
         </div>
         <Section title={t.recent} action={<button type="button" className="link" onClick={() => go('diary')}><BookOpen size={16} />{t.diary}</button>}>
           {money.rows.slice(0, many).map((entry) => <EntryLine key={entry.id} entry={entry} onOpen={edit} onRemove={taken} />)}
@@ -66,9 +63,7 @@ export function Money() {
         </Section>
       </div>}
       {tab === 'dues' && <Dues undoable={undoable} />}
-      {tab === 'profit' && home && <CostPlan entries={entries} first={crop || place.crop} />}
-      {tab === 'budget' && <Budget outs={year.outs} onSpend={(category) => start('expense', category)} />}
-      {tab === 'months' && <Months entries={entries} onEdit={edit} onRemove={taken} onCrop={(next) => { setCrop(next); setSpan('365'); setTab('river'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
+      {tab === 'months' && <Months entries={entries} onEdit={edit} onRemove={taken} onCrop={(next) => { setCrop(next); setSpan('365'); setTab('all'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
 
       <Sheet open={Boolean(picked)} onClose={() => setBranch(null)} label={picked ? name(picked.key) : ''}>{picked && branch && <div className="mn-branch"><small>{branch.kind === 'income' ? t.income : t.expense}</small><h2 className="title">{name(picked.key)}</h2><b className={`fc-amount ${branch.kind}`}>{rupee(picked.amount)}</b><p className="small">{fmt(branch.kind === 'income' ? t.mn_ofIncome : t.mn_ofCost, { n: Math.round((100 * picked.amount) / Math.max(1, branch.kind === 'income' ? money.income : money.expense)) })}</p>
         {picked.entries.map((entry) => <EntryLine key={entry.id} entry={entry} onOpen={edit} onRemove={taken} />)}

@@ -1,4 +1,4 @@
-import { Handshake, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Glyph } from '../../components/Glyph'
 import { Spark } from '../../components/Charts'
@@ -7,12 +7,9 @@ import { Change, Chips, Empty, Loading, Page, SearchBox, Source } from '../../co
 import { useData } from '../../lib/api'
 import { cropArt } from '../../lib/art'
 import { mandi, rupee } from '../../lib/format'
-import { read, write } from '../../lib/storage'
 import type { Ticker } from '../../lib/types'
 import { fmt, useApp } from '../../state'
-import { useAlert } from './AlertSheet'
-import { Peek } from './Peek'
-import { priceOf, River, weekOf } from './River'
+import { priceOf, weekOf } from './sums'
 import { Stock, Waiting } from './Stock'
 
 type Data = { rows: Ticker[]; state: string; states: string[]; source: { name: string; url: string }; as_of: string }
@@ -25,10 +22,7 @@ export function Market() {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<Sort>((['up', 'down', 'high'] as const).find((name) => name === place.view) ?? 'mine')
   useEffect(() => { if (place.view === 'up' || place.view === 'down' || place.view === 'high') setSort(place.view) }, [place])
-  const [picked, setPicked] = useState('')
   const [count, setCount] = useState(8)
-  const [hint, setHint] = useState(() => !read('km.mk_hint', false))
-  const alert = useAlert()
   const { data, error } = useData<Data>(`/market/board${state ? `?state=${encodeURIComponent(state)}` : ''}`)
   const own = useMemo(() => profile?.crops ?? [], [profile?.crops])
   const groups = useMemo(() => [...new Set(crops.map((crop) => crop.category))], [crops])
@@ -45,17 +39,11 @@ export function Market() {
     if (sort === 'high') return [...rows].sort((a, b) => priceOf(b) - priceOf(a))
     return rows.filter((row) => (sort === 'up' ? weekOf(row) > 0 : weekOf(row) < 0)).sort((a, b) => (sort === 'up' ? weekOf(b) - weekOf(a) : weekOf(a) - weekOf(b)))
   }, [rows, sort, own])
-  const chosen = rows.find((row) => row.crop === picked) ?? rows.find((row) => own.includes(row.crop)) ?? rows[0]
-  const pick = (crop: string) => { setPicked(crop); setHint(false); write('km.mk_hint', true) }
   return <Page title={t.marketTitle} className="mk">
-    {alert.view}
     <div className="mk-find"><SearchBox value={query} onChange={setQuery} label={t.searchCrop} />
       <label className="select"><MapPin size={15} /><select aria-label={t.state} value={state} onChange={(event) => setState(event.target.value)}><option value="">{profile?.district ? fmt(t.nearPlace, { place: profile.district }) : t.nearMe}</option>{data?.states.map((name) => <option key={name}>{name}</option>)}</select></label></div>
     <Chips options={[['all', t.all], ...groups.map((name) => [name, tr(name).replace(/^./, (first) => first.toUpperCase())] as [string, string])]} value={group} onChange={setGroup} label={t.category} />
-    {!data ? error ? <Empty art="cloud" text={t.noNetwork} /> : <Loading rows={8} /> : !chosen ? <Empty art="search" text={t.nothingFound}><button className="btn soft" onClick={() => { setQuery(''); setGroup('all') }}>{t.mk_show_all}</button></Empty> : <>
-      <div className="mk-stage"><River rows={rows} own={own} picked={chosen.crop} onPick={pick} />
-        <Peek row={chosen} onAlert={() => alert.open({ crop: chosen.crop, now: priceOf(chosen) })} /></div>
-      {hint && <p className="mk-hint">{t.mk_river_hint}</p>}
+    {!data ? error ? <Empty art="cloud" text={t.noNetwork} /> : <Loading rows={8} /> : !rows.length ? <Empty art="search" text={t.nothingFound}><button className="btn soft" onClick={() => { setQuery(''); setGroup('all') }}>{t.mk_show_all}</button></Empty> : <>
       <div className="mk-cols">
         <section className="section"><Tabs label={t.sort} value={sort} onChange={(next) => { setSort(next); setCount(8) }} options={[['mine', t.mk_tab_all], ['up', t.mk_tab_up], ['down', t.mk_tab_down], ['high', t.mk_tab_high]]} />
           <div className="board">{sorted.slice(0, count).map((row) => <button key={row.crop} onClick={() => go('price', { crop: row.crop })}>
@@ -69,8 +57,7 @@ export function Market() {
           <p className="tiny" style={{ marginTop: 14 }}>{t.perQuintal}</p>
           <Source name={data.source.name} url={data.source.url} asOf={data.as_of} proof="proofs/agmarknet.webp" />
         </section>
-        <div><Stock rows={data.rows} /><Waiting rows={data.rows} />
-          <button type="button" className="mk-link" onClick={() => go('exchange')}><span className="glyph-sm"><Handshake size={18} /></span><span className="grow"><b>{t.exchangeTitle}</b><small>{t.exchangeNote}</small></span></button></div>
+        <div><Stock rows={data.rows} /><Waiting rows={data.rows} /></div>
       </div>
     </>}
   </Page>

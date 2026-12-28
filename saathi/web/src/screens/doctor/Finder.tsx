@@ -1,5 +1,5 @@
 import { ChevronRight, HelpCircle, Phone, RotateCcw, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ReadAloud } from '../../components/Ui'
 import { cropArt } from '../../lib/art'
 import { haptic } from '../../lib/haptics'
@@ -11,7 +11,7 @@ import { Plant, shapeOf } from './Plant'
 const SIDE: Record<Part, 'left' | 'right'> = { leaf: 'left', under: 'left', whole: 'left', flower: 'right', fruit: 'right', stem: 'right', root: 'right' }
 
 /** Tap a part of the plant, then the look: the likely problems follow each tap. */
-export function Finder({ crop, problems, onOpen, onPhoto, children }: { crop: string; problems: Problem[]; onOpen: (problem: Problem) => void; onPhoto: () => void; children: ReactNode }) {
+export function Finder({ crop, problems, onOpen, onPhoto }: { crop: string; problems: Problem[]; onOpen: (problem: Problem) => void; onPhoto: () => void }) {
   const { t, tr, crops, cropName } = useApp()
   const [part, setPart] = useState<Part | null>(null)
   const [seen, setSeen] = useState<Seen[]>([])
@@ -49,7 +49,6 @@ export function Finder({ crop, problems, onOpen, onPhoto, children }: { crop: st
       {columns.map((list, side) => <div key={side} className={`dr-tags ${side ? 'right' : 'left'}`}>{list.map((name) => <button key={name} type="button" style={{ top: `${(spot(name, side as 0 | 1) / 392) * 100}%` }} className={`${part === name ? 'on' : ''} ${known.has(name) ? '' : 'quiet'} ${seen.some((one) => one.part === name) ? 'marked' : ''}`} aria-pressed={part === name} onClick={() => choose(name)}>{partName(name)}</button>)}</div>)}
     </div></div>
     <div className="dr-side">
-      {!part && children}
       {part && <section className="dr-looks" ref={looksBox} aria-live="polite"><div className="row between"><h2><small>{partName(part)}</small>{t.dr_what_look}</h2><button type="button" className="icon-btn soft" aria-label={t.dr_start_over} onClick={clear}><RotateCcw size={18} /></button></div>
         {looks.length === 0 && <p className="soft-line">{fmt(t.dr_no_sign_here, { crop: cropName(crop) })}</p>}
         <div className="dr-grid">{looks.map((look) => <button key={look} type="button" className={now?.look === look ? 'on' : ''} aria-pressed={now?.look === look} aria-label={`${partName(part)}: ${t[`dr_look_${look}`]}`} onClick={() => pick(look)}><Swatch part={part} look={look} tone={tone} /><span>{t[`dr_look_${look}`]}</span></button>)}

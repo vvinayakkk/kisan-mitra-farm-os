@@ -8,7 +8,7 @@ import { haptic } from '../../lib/haptics'
 import type { CropInfo, Field } from '../../lib/types'
 import { useApp } from '../../state'
 
-export type Mode = 'look' | 'grow' | 'work' | 'water' | 'plan' | 'weather' | 'soil'
+export type Mode = 'water' | 'soil'
 export interface Placed { key: string; field: string; kind: string; lat: number; lon: number; cost?: number; [more: string]: any }
 export interface Marked extends Mark { key: string; field: string; day: string; text?: string }
 
@@ -19,7 +19,7 @@ export function useLand(field: Field) {
   const scene = useRef<FarmScene>(null)
   const growing = home?.crops.filter((crop) => crop.field_id === field.id || (!crop.field_id && field.id === home.fields[0]?.id)) ?? []
   const mine = growing[0]
-  const [mode, setMode] = useState<Mode>('look')
+  const [mode, setMode] = useState<Mode>('water')
   const [cropId, setCropId] = useState(mine?.crop ?? '')
   const [day, setDay] = useState<number | null>(null)
   const [layer, setLayer] = useState<Layer>('farm')

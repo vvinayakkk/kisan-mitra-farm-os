@@ -1,4 +1,4 @@
-import { Bookmark, HandCoins, Megaphone, MessageCircle, Phone, Repeat2, Share2 } from 'lucide-react'
+import { HandCoins, Megaphone, MessageCircle, Phone, Repeat2, Share2 } from 'lucide-react'
 import { Glyph } from '../../components/Glyph'
 import { dayText, mandi, rupee } from '../../lib/format'
 import { openLink } from '../../lib/native'
@@ -13,7 +13,7 @@ export function FairLine({ price, modal, name, day }: { price: number; modal: nu
   return <div className="ex-fair" dir="ltr"><div><i /><b style={{ left: `${share}%` }} /></div><small>{fmt(t.ex_fair_line, { mandi: mandi(name), price: rupee(modal), day: dayText(day, language) })}</small></div>
 }
 
-export function Peek({ row, offer, saved, onSave, onTalk, onSwap, onAsk }: { row: Row; offer?: Offer; saved: boolean; onSave: () => void; onTalk: () => void; onSwap: () => void; onAsk: () => void }) {
+export function Peek({ row, offer, onTalk, onSwap, onAsk }: { row: Row; offer?: Offer; onTalk: () => void; onSwap: () => void; onAsk: () => void }) {
   const { t, tr } = useApp()
   const names = useNames()
   const title = names.item(row.item, row.crop)
@@ -21,8 +21,7 @@ export function Peek({ row, offer, saved, onSave, onTalk, onSwap, onAsk }: { row
   const weight = row.per === 'kg' ? 100 : 1
   const share = `${t[`kind_${row.kind}` as 'kind_sell']}: ${title}${row.qty ? `, ${row.qty} ${tr(row.unit)}` : ''}${row.price ? `, ${rupee(row.price)} / ${tr(row.per)}` : ''} (${row.farmer}, Kisan Mitra)`
   return <div className="ex-peek" key={row.id} role="group" aria-label={title}>
-    <div className="ex-peek-top"><Glyph of={names.art(row)} size={50} /><span className="grow"><b>{title}{row.qty ? <em> · {row.qty} {tr(row.unit)}</em> : null}</b><small>{[row.farmer, row.village, row.km !== undefined && fmt(t.kmAway, { km: Math.round(row.km) })].filter(Boolean).join(' · ')}</small></span>
-      <button type="button" className={`icon-btn ${saved ? 'soft' : ''}`} aria-label={saved ? t.ex_unsave : t.ex_save} aria-pressed={saved} onClick={onSave}><Bookmark size={20} fill={saved ? 'currentColor' : 'none'} /></button></div>
+    <div className="ex-peek-top"><Glyph of={names.art(row)} size={50} /><span className="grow"><b>{title}{row.qty ? <em> · {row.qty} {tr(row.unit)}</em> : null}</b><small>{[row.farmer, row.village, row.km !== undefined && fmt(t.kmAway, { km: Math.round(row.km) })].filter(Boolean).join(' · ')}</small></span></div>
     <div className="row wrap" style={{ gap: 6 }}><span className="pill-tag">{t[`kind_${row.kind}` as 'kind_sell']}</span>{row.fair && <span className={`pill-tag ${row.fair.level === 'high' ? 'clay' : ''}`}>{fmt(t[`fair_${row.fair.level}` as 'fair_fair'], { gap: Math.abs(row.fair.gap) })}</span>}{row.sample && <span className="pill-tag sand">{t.sample}</span>}{offer && <span className="pill-tag sand">{t.yourOffer}: {t[`offer_${offer.status}`]}</span>}</div>
     {row.price ? <p className="ex-price"><strong>{rupee(row.price)}</strong> / {tr(row.per)}</p> : row.kind === 'barter' ? <p className="ex-give"><b>{title}</b><Repeat2 size={19} /><b>{names.item(row.want)}</b></p> : <p className="ex-price">{t.ex_no_price}</p>}
     {row.fair && row.price && <FairLine price={row.price * weight} modal={row.fair.modal} name={row.fair.mandi} day={row.fair.day} />}

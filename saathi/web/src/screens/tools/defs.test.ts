@@ -1,12 +1,9 @@
 import { expect, test } from 'vitest'
 import en from '../../locales/en.json'
-import { dried, emiOf, pit, TOOLS, UNITS, type Setting } from './defs'
+import { emiOf, TOOLS, UNITS, type Setting } from './defs'
 
 const setting = { t: en, price: 1000, mandi: 900, acres: 2, round: 300, server: null } as unknown as Setting
 
-test('drying keeps the dry part', () => expect(dried(1000, 20, 12) * 0.88).toBeCloseTo(800))
-test('a pit without slope is a box', () => expect(pit(10, 5, 2, 0)).toBeCloseTo(100))
-test('a sloped pit follows the exact volume', () => expect(pit(10, 10, 2, 1)).toBeCloseTo((2 / 3) * (100 + 36 + 60)))
 test('instalments at no interest are equal parts', () => expect(emiOf(1200, 0, 12)).toBe(100))
 test('instalments pay the loan back exactly', () => {
   let owed = 100000

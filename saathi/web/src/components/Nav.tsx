@@ -1,4 +1,4 @@
-import { House, MessageCircle, Mic, PencilLine, PhoneOff } from 'lucide-react'
+import { House, Map as MapIcon, MessageCircle, Mic, PencilLine, PhoneOff, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { haptic } from '../lib/haptics'
 import { useVoice } from '../lib/voice'
@@ -18,6 +18,8 @@ export function Sidebar() {
     <nav className="side-nav">
       <button className={`side-link ${place.route === 'home' ? 'on' : ''}`} onClick={() => go('home')}><House size={18} /> {t.tabHome}</button>
       {FEATURES.map(([route, Icon, title]) => <button key={route} className={`side-link ${place.route === route ? 'on' : ''}`} aria-current={place.route === route ? 'page' : undefined} onClick={() => go(route)}><Icon size={18} /> {t[title]}</button>)}
+      <button className={`side-link ${place.route === 'land' ? 'on' : ''}`} onClick={() => go('land')}><MapIcon size={18} /> {t.landTitle}</button>
+      <button className={`side-link ${place.route === 'profile' ? 'on' : ''}`} onClick={() => go('profile')}><UserRound size={18} /> {t.profile}</button>
     </nav>
   </aside>
 }
@@ -58,11 +60,11 @@ function useAway(page: string) {
 }
 
 export function MiniVoice({ docked = false, arriving = false }: { docked?: boolean; arriving?: boolean }) {
-  const { t, show, overlay, place } = useApp()
+  const { t, show, overlay, place, touring } = useApp()
   const { phase, level, items, end, tap, active } = useVoice()
   const small = useAside(place.route)
   const away = useAway(place.route)
-  if (docked ? !active : overlay) return null
+  if (touring || (docked ? !active : overlay)) return null
   if (!active && place.route === 'forms' && place.view) return null
   if (!active) return (
     <button className={`voice-fab ${arriving ? 'arriving' : small ? 'small' : ''} ${away && !arriving ? 'away' : ''}`} data-tour="voice-fab" aria-label={t.askMitra} onClick={() => { haptic.press(); tap() }}>

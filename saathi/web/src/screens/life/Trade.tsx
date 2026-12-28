@@ -1,11 +1,10 @@
 import '../../styles/life.css'
-import { BookPlus, CalendarPlus, Check, FileText, Handshake, Keyboard, LogOut, MessageCircle, Phone, Plus, RefreshCw, Scale, ScanLine, TrendingUp, Truck as TruckIcon, Users, Volume2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { BookPlus, CalendarPlus, Check, FileText, Keyboard, LogOut, MessageCircle, Phone, Plus, Scale, ScanLine, Truck as TruckIcon, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Slide, Stepper, useKept, Verdict } from '../../components/Kit'
 import { Paper } from '../../components/Paper'
 import { Sheet } from '../../components/Sheet'
 import { Chips, Field, Loading, Section, speakOnce } from '../../components/Ui'
-import { Scene } from '../../life3d/Scene'
 import { api, useData } from '../../lib/api'
 import { addDays, dayText, longDay, mandi, rupee, todayIso } from '../../lib/format'
 import { haptic } from '../../lib/haptics'
@@ -66,15 +65,13 @@ export function Bill() {
   }
   // Until the farmer says what came in hand, the page shows what should have come.
   const got: number = bill ? bill.paid ?? bill.due ?? bill.gross - bill.taken : 0
-  const scene = useMemo(() => ({ gross: bill?.gross, taken: bill?.taken, paid: got }), [bill?.gross, bill?.taken, got])
   const flags = bill ? cutsOf(bill) : {}
   const title = !bill ? t.bl_eyebrow : flags.sum ? fmt(t.bl_short, { amount: rupee(flags.sum.amount) }) : flags.unpaid ? fmt(t.bl_should, { amount: rupee(got) }) : flags.rate?.level === 'care' ? fmt(t.bl_low, { amount: rupee(-flags.rate.amount) }) : flags.cuts?.level === 'care' ? fmt(t.bl_manyCuts, { share: flags.cuts.share }) : t.bl_fine
   const said: string[] = bill?.say ?? [title, bill ? `${cropName(bill.crop)}, ${bill.quantity} q × ${rupee(bill.rate)} = ${rupee(bill.gross)}` : '']
   const letter = bill && { form: 'bill_letter', title: 'Request to check a sale bill', to: 'The Secretary, APMC mandi office', date: todayIso(), attach: ['Copy of the sale bill'], missing: [], declare: 'The details given here are from my sale bill. Please check it and tell me the result.',
     fields: ([['Farmer name', profile?.name], ['Phone', profile?.phone], ['Village', [profile?.village, profile?.district].filter(Boolean).join(', ')], ['Mandi', bill.mandi && mandi(bill.mandi)], ['Trader', bill.trader], ['Date of sale', longDay(bill.day, language)], ['Crop', cropName(bill.crop)], ['Weight and rate', `${bill.quantity} quintal × ₹${bill.rate}`], ['Full value', rupee(bill.gross)], ['Cuts shown', rupee(bill.taken)], ['Money received', bill.paid === null ? '' : rupee(bill.paid)], ['Not explained', flags.sum ? rupee(flags.sum.amount) : ''], ['Average price that day', bill.fair ? `${rupee(bill.fair.price)}, ${mandi(bill.fair.name)}` : '']] as [string, string | undefined][]).filter(([, value]) => value).map(([label, value], i) => ({ key: String(i), label, kind: 'text', value: value! })) }
   const most = bill?.fair ? Math.max(bill.rate, bill.fair.price) : 1
-  return <LifePage title={busy ? t.lv_b_reading : title} eyebrow={bill ? fmt(t.bl_line, { crop: cropName(bill.crop), qty: bill.quantity, rate: rupee(bill.rate) }) : t.lv_b_intro} hello={t.lv_h_bill}
-    scene={<Scene name="bill" state={scene} label={t.lf_bill} />}
+  return <LifePage page={t.lf_bill} title={busy ? t.lv_b_reading : title} eyebrow={bill ? fmt(t.bl_line, { crop: cropName(bill.crop), qty: bill.quantity, rate: rupee(bill.rate) }) : t.lv_b_intro}
     main={<><button className="btn" disabled={busy} onClick={() => setOpen(true)}>{busy ? <span className="spinner" /> : <ScanLine size={21} />}{t.lv_b_scan}</button><button className="btn soft" aria-label={t.bl_type} onClick={() => setTyping(true)}><Keyboard size={22} /></button></>}>
     {bill && <>
       <div className="slip" key={bill.key}>
@@ -104,56 +101,6 @@ export function Bill() {
       <button className="btn block" disabled={busy} onClick={() => void check()}><Scale size={18} />{t.bl_check}</button>
     </div></Sheet>
     {open && <Scanner title={t.lv_b_scan} hint={t.lv_b_hint} want="bill" onClose={() => setOpen(false)} onPhoto={(file) => void read(file)} />}
-  </LifePage>
-}
-
-const TRADERS = [['kind', 1], ['sharp', 2], ['tough', 3]] as const
-
-/** A bargaining game against one of three traders, by voice or by touch, on today's real price. */
-export function Haggle() {
-  const { t, place, cropName, language, toast } = useApp()
-  const own = useOwnCrops()
-  const { data, reload } = useData<{ game: Json | null }>('/life/haggle')
-  const [busy, setBusy] = useState(false)
-  const [asked, setAsked] = useState(0)
-  const [who, setWho] = useState<'kind' | 'sharp' | 'tough'>('kind')
-  const [picking, setPicking] = useState(false)
-  const [crop, setCrop] = useState(place.crop ?? own[0] ?? 'onion')
-  const last = data?.game
-  const game = picking ? null : last
-  const play = async (body: Json) => {
-    if (busy) return
-    setBusy(true); haptic.tap()
-    try { const { game: next } = await api.post<{ game: Json }>('/life/haggle', body); await reload(); setAsked(0); setPicking(false); void speakOnce(next.line ?? next.log.at(-1).text, language) } catch { toast(t.hg_noPrice) } finally { setBusy(false) }
-  }
-  const going = game && !game.done
-  const ask = asked || game?.ask || Math.round((game?.offer ?? 1000) * 1.12 / 10) * 10
-  const scene = useMemo(() => game ?? {}, [game])
-  const line = game?.log?.filter((row: Json) => row.who === 'trader').at(-1)?.text
-  const [low, high] = game ? [Math.min(game.first || game.offer, game.offer) * 0.96, Math.max(game.fair * 1.25, ask)] : [0, 1]
-  const spot = (price: number) => `${Math.min(97, Math.max(3, ((price - low) / (high - low)) * 100))}%`
-  const gap: number = game?.done === 'deal' ? game.gap ?? (game.deal - game.fair) * game.qty : 0
-  const good = game?.done === 'left' ? game.score > 0 : game?.done === 'deal' && gap >= -game.fair * game.qty * 0.02
-  return <LifePage className="haggle" title={!game ? t.lv_g_who : going ? fmt(t.lv_g_offer, { price: rupee(game.offer) }) : game.done === 'deal' ? fmt(t.lv_g_deal, { price: rupee(game.deal) }) : game.done === 'left' ? t.hg_left : t.hg_gone} eyebrow={!game ? t.hg_intro : `${cropName(game.crop)} · ${mandi(game.market)}`} hello={going ? t.lv_h_haggle : t.lv_h_haggleNew}
-    scene={<Scene name="trader" state={scene} label={t.lf_haggle} />}
-    hud={going && <span className="hud-pill life-mood" role="meter" aria-label={t.hg_mood} aria-valuenow={game.mood}><small>{t.hg_mood}</small><i style={{ width: 84 }}><b style={{ width: `${game.mood}%` }} /></i></span>}
-    over={line && <button className="crop-says" onClick={() => void speakOnce(line, language)}>{line} <Volume2 size={17} /></button>}
-    main={!game ? <button className="btn" disabled={busy} onClick={() => void play({ crop, fresh: true, who })}>{busy && <span className="spinner" />}{t.hg_start}</button> : going ? game.take && !asked ? <><button className="btn" disabled={busy} onClick={() => void play({ accept: true })}><Handshake size={21} />{t.hg_accept} · {rupee(game.offer)}</button><button className="btn soft" disabled={busy} aria-label={fmt(t.hg_say, { price: rupee(ask) })} onClick={() => void play({ price: ask })}><TrendingUp size={22} /></button></> : <><button className="btn" disabled={busy} onClick={() => void play({ price: ask })}>{fmt(t.hg_say, { price: rupee(ask) })}</button><button className="btn soft" disabled={busy} aria-label={t.hg_accept} onClick={() => void play({ accept: true })}><Handshake size={23} /></button></> : <button className="btn" onClick={() => setPicking(true)}><RefreshCw size={19} />{t.hg_again}</button>}>
-    {!game && <><div className="trader-pick" role="group" aria-label={t.lv_g_who}>{TRADERS.map(([id, n]) => <button key={id} aria-pressed={who === id} className={who === id ? 'on' : ''} onClick={() => { haptic.tap(); setWho(id) }}><i aria-hidden>{[1, 2, 3].map((one) => <u key={one} className={one <= n ? 'on' : ''} />)}</i><span><b>{t[`lv_g_${id}`]}</b><small>{t[`lv_g_${id}Note`]}</small></span></button>)}</div><CropPick value={crop} onChange={setCrop} /></>}
-    {game && <div className="ladder" role="img" aria-label={fmt(t.hg_truth, { fair: rupee(game.fair), top: rupee(game.top), market: mandi(game.market) })}><i />
-      <span style={{ left: spot(game.done === 'deal' ? game.deal : game.offer), '--tone': '#c4614e' } as React.CSSProperties}>{rupee(game.done === 'deal' ? game.deal : game.offer)}</span>
-      <span className="under" style={{ left: spot(game.fair), '--tone': '#365333' } as React.CSSProperties}>{fmt(t.lv_g_mandi, { price: rupee(game.fair) })}</span></div>}
-    {going && <>
-      <Slide label={t.hg_ask} value={ask} min={Math.round(game.offer / 10) * 10} max={Math.round(game.fair * 1.35 / 10) * 10} step={10} show={(value) => `${rupee(value)} / q`} onChange={setAsked} />
-      <div><p className="small">{t.hg_why}</p><div className="reason-grid">{(['quality', 'other_mandi', 'wait', 'bulk'] as const).map((why) => <button key={why} disabled={busy || game.used.includes(why)} onClick={() => void play({ price: ask, reason: why })}>{game.used.includes(why) && <Check size={15} />} {t[`hg_r_${why}`]}</button>)}</div></div>
-      <button className="link" disabled={busy} onClick={() => void play({ leave: true })}><LogOut size={15} /> {t.hg_leave}</button>
-    </>}
-    {game?.done && <>
-      <div className="deal-stars" role="img" aria-label={`${game.score} / 100`}>{[20, 50, 80].map((need) => <span key={need} className={game.score >= need ? 'on' : ''}>★</span>)}</div>
-      <Verdict tone={good ? 'good' : 'warn'} title={game.done === 'left' ? game.score > 0 ? t.hg_leftWell : t.hg_leftEarly : game.done !== 'deal' ? t.lv_g_none : Math.abs(gap) <= game.fair * game.qty * 0.02 ? t.hg_even : fmt(gap > 0 ? t.hg_above : t.hg_below, { amount: rupee(Math.abs(gap)), qty: game.qty })}>{fmt(t.hg_truth, { fair: rupee(game.fair), top: rupee(game.top), market: mandi(game.market) })}{game.best > 0 && <><br />{fmt(t.hg_best, { n: game.best })}</>}</Verdict>
-    </>}
-    {game && game.log.length > 1 && <Section title={t.lv_g_talk}><div className="deal-log">{game.log.slice(-8).map((row: Json, i: number) => <p key={i} className={row.who === 'me' ? 'me' : ''}>{row.text}</p>)}</div></Section>}
-    {game && <p className="tiny">{fmt(t.hg_note, { crop: cropName(game.crop), market: mandi(game.market), day: dayText(game.day, language) })}</p>}
   </LifePage>
 }
 
@@ -187,14 +134,12 @@ export function Truck() {
   const bigger = before && car && car.name !== before.name && car.cost / total > before.cost / rest
   const load = pool ? [...others, { me: true, name: t.tr_you, qty }] : []
   const changed = !mine || mine.qty !== qty
-  const scene = useMemo(() => ({ members: making || !pool ? [{ qty }] : load, room: car?.room ?? 40 }), [pool, making, qty])
   const join = (load: number) => api.post(`/life/trucks/${pool!.id}/join`, { qty: load })
   const leave = () => act(async () => { const old = mine!.qty; const again = join; await api.post(`/life/trucks/${pool!.id}/leave`); toast(t.tr_left, () => act(() => again(old))) })
   const invite = () => openLink(`https://wa.me/?text=${encodeURIComponent(fmt(t.lv_t_message, { crop: cropName(pool!.crop), market: mandi(pool!.mandi), day: dayText(pool!.day, language), n: Math.max(0, Math.round((car?.room ?? 40) - total)) }))}`)
   const remind = async () => { const done = await run('add_task', { title: fmt(t.lv_t_task, { crop: cropName(pool!.crop), market: mandi(pool!.mandi) }), day: pool!.day, time: '05:00', crop: pool!.crop }); if (done?.card) { setNoted(pool!.id); haptic.success() } }
   const start = () => act(async () => { const done = await run('share_truck', { crop: plan.crop, quantity: qty, day: plan.day }); if (!done?.card) throw new Error('truck'); setAt(done.card.data.rows[0].id); setMaking(false) })
-  return <LifePage title={pool ? fmt(t.lv_t_going, { crop: cropName(pool.crop), market: mandi(pool.mandi) }) : t.lf_truck} eyebrow={pool ? dayText(pool.day, language) : data ? t.tr_none : t.tr_eyebrow} hello={t.lv_h_truck}
-    scene={<Scene name="truck" state={scene} label={t.lf_truck} onPick={(id) => setWho(Number(id))} />}
+  return <LifePage page={t.lf_truck} title={pool ? fmt(t.lv_t_going, { crop: cropName(pool.crop), market: mandi(pool.mandi) }) : ''} eyebrow={pool ? dayText(pool.day, language) : data ? t.tr_none : t.tr_eyebrow}
     hud={car && <span className={`hud-pill ${total > car.room ? 'bad' : ''}`}><b>{Math.round(total)} / {car.room}</b><small>{t.tl_q} · {t[`tr_${car.name}` as 'tr_truck']}</small></span>}
     main={!pool ? <button className="btn" onClick={() => setMaking(true)}><Plus size={20} />{t.tr_new}</button> : mine && !changed ? <button className="btn" onClick={() => void invite()}><MessageCircle size={20} />{t.lv_t_invite}</button> : <button className="btn" disabled={busy || total > 100} onClick={() => void act(async () => { const old = mine?.qty; await join(qty); toast(old ? t.tr_changed : t.tr_joined, () => act(() => old ? join(old) : api.post(`/life/trucks/${pool.id}/leave`))) })}>{busy ? <span className="spinner" /> : <Users size={20} />}{mine ? t.tr_change : t.tr_join}</button>}>
     {!data && <Loading rows={3} />}

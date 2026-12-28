@@ -8,7 +8,7 @@ import { fmt } from '../../state'
 import type { Panel } from './useLand'
 
 export function Soil({ land }: Panel) {
-  const { t, tr, field, scene, crops, cropName, setCropId, setMode, marks } = land
+  const { t, tr, field, scene, crops, cropName, go, marks } = land
   const soil = field.soil
   const sample = () => land.act(async () => {
     const farm = scene.current
@@ -41,7 +41,7 @@ export function Soil({ land }: Panel) {
         <div className="row land-soil-facts"><span><b>{tr(soil.texture.replaceAll('_', ' '))}</b><small>{t.ld_type}</small></span><span><b>{soil.carbon}%</b><small>{t.carbon}</small></span><span><b>{soil.nitrogen}</b><small>{t.ld_nitrogen}</small></span></div>
       </div>
       <p className="tiny">{t.soilNote}</p><Source {...soil.source} />
-      <Section title={fmt(t.ld_likesPh, { n: good.length })}><div className="land-things">{good.map(({ crop }) => <button key={crop.id} onClick={() => { setCropId(crop.id); land.setDay(null); setMode('grow') }}><Glyph of={cropArt(crop.id)} size={46} />{cropName(crop.id)}</button>)}</div>
+      <Section title={fmt(t.ld_likesPh, { n: good.length })}><div className="land-things">{good.map(({ crop }) => <button key={crop.id} onClick={() => go('crops', { crop: crop.id })}><Glyph of={cropArt(crop.id)} size={46} />{cropName(crop.id)}</button>)}</div>
         {poor.length > 0 && <p className="small muted">{fmt(t.ld_outOfPh, { crops: poor.slice(0, 6).map((row) => cropName(row.crop.id)).join(', ') })}</p>}</Section>
     </>}
   </>

@@ -1,13 +1,12 @@
 import '../../styles/life.css'
-import { BadgeCheck, CalendarPlus, Camera, Check, CloudHail, CloudLightning, CloudRainWind, FileText, Flame, Footprints, Globe, Mountain, Navigation, PawPrint, Phone, Play, ScanLine, ShieldCheck, Trash2, Undo2, Video, Waves, Wind, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, CalendarPlus, Camera, Check, CloudHail, CloudLightning, CloudRainWind, FileText, Flame, Globe, Mountain, Navigation, PawPrint, Phone, ScanLine, ShieldCheck, Trash2, Undo2, Video, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Slide, Stepper, Tabs, useKept, Verdict } from '../../components/Kit'
+import { Slide, Stepper, useKept, Verdict } from '../../components/Kit'
 import { Paper } from '../../components/Paper'
 import { Care } from '../../components/ScanView'
 import { Chips, Empty, Field, Loading, Page, Section, Source, speakOnce } from '../../components/Ui'
-import { Scene } from '../../life3d/Scene'
 import { api, useData } from '../../lib/api'
-import { addDays, dayText, longDay, hourOf, monthShort, rupee, todayIso } from '../../lib/format'
+import { addDays, dayText, longDay, hourOf, rupee, todayIso } from '../../lib/format'
 import { haptic } from '../../lib/haptics'
 import { openLink, whereAmI } from '../../lib/native'
 import type { Json } from '../../lib/types'
@@ -36,7 +35,6 @@ export function Claim() {
   const claims = data?.rows ?? []
   const row = claims.find((one) => one.key === chosen) ?? claims[0]
   const show = making || !row
-  const scene = useMemo(() => show ? { ...form, left: Math.max(0, 72 - AGO.find(([key]) => key === form.ago)![1]) } : { crop: row!.crop, cause: row!.cause, share: row!.share, left: Math.max(0, row!.left), status: row!.status }, [show, form, row])
   const both = async () => { await Promise.all([reload(), api.get('/kept/claims')]) }
   const change = async (value: Json) => { const { key, kept_at: _, ends: __, left: ___, value: ____, ...rest } = row!; await kept.save({ ...rest, ...value } as Json, key); await reload() }
   const start = async () => {
@@ -66,8 +64,7 @@ export function Claim() {
   const at = show ? Math.min(step, 1) : step >= 2 ? step : taken < 4 ? 2 : 3
   const sent = row?.status === 'sent'
   const left = show ? 0 : Math.max(0, Math.floor(row!.left))
-  return <LifePage title={[t.ls_what, t.lv_c_much, t.lv_c_photos, sent ? t.ls_sent : t.lv_c_tell][at]} eyebrow={at === 2 ? t.lv_c_photosNote : undefined} hello={t.lv_h_claim} className="claim"
-    scene={<Scene name="loss" state={scene} label={t.lf_claim} />}
+  return <LifePage page={t.lf_claim} title={[t.ls_what, t.lv_c_much, t.lv_c_photos, sent ? t.ls_sent : t.lv_c_tell][at]} eyebrow={at === 2 ? t.lv_c_photosNote : undefined}
     hud={row && !show && <span className={`hud-pill ${sent ? 'good' : left < 24 ? 'bad' : ''}`}>{sent ? <><BadgeCheck size={19} />{t.lv_c_done}</> : row.left > 0 ? <><b>{left}</b><small>{t.lv_c_hours}</small></> : <small>{t.ls_over}</small>}</span>}
     main={at === 0 ? <button className="btn" onClick={() => setStep(1)}>{t.lv_next}</button>
       : at === 1 ? <button className="btn" disabled={Boolean(busy)} onClick={() => void start()}>{busy ? <span className="spinner" /> : t.ls_start}</button>
@@ -142,7 +139,6 @@ export function Label() {
     } catch { toast(t.tryAgain) } finally { setBusy(false) }
   }
   const byName = async () => { if (name.trim().length < 3) return; setBusy(true); const done = await run('check_label', { name: name.trim() }); if (done?.card) { setName(''); show(done.card.data) } setBusy(false) }
-  const scene = useMemo(() => ({ kind: label?.kind ?? 'pesticide', name: label?.name ?? '', danger: label?.danger ?? 0, level: busy ? '' : label?.level ?? '', busy }), [label, busy])
   const [per, setPer] = useState('')
   const base = label?.dose_per || per
   const mix = label?.dose && label.level !== 'stop' && base ? mixOf(label.dose, base, acres) : null
@@ -156,9 +152,7 @@ export function Label() {
     if (done?.card) { setPlanned(set); haptic.success() }
     setBusy(false)
   }
-  return <LifePage title={busy ? t.lv_l_reading : label ? t[`lb_v_${label.level}` as 'lb_v_fine'] : t.lf_label} eyebrow={label && !busy ? [label.name, label.maker].filter(Boolean).join(' · ') : t.lb_eyebrow} hello={t.lv_h_label}
-    scene={<Scene name="packet" state={scene} label={t.lf_label} />}
-    over={label && !busy && <div className={`stamp ${label.level}`}>{t[`lv_l_${label.level}` as 'lv_l_fine']}</div>}
+  return <LifePage page={t.lf_label} title={busy ? t.lv_l_reading : label ? t[`lb_v_${label.level}` as 'lb_v_fine'] : t.lf_label} eyebrow={label && !busy ? [label.name, label.maker].filter(Boolean).join(' · ') : t.lb_eyebrow}
     main={<button className="btn" disabled={busy} onClick={() => setOpen(true)}>{busy ? <span className="spinner" /> : <ScanLine size={21} />}{t.lv_l_scan}</button>}>
     {label && !busy && <>
       <ul className="life-flags">{label.flags.map((flag: Json, i: number) => <li key={i} className={flag.level}><i /><span><b>{fmt(t[`lb_f_${flag.kind}` as 'lb_f_banned'], { name: flag.name ?? '', days: flag.days ?? 0, crops: (flag.crops ?? []).map(cropName).join(', ') })}</b>{flag.text && <small>{tr(flag.text)}</small>}</span></li>)}</ul>
@@ -198,50 +192,25 @@ function Compass({ sides, weak }: { sides: Record<string, number>; weak?: string
 const sideOf = (reading?: Json | null): string => ({ fell: reading?.fell, patch: reading?.weak })[reading?.level as 'fell'] ?? ''
 
 export function Health() {
-  const { t, language, home, place, go } = useApp()
+  const { t, home, go } = useApp()
   const fields = home?.fields ?? []
   const [field, setField] = useState('')
   const chosen = fields.find((row) => row.id === field) ?? fields[0]
-  const [tab, setTab] = useState<'now' | 'years'>(place.view === 'years' ? 'years' : 'now')
-  useEffect(() => { if (place.view) setTab(place.view === 'years' ? 'years' : 'now') }, [place])
-  const [year, setYear] = useState(new Date().getFullYear() - 1)
   const { data, error } = useData<Json>(chosen ? `/life/satellite?field=${chosen.id}` : null)
-  const past = useData<Json>(chosen && tab === 'years' ? `/life/satellite/${year}?field=${chosen.id}` : null)
-  const looks: Json[] = (tab === 'now' ? data?.looks : past.data?.looks) ?? []
-  const [at, setAt] = useState(99)
-  useEffect(() => { setAt(99) }, [tab, year, field])
-  const index = Math.min(at, looks.length - 1)
-  const look = looks[index]
-  const newest = tab === 'now' && index === looks.length - 1
-  const [playing, setPlaying] = useState(false)
   const [added, setAdded] = useState('')
   const run = useTool()
-  useEffect(() => {
-    if (!playing) return
-    const timer = window.setInterval(() => setAt((now) => { const next = Math.min(now, looks.length - 1) + 1; if (next >= looks.length) { setPlaying(false); return looks.length - 1 } return next }), 1500)
-    return () => window.clearInterval(timer)
-  }, [playing, looks.length])
-  const sides = useMemo(() => ({ north: t.lf_north, south: t.lf_south, east: t.lf_east, west: t.lf_west }), [t])
-  const scene = useMemo(() => ({ cells: look?.cells ?? [], size: look?.size, sides, weak: newest ? sideOf(data?.reading) : '', level: newest ? data?.reading?.level : '' }), [look, newest, data, sides])
-  if (home && !chosen) return <Page title={t.lf_health} eyebrow={t.he_eyebrow}><Empty art="map" text={t.he_noField}><button className="btn" onClick={() => go('mark')}>{t.markTitle}</button></Empty></Page>
-  const waiting = tab === 'now' ? !data && !error : !past.data && !past.error
-  const reading = tab === 'now' ? data?.reading : null
+  const sides = { north: t.lf_north, south: t.lf_south, east: t.lf_east, west: t.lf_west }
+  const reading = data?.reading
   const side = sideOf(reading)
   const check = async () => { const done = await run('add_task', { title: fmt(t.lv_s_task, { side: sides[side as 'north'], name: chosen!.name }) }); if (done?.card) { setAdded(side); haptic.success() } }
-  const top = Math.max(0.2, ...looks.map((row) => row.mean))
-  return <LifePage className="tall" title={tab === 'years' ? fmt(t.lv_s_year, { n: year }) : data?.say.join(' ') ?? t.lf_health} eyebrow={t.he_eyebrow} hello={t.lv_h_health}
-    scene={<Scene name="health" state={scene} label={t.lf_health} />}
-    hud={<span className="hud-pill">{waiting ? <><span className="spinner" /><small>{t.he_loading}</small></> : look ? <><small>{dayText(look.day, language)}{tab === 'years' ? ` ${year}` : ''}</small><b>{Math.round(look.mean * 100)}%</b><small>{t.lv_s_green}</small></> : <small>{t.lf_health}</small>}</span>}
-    over={looks.length > 1 && <div className="sky-scale" role="group" aria-label={t.he_dates}><button className="play" aria-label={t.he_play} onClick={() => { setAt(0); setPlaying(true) }}><Play size={20} /></button>{looks.map((row, i) => <button key={row.day} className={i === index ? 'on' : ''} aria-pressed={i === index} onClick={() => { setPlaying(false); setAt(i) }}><i style={{ height: `${8 + (row.mean / top) * 30}px`, background: greenOf(row.mean) }} />{tab === 'now' ? dayText(row.day, language) : monthShort(Number(row.day.slice(5, 7)), language)}</button>)}</div>}
-    main={side ? <button className="btn" onClick={() => go('walk')}><Footprints size={20} />{fmt(t.lv_s_walk, { side: sides[side as 'north'] })}</button> : <button className="btn" onClick={() => go('walk')}><Footprints size={20} />{t.lf_walk}</button>}>
-    <Tabs label={t.lf_health} value={tab} onChange={setTab} options={[['now', t.lf_h_now], ['years', t.lf_h_years]]} />
+  if (home && !chosen) return <Page title={t.lf_health}><Empty art="map" text={t.he_noField}><button className="btn" onClick={() => go('mark')}>{t.markTitle}</button></Empty></Page>
+  return <LifePage page={t.lf_health} title={data?.say.join(' ') ?? ''} eyebrow={t.he_eyebrow}>
     {fields.length > 1 && <Chips label={t.landTitle} value={chosen!.id} onChange={setField} options={fields.map((row) => [row.id, row.name])} />}
-    {tab === 'years' && <Slide label={t.he_year} value={year} min={2018} max={new Date().getFullYear()} show={String} onChange={setYear} marks={['2018', String(new Date().getFullYear())]} />}
-    {reading?.sides && <div className="sky-now"><Compass sides={reading.sides} weak={side} /><div className="stack"><h2>{side ? fmt(reading.level === 'fell' ? t.lv_s_fell : t.lv_s_weak, { side: sides[side as 'north'] }) : t.lv_s_even}</h2><p className="small">{side ? t.lv_s_look : t.lv_s_good}</p>{side && (added === side ? <span className="pill-tag"><Check size={14} /> {t.lv_added}</span> : <button className="btn soft" onClick={() => void check()}><CalendarPlus size={17} />{t.lv_s_add}</button>)}</div></div>}
-    {tab === 'years' && past.data && !looks.length && <Empty art="cloud" text={t.he_noYear} />}
-    {(tab === 'now' ? error : past.error) && !looks.length && <Empty art="cloud" text={t.he_down} />}
+    {!data && !error && <Loading rows={3} />}
+    {error && <Empty art="cloud" text={t.he_down} />}
+    {reading?.sides && <div className="sky-now" data-tour="act"><Compass sides={reading.sides} weak={side} /><div className="stack"><h2>{side ? fmt(reading.level === 'fell' ? t.lv_s_fell : t.lv_s_weak, { side: sides[side as 'north'] }) : t.lv_s_even}</h2><p className="small">{side ? t.lv_s_look : t.lv_s_good}</p>{side && (added === side ? <span className="pill-tag"><Check size={14} /> {t.lv_added}</span> : <button className="btn soft" onClick={() => void check()}><CalendarPlus size={17} />{t.lv_s_add}</button>)}</div></div>}
     <div><div className="life-scale" aria-hidden><span>{t.he_bare}</span><i /><span>{t.he_thick}</span></div>
-      <p className="tiny">{t.he_note}</p>{data?.source && <Source name={data.source.name} url={data.source.url} asOf={looks.at(-1)?.day} />}</div>
+      <p className="tiny">{t.he_note}</p>{data?.source && <Source name={data.source.name} url={data.source.url} asOf={data.looks?.at(-1)?.day} />}</div>
   </LifePage>
 }
 
@@ -255,7 +224,6 @@ export function Near() {
   const [busy, setBusy] = useState(false)
   const rows: Json[] = data?.rows ?? []
   const row = rows[Math.min(at, rows.length - 1)]
-  const scene = useMemo(() => ({ rows, at }), [data, at])
   const pick = (i: number) => { haptic.tap(); setAt(i); document.querySelectorAll('.near-card')[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }) }
   const protect = async () => {
     setBusy(true)
@@ -265,8 +233,7 @@ export function Near() {
     setBusy(false)
   }
   const safe = row && kept.includes(`${row.crop}${row.problem}`)
-  return <LifePage title={row ? tr(row.problem) : data?.placed ? t.nb_clear : t.lf_near} eyebrow={fmt(t.nb_eyebrow, { km: data?.reach ?? 60, days: data?.days ?? 21 })} hello={t.lv_h_near}
-    scene={<Scene name="radar" state={scene} label={t.lf_near} onPick={(id) => pick(Number(id))} />}
+  return <LifePage page={t.lf_near} title={row ? tr(row.problem) : data?.placed ? t.nb_clear : t.lf_near} eyebrow={fmt(t.nb_eyebrow, { km: data?.reach ?? 60, days: data?.days ?? 21 })}
     hud={data?.placed && <span className={`hud-pill ${rows.some((one) => one.mine) ? 'bad' : ''}`}><b>{rows.length}</b><small>{t.lv_n_count}</small></span>}
     main={row?.care && row.mine ? safe ? <button className="btn" onClick={() => go('calendar')}><Check size={20} />{t.lv_n_done}</button> : <button className="btn" disabled={busy} onClick={() => void protect()}>{busy ? <span className="spinner" /> : <ShieldCheck size={20} />}{t.lv_n_protect}</button> : <button className="btn" onClick={() => show('call')}><Video size={20} />{t.nb_checkMine}</button>}>
     {!data && <Loading rows={3} />}

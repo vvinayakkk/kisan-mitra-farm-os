@@ -9,7 +9,6 @@ import type { Sky } from '../lib/types'
 import { fmt, useApp } from '../state'
 import '../styles/sky.css'
 import { Planner } from './weather/Planner'
-import { RainLand } from './weather/RainLand'
 import { Ribbon } from './weather/Ribbon'
 import { Scene } from './weather/Scene'
 import { hourAt, momentAt, noonOf, type Plan } from './weather/sky'
@@ -17,7 +16,7 @@ import { Week } from './weather/Week'
 import { Added, useWork } from './weather/work'
 
 type FullSky = Sky & { sunrise?: string; sunset?: string; work?: Plan; soil_temp?: number }
-type Tab = 'work' | 'week' | 'water'
+type Tab = 'work' | 'week'
 const share = (time: string | undefined, usual: number) => (time ? Number(time.slice(0, 2)) + Number(time.slice(3, 5)) / 60 : usual)
 
 export function Weather() {
@@ -36,7 +35,7 @@ function Skies({ sky }: { sky: FullSky }) {
   const [used, setUsed] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [tab, setTab] = useState<Tab>('work')
-  useEffect(() => { if (place.view === 'work' || place.view === 'water' || place.view === 'week') setTab(place.view) }, [place])
+  useEffect(() => { if (place.view === 'work' || place.view === 'week') setTab(place.view) }, [place])
   const last = sky.hours.length - 1
   const move = (next: number) => { setUsed(true); setAt(Math.min(last, Math.max(0, next))) }
   useEffect(() => {
@@ -71,10 +70,9 @@ function Skies({ sky }: { sky: FullSky }) {
       {sky.warnings.map((item) => <div className="wx-warn" key={item.kind + item.day}><Glyph of={'warning'} /><span className="grow"><b>{t[`warn_${item.kind}` as 'warn_heat']} · {fmt(t[`wx_warn_value_${item.kind}` as 'wx_warn_value_heat'], { n: item.value })}</b><small>{dayText(item.day, language)} · {t[`wx_do_${item.kind}` as 'wx_do_heat']}</small></span>
         <button type="button" className="icon-btn soft" aria-label={`${t.wx_do_add}: ${t[`wx_do_${item.kind}` as 'wx_do_heat']}`} disabled={work.busy} onClick={() => void work.add([{ title: t[`wx_do_${item.kind}` as 'wx_do_heat'], day: item.day }])}><CalendarPlus size={18} /></button></div>)}
       <Added work={work} />
-      <div className="wx-tabs"><Tabs<Tab> label={t.weather} value={tab} onChange={setTab} options={[['work', t.wx_tab_work], ['week', t.wx_tab_week], ['water', t.wx_tab_water]]} /></div>
+      <div className="wx-tabs"><Tabs<Tab> label={t.weather} value={tab} onChange={setTab} options={[['work', t.wx_tab_work], ['week', t.wx_tab_week]]} /></div>
       {tab === 'work' && (sky.work ? <Planner sky={sky} plan={sky.work} crop={home?.crops[0]?.crop} /> : <Loading rows={4} />)}
       {tab === 'week' && <Week sky={sky} onShow={showDay} />}
-      {tab === 'water' && <RainLand sky={sky} />}
       <Source name={sky.source.name} url={sky.source.url} asOf={sky.as_of} />
     </Page>
   )

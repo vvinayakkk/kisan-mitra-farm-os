@@ -1,5 +1,5 @@
 import '../styles/call.css'
-import { CameraOff, ChevronDown, Flashlight, FlashlightOff, MessageCircle, Mic, MicOff, PhoneOff, SwitchCamera } from 'lucide-react'
+import { CameraOff, ChevronDown, Flashlight, FlashlightOff, Mic, MicOff, PhoneOff, SwitchCamera } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FarmCard } from '../components/Cards'
 import { moveFor } from '../components/friends'
@@ -12,12 +12,12 @@ import type { Json, Scan } from '../lib/types'
 import { useVoice } from '../lib/voice'
 import { useApp } from '../state'
 
-const LOOKS = 90
+const LOOKS = 24
 
 /** A video call with Mitra: the camera stays open, every question goes out with what it shows at that moment. */
 export function Call() {
-  const { t, show, language } = useApp()
-  const { phase, level, items, begin, tell, active, end, tap, send, eye, scan, clearScan, lead } = useVoice()
+  const { t, language } = useApp()
+  const { phase, level, items, begin, tell, active, end, tap, send, eye, scan, clearScan, lead, cut } = useVoice()
   const video = useRef<HTMLVideoElement>(null)
   const camera = useRef<Eye | null>(null)
   const [ready, setReady] = useState(false)
@@ -68,7 +68,7 @@ export function Call() {
     const clock = window.setInterval(() => setSeconds((n) => n + 1), 1000)
     const wake = () => { if (!document.hidden && camera.current) void opening() }
     document.addEventListener('visibilitychange', wake)
-    return () => { document.removeEventListener('visibilitychange', wake); window.clearInterval(clock); eye.current = null; now.close(); camera.current = null }
+    return () => { document.removeEventListener('visibilitychange', wake); window.clearInterval(clock); eye.current = null; now.close(); camera.current = null; clearScan(); cut(first.current) }
   }, [])
 
   // While nobody talks, Mitra looks by itself each time the camera rests on something new.
@@ -90,7 +90,7 @@ export function Call() {
         const seen = await api.form<Json>('/call/look', form)
         if (live && now.moved < 34) { setGlance(seen); if (seen.box) haptic.tap() }
       } catch { looks += 10 } finally { busy = false }
-    }, 700)
+    }, 1100)
     return () => { live = false; window.clearInterval(timer) }
   }, [])
 
@@ -117,7 +117,7 @@ export function Call() {
 
     <div className="call-low">
       {open && <section className="call-sheet"><button className="call-shut" onClick={() => { setShut(sheet); clearScan() }} aria-label={t.close}><ChevronDown size={22} /></button>
-        <div className="call-sheet-in">{scan ? <><ScanBoxes picture={shot} scan={scan as Scan} busy={false} /><ScanView scan={scan as Scan} /></> : card?.kind === 'card' && <FarmCard card={card.card} stage />}</div></section>}
+        <div className="call-sheet-in">{scan ? <><ScanBoxes picture={shot} scan={scan as Scan} busy={false} /><ScanView scan={scan as Scan} /></> : card?.kind === 'card' && <FarmCard card={card.card} />}</div></section>}
       <div className="call-words" aria-live="polite">
         {said && 'text' in said && <p className="mine">{said.text}</p>}
         <p>{phase === 'thinking' ? lead || t.cl_looking : reply && 'text' in reply ? reply.text : t.cl_hello}</p>
@@ -127,7 +127,6 @@ export function Call() {
       <div className="call-controls">
         <button className={`call-round big ${phase === 'listening' ? 'on' : ''}`} onClick={tap} aria-label={status} aria-pressed={phase === 'listening'}>{phase === 'idle' ? <MicOff size={24} /> : <Mic size={24} />}</button>
         <button className="call-round big stop" onClick={end} aria-label={t.endTalk}><PhoneOff size={26} /></button>
-        <button className="call-round big" onClick={() => show('chat')} aria-label={t.chat}><MessageCircle size={24} /></button>
       </div>
     </div>
   </div>

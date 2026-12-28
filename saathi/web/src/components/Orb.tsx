@@ -29,7 +29,7 @@ export function Orb({ size = 200, level = 0, still = false, label = 'Mitra', mov
     return () => { live = false }
   }, [wanted])
   const shown = ready.includes(`${who}${app.scarf ? 'scarf' : ''}_`) ? ready : first
-  return <span className={`orb ${still ? 'face' : ''}`} role="img" aria-label={label} style={{ '--size': `${size}px` } as CSSProperties}>
+  return <span className={`orb ${who} ${still ? 'face' : ''}`} role="img" aria-label={label} style={{ '--size': `${size}px` } as CSSProperties}>
     {!still && <i className="orb-halo" style={{ transform: `scale(${1 + Math.min(level, 1) * 0.08})` }} />}
     <img key={shown} src={shown} alt="" draggable={false} />
   </span>

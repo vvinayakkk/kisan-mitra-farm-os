@@ -9,7 +9,7 @@ import { addDays, dayText, gap, monthShort, rupee, short, todayIso } from '../..
 import type { CropInfo, Disease } from '../../lib/types'
 import { fmt, useApp } from '../../state'
 import { cutMonths, litresOf, middle, monthOf, nextSowing, soilFit, sowMonths, stagesFrom, useDrag, useHint, usePrices, useUndo, worth } from './lib'
-import { Road } from './Road'
+import { Stages } from './Stages'
 
 const BACK = 30
 const AHEAD = 300
@@ -63,7 +63,7 @@ export function CropPage({ info }: { info: CropInfo }) {
     <div className="cr-cash"><button type="button" onClick={() => go('tools', { crop: info.id, view: 'profit' })}><small>{t.expense}</small><b>{short(sum.cost)}</b></button><i>→</i><button type="button" onClick={() => go('price', { crop: info.id })}><small>{t.cr_mayBring}</small><b>{sum.income === null ? '—' : short(sum.income)}</b></button><i>=</i><button type="button" className={(sum.left ?? 0) < 0 ? 'bad' : 'good'} onClick={() => go('tools', { crop: info.id, view: 'breakeven' })}><small>{t.cr_left}</small><b>{sum.left === null ? '—' : short(sum.left)}</b></button></div>
     <p className="tiny">{price === null ? t.noPrice : fmt(t.cr_cashNote, { price: rupee(price), q: middle(info) })}{info.msp ? ` ${t.msp}: ${rupee(info.msp.price)}.` : ''}</p>
     <div style={{ marginTop: 20 }}><Tabs label={cropName(info.id)} value={tab} onChange={setTab} options={[['work', t.cr_tabWork], ['need', t.cr_tabNeed], ['sick', t.cr_tabSick]]} /></div>
-    {tab === 'work' && <Section title={t.cr_roadTitle}><div className="card"><Road key={sown} stages={stages} day={null} crop={info.id} offer={offer} /></div></Section>}
+    {tab === 'work' && <Section title={t.cr_roadTitle}><div className="card"><Stages stages={stages} sown={sown} /></div></Section>}
     {tab === 'need' && <Section title={fmt(t.cr_needTitle, { n: acres })}>
       <div className="cr-needs">
         {info.seed_kg_acre > 0 && need(Wheat, `${(info.seed_kg_acre * acres).toLocaleString('en-IN', { maximumFractionDigits: 1 })} kg`, t.cat_seed, 'seed')}

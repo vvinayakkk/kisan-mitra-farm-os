@@ -7,13 +7,14 @@ import { api, useData } from '../../lib/api'
 import { cropArt } from '../../lib/art'
 import { dayText, mandi, rupee, todayIso } from '../../lib/format'
 import { haptic } from '../../lib/haptics'
+import type { StringKey } from '../../lib/i18n'
 import type { Json, PricePoint, Quote } from '../../lib/types'
 import { fmt, useApp } from '../../state'
-import { useHint, useUndo } from '../crops/lib'
-import { countDays, Ladder, WAYS } from './Ladder'
+import { useUndo } from '../crops/lib'
 
 interface Row extends Json { id: string; crop: string; price: number; direction: 'above' | 'below'; status: string; now: Quote | null; reached: boolean }
 interface View { nearest: Quote; history: PricePoint[]; line: string; freshness: { as_of?: string } }
+const WAYS: ['above' | 'below', StringKey][] = [['above', 'goesAbove'], ['below', 'goesBelow']]
 const STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]
 
 export function Alerts() {
@@ -31,7 +32,6 @@ export function Alerts() {
   const longer = (first.data?.history.length ?? 0) > (close?.history.length ?? 0) * 1.5
   const view = first.data && (side ? side === 'state' : longer) ? first.data : close ?? first.data
   const [bar, offer] = useUndo()
-  const [hint, used] = useHint('ladder')
   const now = view?.nearest.modal ?? 0
   const line = view?.history ?? []
   const msp = crops.find((item) => item.id === crop)?.msp?.price
@@ -44,8 +44,7 @@ export function Alerts() {
   const [low, high, step] = range
   const near = (price: number) => Math.min(high, Math.max(low, Math.round(price / step) * step))
   const target = picked ?? near(now * (direction === 'above' ? 1.1 : 0.9))
-  const past = useMemo(() => countDays(line, target, direction), [line, target, direction])
-  const choose = (price: number) => { used(); if (price !== picked) haptic.tap(); setPicked(price) }
+  const choose = (price: number) => { if (price !== picked) haptic.tap(); setPicked(price) }
   const change = (next: string) => { setCrop(next || crop); setPicked(null); setEditing(null); setSide(null) }
   const settle = async () => { await Promise.all([reload(), refresh()]) }
   const attempt = (work: () => Promise<unknown>) => void work().catch(() => toast(t.tryAgain))
@@ -81,8 +80,7 @@ export function Alerts() {
       <section className="card al-board">
         {!view ? first.error ? <Empty art="bell" text={t.noPrice} /> : <Loading rows={5} /> : <>
           <button type="button" className="al-where" onClick={() => go('market', { crop })}><MapPin size={16} /><span>{mandi(view.nearest.name)}{view.nearest.km ? ` · ${Math.round(view.nearest.km)} km` : ''}</span><small>{dayText(view.nearest.day, language)}</small></button>
-          <Ladder {...{ line, now, target, msp, direction, range }} onTarget={choose} />
-          {hint && <p className="tiny al-hint">{t.al_hint}</p>}</>}
+          <p className="al-today"><small>{t.today}</small><b>{rupee(now)}</b></p></>}
       </section>
       <section className="al-side">
         <CropSelect value={crop} onChange={change} own={home?.profile.crops ?? []} all={crops.map((item) => item.id)} />
@@ -90,11 +88,8 @@ export function Alerts() {
         {view && <>
           <div className="al-step"><button type="button" className="icon-btn" aria-label={t.al_less} onClick={() => choose(near(target - step))}><Minus size={18} /></button><div className="grow"><Slide label={t.al_target} value={target} min={low} max={high} step={step} show={(value) => rupee(value)} onChange={choose} /></div><button type="button" className="icon-btn" aria-label={t.al_plus} onClick={() => choose(near(target + step))}><Plus size={18} /></button></div>
           {direction === 'above' && <div className="al-quick">{quick.map(([label, price]) => <button key={label} type="button" className={near(price) === target ? 'on' : ''} onClick={() => choose(near(price))}>{label}<b>{rupee(near(price))}</b></button>)}</div>}
-          {past.all > 0 && <div className="al-past">{close && first.data && close.line !== first.data.line && <Chips label={t.al_whose} scroll={false} options={[['near', mandi(close.line)], ['state', first.data.line]]} value={view === close ? 'near' : 'state'} onChange={setSide} />}<p><b>{past.met}</b> {fmt(direction === 'above' ? t.al_daysAbove : t.al_daysBelow, { all: past.all, price: rupee(target) })}</p>
-            <div className="al-years">{past.years.map((year) => <div key={year.year}><small>{year.year}</small><i><i style={{ width: `${(year.met / year.all) * 100}%` }} /></i><b>{year.met}/{year.all}</b></div>)}</div>
-            <small className="muted">{past.last ? fmt(t.al_last, { day: `${dayText(past.last, language)} ${past.last.slice(0, 4)}` }) : t.al_never}</small></div>}
           <button type="button" className="btn block" onClick={save}><Bell size={18} />{fmt(editing ? t.al_update : t.al_tell, { price: rupee(target) })}</button>
-          <p className="tiny">{reached ? t.al_already : t.al_past}</p>
+          {reached && <p className="tiny">{t.al_already}</p>}
           {board && <Source name={board.source.name} url={board.source.url} asOf={view.freshness.as_of} />}</>}
       </section>
     </div>

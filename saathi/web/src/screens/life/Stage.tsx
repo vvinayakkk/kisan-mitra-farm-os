@@ -1,37 +1,20 @@
 import '../../styles/stage.css'
-import { ArrowLeft, Flashlight, FlashlightOff, House, ImagePlus, Mic, PhoneOff, X } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Flashlight, FlashlightOff, ImagePlus, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api } from '../../lib/api'
 import { Eye } from '../../lib/eye'
 import { haptic } from '../../lib/haptics'
 import type { Json } from '../../lib/types'
-import { useVoice } from '../../lib/voice'
+import { Page } from '../../components/Ui'
 import { useApp } from '../../state'
 
-/** A page led by its moving picture. The bar below holds its main step and the talk about this page. */
-export function LifePage({ title, eyebrow, scene, hud, over, main, hello, children, className = '' }: {
-  title: string; eyebrow?: string; scene: ReactNode; hud?: ReactNode; over?: ReactNode; main?: ReactNode; hello: string; children?: ReactNode; className?: string
-}) {
-  const { t, back, go, show } = useApp()
-  const { begin, tap, end, active, phase, level, items } = useVoice()
-  const said = active ? items.findLast((item) => item.kind !== 'card') : undefined
-  return <main className={`page farm-page life ${className}`}>
-    <div className="life-stage">
-      {scene}
-      <header className="life-top"><button className="walk-round" onClick={back} aria-label={t.back}><ArrowLeft size={21} /></button><div className="life-hud">{hud}</div><button className="walk-round" onClick={() => go('home')} aria-label={t.tabHome}><House size={19} /></button></header>
-      {over}
-      {said && 'text' in said && <button className={`walk-line ${said.kind}`} onClick={() => show('voice')} aria-live="polite">{said.text}</button>}
-    </div>
-    <section className="life-sheet">
-      <div className="life-title" data-tour="page"><h1 className="display">{title}</h1>{eyebrow && <p>{eyebrow}</p>}</div>
-      {children}
-    </section>
-    <div className="life-dock">
-      {main && <div className="life-main">{main}</div>}
-      {active && <button className="walk-round" onClick={end} aria-label={t.endTalk}><PhoneOff size={19} /></button>}
-      <button className={`life-mic ${active ? phase : ''} ${main ? '' : 'wide'}`} style={{ '--level': level } as CSSProperties} onClick={() => (active ? tap() : begin(undefined, hello))} aria-label={t.talkToMitra}><Mic size={26} />{!main && <span>{active ? t[`status_${phase}`] : t.lv_talk}</span>}</button>
-    </div>
-  </main>
+/** A page for one job: what was found, the main button, then the details. */
+export function LifePage({ page, title, eyebrow, hud, main, children }: { page: string; title: string; eyebrow?: string; hud?: ReactNode; main?: ReactNode; children?: ReactNode }) {
+  return <Page title={page} className="life">
+    <div className="life-title">{hud && <div className="life-hud">{hud}</div>}{title && <h2 className="title">{title}</h2>}{eyebrow && <p>{eyebrow}</p>}</div>
+    {main && <div className="life-main" data-tour="act">{main}</div>}
+    {children}
+  </Page>
 }
 
 /** The live camera, held over a paper or a packet. It takes the picture by itself once `want` rests in the frame. */

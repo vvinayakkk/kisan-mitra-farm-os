@@ -1,5 +1,5 @@
 import { addDays, gap } from '../../lib/format'
-import type { PricePoint, Quote } from '../../lib/types'
+import type { PricePoint, Quote, Ticker } from '../../lib/types'
 
 export interface Load { qty: number; perKm: number; trips: number; back: boolean; cut: number; extra: number }
 
@@ -70,3 +70,6 @@ export function moves(lines: PricePoint[][], days: number) {
     return prices.map((price) => ({ price, move: 100 * (price / prices[0] - 1) }))
   }) }
 }
+
+export const weekOf = (row: Ticker) => row.near?.week ?? row.week
+export const priceOf = (row: Ticker) => row.near?.modal ?? row.price

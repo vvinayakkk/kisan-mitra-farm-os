@@ -9,7 +9,7 @@ import { cropArt } from '../../lib/art'
 import { addDays, dayText, short, todayIso } from '../../lib/format'
 import type { GrowingCrop, Json } from '../../lib/types'
 import { fmt, useApp } from '../../state'
-import { Road } from './Road'
+import { Stages } from './Stages'
 import { useUndo } from './lib'
 
 export function MyCrops({ open, setOpen, onAdd }: { open: string; setOpen: (id: string) => void; onAdd: () => void }) {
@@ -52,7 +52,7 @@ function CropCard({ crop, offer }: { crop: GrowingCrop; offer: ReturnType<typeof
   const left = Math.max(0, crop.days - crop.age)
   return <article className="card cr-card">
     <div className="row between cr-card-top"><div><b>{cropName(crop.crop)}</b><small>{fmt(t.acres, { n: crop.acres })} · {fmt(t.sownOn, { day: dayText(crop.sown, language) })}</small></div><div className="cr-left"><b>{left}</b><small>{t.cr_daysLeft}</small></div></div>
-    <Road stages={crop.stages} day={crop.age} crop={crop.crop} offer={offer} />
+    <Stages stages={crop.stages} day={crop.age} sown={crop.sown} />
     <div className="cr-money"><button type="button" onClick={() => go('money')}><small>{t.expense}</small><b>{short(sum('expense'))}</b></button><button type="button" onClick={() => go('money')}><small>{t.income}</small><b>{short(sum('income'))}</b></button><button type="button" onClick={() => go('calendar')}><small>{t.harvest}</small><b>{dayText(crop.harvest, language)}</b></button></div>
     <div className="cr-acts">
       <button type="button" onClick={() => go('price', { crop: crop.crop })}><BadgeIndianRupee size={20} />{t.price}</button>

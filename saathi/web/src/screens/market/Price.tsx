@@ -1,4 +1,4 @@
-import { Bell, ChartLine, ChevronRight, Scale, Share2, ShieldCheck, Trophy, Truck } from 'lucide-react'
+import { Bell, ChartLine, ChevronRight, Scale, Share2, ShieldCheck, Truck } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Glyph } from '../../components/Glyph'
 import { Tabs } from '../../components/Kit'
@@ -11,13 +11,11 @@ import type { Json, PricePoint, Quote } from '../../lib/types'
 import { fmt, useApp } from '../../state'
 import { useAlert } from './AlertSheet'
 import { HoldTab } from './HoldTab'
-import { RaceTab } from './RaceTab'
 import { ScrubChart } from './ScrubChart'
 import { SellTab } from './SellTab'
-import { YearWheel } from './YearWheel'
 
 const RANGES = { m1: 31, m3: 92, m6: 183, y1: 366 }
-const VIEWS = ['price', 'sell', 'wait', 'compare'] as const
+const VIEWS = ['price', 'sell', 'wait'] as const
 type View = (typeof VIEWS)[number]
 const known = (view?: string) => VIEWS.find((name) => name === view) ?? 'price'
 
@@ -58,10 +56,9 @@ export function Price() {
     {alert.view}
     {!data || !main ? error ? <Empty art={cropArt(crop)} text={t.noPrice}><button className="btn soft" onClick={() => go('market')}>{t.marketTitle}</button></Empty> : <Loading rows={6} /> : <>
       <div className="price-top"><Glyph of={cropArt(crop)} size={60} /><div className="grow"><small>{mandi(main.name)}{main.district ? `, ${main.district}` : ''}</small><b className="big">{rupee(main.modal)}</b><span className="row wrap" style={{ gap: 8 }}><Change value={main.week} /><small>{t.thisWeek} · {dayText(main.day, language)}{main.odd ? ` · ${t.oddPrice}` : ''}</small></span></div></div>
-      <div className="mk-tabs"><Tabs label={cropName(crop)} value={view} onChange={setView} options={[['price', t.mk_prices, ChartLine], ['sell', t.mk_where, Truck], ['wait', t.mk_wait, Scale], ['compare', t.mk_compare, Trophy]]} /></div>
+      <div className="mk-tabs"><Tabs label={cropName(crop)} value={view} onChange={setView} options={[['price', t.mk_prices, ChartLine], ['sell', t.mk_where, Truck], ['wait', t.mk_wait, Scale]]} /></div>
       {view === 'sell' && <SellTab crop={crop} fallback={base?.options ?? []} market={market} onMarket={setMarket} />}
       {view === 'wait' && <HoldTab data={{ ...base }} price={main.modal} history={base?.history ?? []} onAlert={(target) => alert.open({ crop, now: main.modal, target })} />}
-      {view === 'compare' && <RaceTab crop={crop} />}
       {view === 'price' && <>
         <div className="mk-cols"><div className="card chart-card">
           {history.length > 2 ? <ScrubChart key={`${range}${data.line}`} data={history} all={all} msp={data.msp?.price} /> : <p className="soft-line">{t.shortHistory}</p>}
@@ -72,10 +69,9 @@ export function Price() {
           <button type="button" onClick={() => setView('wait')}><span className="glyph-sm"><Scale size={18} /></span><span className="grow"><b>{t[`advice_${data.advice}` as 'advice_sell']}</b><small>{t.adviceNote}</small></span><ChevronRight size={18} /></button>
           {alerts.map((row) => <button key={row.id} type="button" onClick={() => go('alerts')}><span className="glyph-sm"><Bell size={18} /></span><span className="grow"><b>{row.direction === 'above' ? t.goesAbove : t.goesBelow} {rupee(row.price)}</b><small>{t.yourAlerts}</small></span><ChevronRight size={18} /></button>)}
         </div></div>
-        <div className="mk-cols even"><Section title={t.mk_year}><YearWheel history={base?.history ?? []} info={info} /></Section>
-          <div className="section"><Trust data={data} main={main} quotes={quotes ?? []} />
+        <div className="section"><Trust data={data} main={main} quotes={quotes ?? []} />
             {data.varieties?.length > 0 && <Section title={t.varieties}>{data.varieties.slice(0, 8).map((row: Json, i: number) => <div key={i} className="mandi"><span className="grow"><b>{tr(row.variety)}</b><small>{row.grade}</small></span><span className="mandi-price"><b>{rupee(row.modal)}</b></span></div>)}</Section>}
-            {info?.msp && <Source name={`${t.msp} ${info.msp.season}`} url={info.msp.url ?? 'https://www.pib.gov.in/'} />}</div></div>
+            {info?.msp && <Source name={`${t.msp} ${info.msp.season}`} url={info.msp.url ?? 'https://www.pib.gov.in/'} />}</div>
       </>}
     </>}
   </Page>

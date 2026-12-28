@@ -8,7 +8,7 @@ import { cropArt } from '../../lib/art'
 import { rupee } from '../../lib/format'
 import type { Ticker } from '../../lib/types'
 import { fmt, useApp } from '../../state'
-import { priceOf, weekOf } from './River'
+import { priceOf, weekOf } from './sums'
 
 const Sacks = ({ count }: { count: number }) => <svg viewBox="0 0 132 26" className="mk-sacks" aria-hidden>{Array.from({ length: Math.min(10, count) }, (_, i) => <path key={i} d={`M${i * 13 + 4} 6c-3 4-4 9-3 15 0 2 1 3 3 3h5c2 0 3-1 3-3 1-6 0-11-3-15m-5 0 1-3h3l1 3z`} fill="#efe6cf" stroke="#94690b" strokeWidth="1.1" />)}</svg>
 

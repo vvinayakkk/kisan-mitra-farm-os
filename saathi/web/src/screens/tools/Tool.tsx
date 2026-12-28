@@ -1,5 +1,5 @@
-import { ArrowRight, Bookmark, Heart, LayoutGrid, RotateCcw, Share2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, Bookmark, LayoutGrid, RotateCcw, Share2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { CropSelect } from '../../components/Kit'
 import { Chips, ReadAloud, Source } from '../../components/Ui'
 import { api } from '../../lib/api'
@@ -9,7 +9,6 @@ import type { Json } from '../../lib/types'
 import { fmt, useApp } from '../../state'
 import { usePrices } from '../crops/lib'
 import type { Input, Setting, Tool, Values } from './defs'
-import { Picture, roundOf } from './pictures'
 
 const answers = new Map<string, Json>()
 
@@ -30,14 +29,13 @@ function useServer(name: string, input: Json | null) {
   return { data, failed }
 }
 
-export function ToolBench({ tool, start, liked, onLike, onSave, onAll }: { tool: Tool; start?: { values: Values; crop?: string }; liked: boolean; onLike: () => void; onSave: (row: Json) => void; onAll: () => void }) {
+export function ToolBench({ tool, start, onSave, onAll }: { tool: Tool; start?: { values: Values; crop?: string }; onSave: (row: Json) => void; onAll: () => void }) {
   const { t, home, crops, go, toast, place, cropName } = useApp()
   const { board, priceOf } = usePrices()
   const [crop, setCrop] = useState(start?.crop ?? place.crop ?? home?.crops[0]?.crop ?? home?.profile.crops?.[0] ?? 'wheat')
   const [mine, setMine] = useState<Values>(start?.values ?? {})
-  const points = home?.fields[0]?.points ?? []
   const info = tool.crop ? crops.find((item) => item.id === crop) : undefined
-  const setting: Setting = { t, info, price: tool.crop ? priceOf(crop) : null, mandi: tool.crop ? board?.rows.find((row) => row.crop === crop)?.near?.modal ?? null : null, acres: home?.profile.land_acres || 1, round: useMemo(() => roundOf(points), [points]), server: null }
+  const setting: Setting = { t, info, price: tool.crop ? priceOf(crop) : null, mandi: tool.crop ? board?.rows.find((row) => row.crop === crop)?.near?.modal ?? null : null, acres: home?.profile.land_acres || 1, server: null }
   const values = Object.fromEntries(tool.inputs.map((input) => [input.key, mine[input.key] ?? input.start(setting)]))
   const { data, failed } = useServer(tool.id, tool.ask?.(values, crop) ?? null)
   const answer = tool.work(values, { ...setting, server: tool.id === 'loan_cost' ? null : data })
@@ -52,10 +50,9 @@ export function ToolBench({ tool, start, liked, onLike, onSave, onAll }: { tool:
   const priced = tool.crop && (tool.id === 'breakeven' || tool.inputs.some((input) => input.label === 'pricePerQuintal'))
   const source = data?.source ?? (['transport', 'storage'].includes(tool.id) ? undefined : info?.source)
   return <div className="tl-tool">
-    <div className="tl-bar"><button type="button" className="btn soft sm" onClick={onAll}><LayoutGrid size={17} />{t.tl_all}</button><span className="grow" /><ReadAloud text={`${spoken}. ${answer.means}`} /><button type="button" className={`icon-btn soft ${liked ? 'tl-liked' : ''}`} aria-pressed={liked} aria-label={t.tl_like} onClick={onLike}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button></div>
+    <div className="tl-bar"><button type="button" className="btn soft sm" onClick={onAll}><LayoutGrid size={17} />{t.tl_all}</button><span className="grow" /><ReadAloud text={`${spoken}. ${answer.means}`} /></div>
     <div className={`tl-sides ${tool.id === 'units' ? 'flip' : ''}`}>
       <section className={`card tl-board ${answer.tone ?? ''} ${answer.empty ? 'empty' : ''}`}>
-        <Picture id={tool.id} values={answer.pic} points={points} />
         <div className="tl-answer" role="status"><small>{answer.label}</small><b>{failed && tool.id !== 'loan_cost' ? '—' : main}</b></div>
         <p>{failed && tool.id !== 'loan_cost' ? t.tl_needsNet : answer.means}</p>
         {answer.lines.length > 0 && <dl className={answer.lines.length > 6 ? 'many' : ''}>{answer.lines.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}

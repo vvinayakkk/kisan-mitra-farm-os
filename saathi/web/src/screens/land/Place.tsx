@@ -1,4 +1,4 @@
-import { ArrowLeft, Bug, Camera, Check, CloudSun, Droplets, Flower2, Leaf, MapPin, Milk, NotebookPen, ShieldAlert, Shovel, Sprout, Trash2, Waves, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Bug, Camera, Check, CloudSun, Droplets, Flower2, Leaf, MapPin, NotebookPen, ShieldAlert, Shovel, Trash2, Waves, X, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { addDays, dayText, todayIso } from '../../lib/format'
 import { haptic } from '../../lib/haptics'
@@ -48,7 +48,7 @@ export function Place({ land }: Panel) {
           {['sick', 'pest'].includes(mark.kind) && <Act icon={Camera} text={t.takePhoto} run={() => go('doctor', { view: 'camera' })} />}
           {mark.kind === 'dry' && <Act icon={Droplets} text={t.ld_waterHere} run={() => { scene.current?.pour(spot); close() }} />}
           <Act icon={Trash2} text={t.remove} danger run={() => land.act(async () => { await land.dropMark(mark.key); close() })} /></>}
-        {thing && <><Act icon={MapPin} text={t.ld_details} run={() => { land.setMode('plan'); close() }} /><Act icon={Trash2} text={t.remove} danger run={() => land.act(async () => { await land.dropPlaced(thing.key); close() })} /></>}
+        {thing && <><Act icon={Trash2} text={t.remove} danger run={() => land.act(async () => { await land.dropPlaced(thing.key); close() })} /></>}
         {name === 'spot' && <>
           {land.placing && <Act icon={MapPin} text={fmt(t.ld_putHere, { item: label(`ld_item_${land.placing}`) })} run={() => land.act(async () => { await land.savePlaced({ field: field.id, kind: land.placing!, lat: spot.lat, lon: spot.lon }); haptic.success(); land.setPlacing(null); close() })} />}
           {spot.inside && <Act icon={MapPin} text={t.ld_markHere} run={() => setMarking(true)} />}
@@ -56,13 +56,7 @@ export function Place({ land }: Panel) {
           {spot.inside && <Act icon={Droplets} text={t.ld_waterHere} run={() => { scene.current?.pour(spot); land.act(() => land.note(t.ld_wateredSpot)); close() }} />}
           <Act icon={Camera} text={t.ld_photoHere} run={() => go('doctor', { view: 'camera' })} />
         </>}
-        {name === 'tractor' && <Act icon={Sprout} text={t.ld_giveWork} run={() => { land.setMode('work'); close() }} />}
-        {name === 'well' && <><Act icon={Droplets} text={t.ld_startWater} run={() => { land.setMode('water'); scene.current?.pour(); close() }} /><Act icon={CloudSun} text={t.weather} run={() => go('weather')} /></>}
-        {name === 'house' && <><Act icon={NotebookPen} text={t.diary} run={() => go('diary')} /><Act icon={Check} text={t.moneyTitle} run={() => go('money')} /><Act icon={Leaf} text={t.calendar} run={() => go('calendar')} /></>}
-        {name === 'cow' && <><Act icon={Milk} text={t.ld_milk} run={() => go('tools', { view: 'milk' })} /><Act icon={NotebookPen} text={t.ld_cowNote} run={() => land.act(() => land.note(t.ld_cowFed))} /></>}
-        {name === 'hay' && <><Act icon={Leaf} text={t.ld_compost} run={() => { land.setMode('plan'); land.setPlacing('compost'); close() }} /><Act icon={Check} text={t.ld_sellStraw} run={() => go('exchange')} /></>}
-        {name === 'tree' && <><Act icon={Sprout} text={t.ld_moreTrees} run={() => { land.setMode('plan'); land.setPlacing('tree'); close() }} /><Act icon={Shovel} text={t.ld_shade} run={() => { land.setMode('weather'); close() }} /></>}
-        {name === 'scarecrow' && <><Act icon={Bug} text={t.ld_birds} run={() => scene.current?.scare()} /><Act icon={MapPin} text={t.ld_markBirds} run={() => save('pest')} /></>}
+        {name === 'well' && <Act icon={Droplets} text={t.ld_startWater} run={() => { land.setMode('water'); scene.current?.pour(); close() }} />}
       </div>}
       {name === 'spot' && field.soil && spot.inside && !marking && <small className="muted">{tr(field.soil.texture.replaceAll('_', ' '))} · pH {field.soil.ph}</small>}
     </div>

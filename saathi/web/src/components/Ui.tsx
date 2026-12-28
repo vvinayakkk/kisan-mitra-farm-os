@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, House, Search, ShieldCheck, Volume2 } from 'lucide-react'
+import { ArrowLeft, CircleHelp, ExternalLink, House, Search, ShieldCheck, Volume2 } from 'lucide-react'
 import { Glyph } from './Glyph'
 import { useState, type ReactNode } from 'react'
 import { api } from '../lib/api'
@@ -6,20 +6,23 @@ import { dayText } from '../lib/format'
 import { openLink } from '../lib/native'
 import { SpeechPlayer } from '../lib/player'
 import { fmt, useApp } from '../state'
+import { Inside } from './FeatureHub'
 import { Sheet } from './Sheet'
 
 export function Page({ title, eyebrow, children, action, className = '' }: { title: string; eyebrow?: string; children: ReactNode; action?: ReactNode; className?: string }) {
-  const { back, go, t } = useApp()
+  const { back, go, t, place, setTouring } = useApp()
   return (
     <main className={`page farm-page ${className}`}>
       <header className="topbar">
         <button className="icon-btn" onClick={back} aria-label={t.back}><ArrowLeft size={22} /></button>
         <span className="grow" />
+        <button className="icon-btn" onClick={() => setTouring(true)} aria-label={t.explainPage}><CircleHelp size={20} /></button>
         <button className="icon-btn" onClick={() => go('home')} aria-label={t.tabHome}><House size={19} /></button>
       </header>
       <div className="page-head" data-tour="page">{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 className="display">{title}</h1></div>
       {action && <div className="page-action">{action}</div>}
       {children}
+      {!(place.route === 'crops' && place.crop) && <Inside page={place.route} />}
     </main>
   )
 }
@@ -69,10 +72,12 @@ export function Source({ name, url, asOf, proof }: { name: string; url: string; 
 }
 
 const reader = new SpeechPlayer()
-export async function speakOnce(text: string, language: string) {
+export const hush = () => reader.reset()
+/** Says the words, or a clip of them that is already on its way. False when nothing could be heard. */
+export async function speakOnce(text: string, language: string, clip?: Promise<string>): Promise<boolean> {
   reader.reset()
   reader.unlock()
-  await api.speak(text.slice(0, 480), language).then((url) => reader.playUrl(url)).catch(() => undefined)
+  return (clip ?? api.speak(text.slice(0, 480), language)).then((url) => reader.playUrl(url)).then(() => true, () => false)
 }
 
 export function ReadAloud({ text }: { text: string }) {
