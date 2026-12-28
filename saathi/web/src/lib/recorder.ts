@@ -1,9 +1,11 @@
+import { CutIn, loudness, relay, wav } from './cutin'
+import type { SpeechPlayer } from './player'
+
 export type RecorderEnd = 'speech' | 'silence' | 'cancel' | 'limit'
 
 export interface RecorderOptions {
   onLevel?: (level: number) => void
   onSpeechStart?: () => void
-  onAudio?: (chunk: ArrayBuffer) => void
   silenceMs?: number
   noSpeechMs?: number
   maxMs?: number
@@ -22,9 +24,12 @@ export class VoiceRecorder {
   private context: AudioContext | null = null
   private analyser: AnalyserNode | null = null
   private source: MediaStreamAudioSourceNode | null = null
-  private audioModule: Promise<void> | null = null
   private finish: ((end: RecorderEnd) => void) | null = null
   private opening: Promise<void> | null = null
+  private ear: Promise<AudioContext> | null = null
+  private heard: ((sound: Int16Array<ArrayBuffer>) => void) | null = null
+  /** Kept for the whole talk, since it learns how much of Mitra this phone hears back. */
+  private detector = new CutIn()
   private generation = 0
   private microphoneGeneration = 0
 
@@ -69,35 +74,56 @@ export class VoiceRecorder {
     recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data)
     let finish!: (end: RecorderEnd) => void
     const ended = new Promise<RecorderEnd>((resolve) => (finish = resolve))
-    const monitor = { node: null as AudioWorkletNode | null }
-    const audioContext = this.context
-    if (options.onAudio && audioContext?.audioWorklet && this.source) {
-      this.audioModule ??= audioContext.audioWorklet.addModule(`${import.meta.env.BASE_URL}realtime-audio.js`)
-      void this.audioModule.then(() => {
-        if (generation !== this.generation || this.finish !== finish || !this.source) return
-        const relay = new AudioWorkletNode(audioContext, 'relay-audio')
-        monitor.node = relay
-        relay.port.onmessage = event => options.onAudio?.(event.data)
-        this.source.connect(relay)
-        relay.connect(audioContext.destination)
-      }).catch(() => undefined)
-    }
     recorder.start(250)
     this.finish = finish
     recorder.onerror = () => finish('cancel')
     const stopped = new Promise<void>((resolve) => (recorder.onstop = () => { finish('cancel'); resolve() }))
     const { timer, spoke } = this.watch(options, finish)
     const end = await ended
-    if (monitor.node) {
-      this.source?.disconnect(monitor.node)
-      monitor.node.disconnect()
-    }
     window.clearInterval(timer)
     if (this.finish === finish) this.finish = null
     if (recorder.state !== 'inactive' && this.stream?.active) recorder.stop()
     if (end === 'cancel') return { blob: new Blob(), end, spoke: false }
     await stopped
     return { blob: new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' }), end, spoke: spoke() }
+  }
+
+  /**
+   * Keeps listening while Mitra talks. When the farmer cuts in, `onCut` is called at once and `onSaid` gets all the
+   * words, from just before the cut to the next pause. Gives back how to stop, which does nothing after a cut.
+   */
+  overhear(player: SpeechPlayer, onCut: () => void, onSaid: (blob: Blob) => void, onLevel: (level: number) => void): () => void {
+    const detector = this.detector.fresh()
+    let kept: Int16Array<ArrayBuffer>[] = []
+    let cut = false
+    let still = 0
+    const done = (end: RecorderEnd) => {
+      if (this.heard === hear) this.heard = null
+      if (this.finish === done) this.finish = null
+      if (end !== 'cancel') onSaid(wav(kept))
+    }
+    const hear = (sound: Int16Array<ArrayBuffer>) => {
+      if (cut) {
+        const mic = loudness(sound)
+        kept.push(sound)
+        onLevel(Math.min(1, mic * 12))
+        still = mic > 0.012 ? 0 : still + 1
+        if (still > 14 || kept.length > 480) done('speech')
+        return
+      }
+      const out = player.loudness()
+      if (out === null) return
+      const { cue, words } = detector.hear(sound, out)
+      if (cue === 'duck' || cue === 'release') player.duck(cue === 'duck')
+      if (cue !== 'cut') return
+      cut = true
+      kept = words
+      onCut()
+      this.finish = done
+    }
+    this.heard = hear
+    void this.open().then(() => { if (this.stream) this.ear ??= relay(this.stream, (sound) => this.heard?.(sound)) }).catch(() => undefined)
+    return () => { if (!cut) { player.duck(false); done('cancel') } }
   }
 
   stop(end: RecorderEnd = 'speech'): void {
@@ -112,11 +138,12 @@ export class VoiceRecorder {
     this.opening = null
     this.stream?.getTracks().forEach((track) => track.stop())
     void this.context?.close()
+    void this.ear?.then((ear) => ear.close()).catch(() => undefined)
+    this.ear = this.heard = null
     this.stream = null
     this.context = null
     this.analyser = null
     this.source = null
-    this.audioModule = null
   }
 
   private watch(options: RecorderOptions, finish: (end: RecorderEnd) => void) {

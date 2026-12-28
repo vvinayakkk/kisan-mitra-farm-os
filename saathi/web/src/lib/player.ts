@@ -1,3 +1,4 @@
+import { loudness } from './cutin'
 import { read } from './storage'
 
 /** Slower speech when the farmer asked for it, kept on this phone. */
@@ -13,6 +14,8 @@ function decodeBase64(data: string): ArrayBuffer {
 
 export class SpeechPlayer {
   private context: AudioContext | null = null
+  private volume: GainNode | null = null
+  private meter: AnalyserNode | null = null
   private segments = new Map<number, Segment>()
   private texts = new Map<number, string>()
   private next = 0
@@ -26,8 +29,27 @@ export class SpeechPlayer {
   language = 'en-IN'
 
   unlock(): void {
-    this.context ??= new AudioContext()
+    if (!this.context) {
+      this.context = new AudioContext()
+      this.volume = this.context.createGain()
+      this.meter = this.context.createAnalyser()
+      this.volume.connect(this.meter).connect(this.context.destination)
+    }
     if (this.context.state === 'suspended') void this.context.resume()
+  }
+
+  /** How loud Mitra is now; null when the phone's own voice speaks, which cannot be measured. */
+  loudness(): number | null {
+    if (globalThis.speechSynthesis?.speaking) return null
+    if (!this.meter) return 0
+    const wave = new Float32Array(this.meter.fftSize)
+    this.meter.getFloatTimeDomainData(wave)
+    return loudness(wave)
+  }
+
+  /** Softer while the farmer may be cutting in. */
+  duck(on: boolean): void {
+    this.volume?.gain.setTargetAtTime(on ? 0.2 : 1, this.context!.currentTime, 0.02)
   }
 
   get busy(): boolean {
@@ -50,6 +72,7 @@ export class SpeechPlayer {
 
   reset(): void {
     this.generation += 1
+    this.duck(false)
     this.sources.forEach((source) => source.stop())
     this.sources.clear()
     globalThis.speechSynthesis?.cancel()
@@ -121,7 +144,7 @@ export class SpeechPlayer {
       const source = this.context!.createBufferSource()
       source.buffer = buffer
       source.playbackRate.value = rate()
-      source.connect(this.context!.destination)
+      source.connect(this.volume!)
       source.onended = () => {
         this.sources.delete(source)
         resolve()

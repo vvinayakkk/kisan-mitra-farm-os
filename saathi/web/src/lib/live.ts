@@ -1,4 +1,5 @@
 import { api } from './api'
+import { CutIn, loudness, relay } from './cutin'
 import { read } from './storage'
 
 /** What the call does with what it hears. */
@@ -28,16 +29,6 @@ interface Message {
 }
 
 const [IN, OUT, WAIT, REST, LOOK, SILENT] = [16000, 24000, 6000, 300000, 1000, 150000]
-const RELAY = `registerProcessor('relay', class extends AudioWorkletProcessor {
-  constructor() { super(); this.kept = new Int16Array(960); this.at = 0 }
-  process([input]) {
-    for (const v of input[0] ?? []) {
-      this.kept[this.at++] = Math.max(-1, Math.min(1, v)) * 32767
-      if (this.at === this.kept.length) { this.port.postMessage(this.kept.slice().buffer); this.at = 0 }
-    }
-    return true
-  }
-})`
 /** After a refusal the ordinary call is used for a while, so nobody waits for nothing. */
 let restUntil = 0
 
@@ -61,6 +52,7 @@ export class Live {
   private ear: AudioContext | null = null
   private mouth: AudioContext | null = null
   private meter: AnalyserNode | null = null
+  private volume: GainNode | null = null
   private playing = new Set<AudioBufferSourceNode>()
   private until = 0
   private timers: number[] = []
@@ -139,35 +131,44 @@ export class Live {
     const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
     this.mic = mic
     if (this.shut) return this.close()
-    this.ear = new AudioContext({ sampleRate: IN })
-    const code = URL.createObjectURL(new Blob([RELAY], { type: 'text/javascript' }))
-    await this.ear.audioWorklet.addModule(code).finally(() => URL.revokeObjectURL(code))
-    if (this.shut) return
-    const relay = new AudioWorkletNode(this.ear, 'relay')
-    relay.port.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
+    const detector = new CutIn()
+    const ear = await relay(mic, (sound) => {
       if (this.muted || document.hidden) return
-      const sound = new Int16Array(data)
-      let sum = 0
-      for (const v of sound) sum += v * v
-      this.loud = Math.min(1, Math.sqrt(sum / sound.length) / 2700)
-      this.send({ audio: { data: pack(new Uint8Array(data)), mimeType: `audio/pcm;rate=${IN}` } })
-    }
-    this.ear.createMediaStreamSource(mic).connect(relay)
-    relay.connect(this.ear.destination)
-    void this.ear.resume()
+      this.loud = Math.min(1, loudness(sound) * 12)
+      const send = (piece: Int16Array<ArrayBuffer>) => this.send({ audio: { data: pack(new Uint8Array(piece.buffer)), mimeType: `audio/pcm;rate=${IN}` } })
+      if (!this.speaking) return send(sound)
+      // Google takes its own voice coming back for the farmer and stops itself, so it gets silence until the phone is sure.
+      const { cue, words } = detector.hear(sound, this.out())
+      if (cue !== 'cut') {
+        if (cue) this.duck(cue === 'duck')
+        return send(new Int16Array(sound.length))
+      }
+      this.hush()
+      this.hooks.turned()
+      words.forEach(send)
+    })
+    this.ear = ear
+    if (this.shut) void ear.close()
   }
+
+  private out(): number {
+    if (!this.meter) return 0
+    const wave = new Float32Array(this.meter.fftSize)
+    this.meter.getFloatTimeDomainData(wave)
+    return loudness(wave)
+  }
+  private duck(on: boolean): void { if (this.volume) this.volume.gain.setTargetAtTime(on ? 0.2 : 1, this.mouth!.currentTime, 0.02) }
 
   private run(): void {
     this.opened = true
     this.mouth = new AudioContext({ sampleRate: OUT })
     this.meter = this.mouth.createAnalyser()
-    this.meter.connect(this.mouth.destination)
+    this.volume = this.mouth.createGain()
+    this.volume.connect(this.meter).connect(this.mouth.destination)
     void this.mouth.resume()
-    const wave = new Float32Array(this.meter.fftSize)
     this.timers.push(window.setInterval(() => {
       if (this.speaking) {
-        this.meter!.getFloatTimeDomainData(wave)
-        this.hooks.level(Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) * 6))
+        this.hooks.level(Math.min(1, this.out() * 6))
         if (this.complete && !this.playing.size) this.rest()
       } else {
         this.hooks.level(this.muted ? 0 : this.loud)
@@ -219,7 +220,7 @@ export class Live {
     buffer.copyToChannel(sound, 0)
     const source = this.mouth.createBufferSource()
     source.buffer = buffer
-    source.connect(this.meter!)
+    source.connect(this.volume!)
     this.until = Math.max(this.until, this.mouth.currentTime + 0.04)
     source.start(this.until)
     this.until += buffer.duration
@@ -240,6 +241,7 @@ export class Live {
     this.until = 0
     this.complete = true
     this.unwanted = this.making
+    this.duck(false)
     this.rest()
   }
 
