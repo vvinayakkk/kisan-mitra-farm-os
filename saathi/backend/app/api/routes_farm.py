@@ -206,7 +206,7 @@ async def keep(
     kind: str = Path(pattern=r"^[a-z_]{2,20}$"),
     key: str = Path(pattern=r"^[\w-]{1,60}$"),
 ) -> dict[str, bool]:
-    if len(json.dumps(body.value)) > 8000:
+    if len(json.dumps(body.value)) > 24000:
         raise HTTPException(413, "Too much to keep")
     rows = await c.store.find("kept", user_id=user["id"], limit=500)
     if sum(row["kind"] == kind and row["key"] != key for row in rows) >= KEPT_LIMIT:

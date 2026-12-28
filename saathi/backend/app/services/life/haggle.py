@@ -18,18 +18,28 @@ LINES = {
 }
 
 
-def start(crop: str, fair: float, market: str, day: str, qty: float = 20) -> Doc:
+# Where each trader starts and ends as a share of the real price, his patience, and how fast he gives in.
+TRADERS = {
+    "kind": (0.84, 0.9, 1.0, 1.08, 80, 1.15),
+    "sharp": (0.76, 0.83, 0.98, 1.05, 66, 0.95),
+    "tough": (0.68, 0.75, 0.95, 1.02, 52, 0.8),
+}
+
+
+def start(crop: str, fair: float, market: str, day: str, qty: float = 20, who: str = "sharp") -> Doc:
+    low, high, least, most, mood, _ = TRADERS.get(who, TRADERS["sharp"])
     dice = random.Random(new_id("hag"))
     return {
         "crop": crop,
+        "who": who if who in TRADERS else "sharp",
         "qty": qty,
         "fair": round(fair),
         "market": market,
         "day": day,
-        "top": _ten(fair * dice.uniform(0.98, 1.07)),
-        "offer": _ten(fair * dice.uniform(0.78, 0.86)),
+        "top": _ten(fair * dice.uniform(least, most)),
+        "offer": _ten(fair * dice.uniform(low, high)),
         "first": 0,
-        "mood": 70,
+        "mood": mood,
         "round": 0,
         "used": [],
         "log": [],
@@ -61,7 +71,9 @@ def answer(state: Doc, asked: float | None, reason: str = "none", accept: bool =
         return _close(game, "walk", 0)
     pull = 0.24 + (REASONS[reason] if fresh else 0) + game["mood"] / 600 - (0.2 if far else 0)
     goal = min(asked, game["top"])
-    offer = _ten(game["offer"] + max(0, goal - game["offer"]) * max(0.05, pull))
+    offer = _ten(
+        game["offer"] + max(0, goal - game["offer"]) * max(0.05, pull) * TRADERS[game.get("who") or "sharp"][5]
+    )
     if asked <= game["top"] and asked - offer <= game["fair"] * 0.015:
         return _close(game, "deal", asked)
     game["move"] = (

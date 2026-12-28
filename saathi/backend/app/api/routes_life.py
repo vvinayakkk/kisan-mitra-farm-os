@@ -1,19 +1,18 @@
 """Pages built on the farmer's own facts, from crop loss claims to the season story."""
 
 import base64
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
-from app.agent import life, tools
+from app.agent import eyes, life, tools
 from app.api.deps import ContainerDep, UserDep, VoiceUserDep
 from app.core.clock import today
-from app.core.ids import new_id
 from app.providers.errors import ProviderUnavailable
 from app.services import farm, push
-from app.services.doctor import _json
-from app.services.life import around, bills, family, keepsake, labels, losses, replay, satellite, trucks, voices
+from app.services.life import around, family, keepsake, losses, replay, satellite, trucks, voices
 from app.store import Doc
 from app.voice.languages import resolve
 
@@ -52,6 +51,7 @@ class Say(BaseModel):
     reason: Literal["quality", "other_mandi", "wait", "bulk", ""] = ""
     accept: bool = False
     fresh: bool = False
+    who: Literal["kind", "sharp", "tough", ""] = ""
 
 
 class NewTruck(BaseModel):
@@ -89,24 +89,11 @@ class Answers(BaseModel):
     answers: list[int] = Field(max_length=6)
 
 
-async def _read(c: ContainerDep, image: bytes, ask: str) -> Doc:
-    if not c.groq.configured:
+async def _seen(reader: Callable[[tools.Context, bytes], Awaitable[Doc]], ctx: tools.Context, image: UploadFile) -> Doc:
+    if not ctx.c.groq.configured:
         raise HTTPException(503, "AI key not set (GROQ_API_KEYS)")
-    url = f"data:image/jpeg;base64,{base64.b64encode(image).decode()}"
-    payload = {
-        "model": c.settings.vision_model,
-        "temperature": 0,
-        "max_completion_tokens": 900,
-        "reasoning_effort": "none",
-        "messages": [
-            {
-                "role": "user",
-                "content": [{"type": "text", "text": ask}, {"type": "image_url", "image_url": {"url": url}}],
-            }
-        ],
-    }
     try:
-        return _json(await c.groq.complete(payload)) or {}
+        return await reader(ctx, await _photo(image, MAX_IMAGE))
     except ProviderUnavailable as error:
         raise HTTPException(503, "Could not read the photo, please retry") from error
 
@@ -126,69 +113,17 @@ async def claims(user: UserDep, c: ContainerDep) -> Doc:
 
 @router.post("/bill/photo")
 async def bill_photo(user: VoiceUserDep, c: ContainerDep, image: Annotated[UploadFile, File()]) -> Doc:
-    language = resolve(user.get("language"))
-    read = await _read(c, await _photo(image, MAX_IMAGE), bills.READ.replace("{language}", language.name))
-    if not read.get("bill"):
-        return {"bill": False, "seen": str(read.get("seen") or "")[:300]}
-    return await _bill(user, c, read, str(read.get("seen") or "")[:300])
+    return await _seen(eyes.bill, await _context(c, user), image)
 
 
 @router.post("/bill")
 async def bill(body: Bill, user: UserDep, c: ContainerDep) -> Doc:
-    return await _bill(user, c, body.model_dump(), "", body.key)
-
-
-async def _bill(user: Doc, c: ContainerDep, raw: Doc, seen: str, key: str = "") -> Doc:
-    here = (user["lat"], user["lon"]) if user.get("lat") else None
-    found = bills.check(c.market, raw, here, user.get("state") or "")
-    ctx = tools.Context(c, user, {"crops": [], "fields": []}, resolve(user.get("language")).code)
-    saved = await keepsake.put(
-        c.store, user, "bills", key or new_id("bil")[-8:].replace("-", "x"), {**found, "seen": seen}
-    )
-    return {**saved, "bill": True, "say": life.bill_lines(ctx, found)}
+    return await eyes.checked(await _context(c, user), body.model_dump(), "", body.key)
 
 
 @router.post("/label/photo")
 async def label_photo(user: VoiceUserDep, c: ContainerDep, image: Annotated[UploadFile, File()]) -> Doc:
-    language = resolve(user.get("language"))
-    read = await _read(c, await _photo(image, MAX_IMAGE), labels.READ.replace("{language}", language.name))
-    if not read.get("label"):
-        return {"label": False, "seen": str(read.get("seen") or "")[:300]}
-    ctx = await _context(c, user)
-    grown = list(dict.fromkeys([*(row["crop"] for row in ctx.farm["crops"]), *(user.get("crops") or [])]))
-    keep = (
-        "kind",
-        "name",
-        "maker",
-        "active",
-        "batch",
-        "made",
-        "expiry",
-        "licence",
-        "triangle",
-        "crops",
-        "dose",
-        "dose_unit",
-        "dose_per",
-        "wait_days",
-        "seen",
-    )
-    clean = {key: read.get(key) for key in keep}
-    clean = {
-        key: value[:300]
-        if isinstance(value, str)
-        else [str(item)[:60] for item in value[:12]]
-        if isinstance(value, list)
-        else value
-        if isinstance(value, int | float)
-        else None
-        for key, value in clean.items()
-    }
-    found = labels.check({**clean, "photo": True}, grown)
-    saved = await keepsake.put(
-        c.store, user, "labels", new_id("lab")[-8:].replace("-", "x"), {**found, "day": today().isoformat()}
-    )
-    return {**saved, "label": True, "say": life.label_lines(ctx, found)}
+    return await _seen(eyes.label, await _context(c, user), image)
 
 
 @router.get("/haggle")
@@ -204,7 +139,9 @@ async def haggle(body: Say, user: UserDep, c: ContainerDep) -> Doc:
         if old and not old["done"]:
             await keepsake.put(c.store, user, "haggle", "now", {**old, "done": "walk"})
     try:
-        game, _ = await life.haggle_step(ctx, tools.crops.resolve(body.crop), body.price, body.reason, body.accept)
+        game, _ = await life.haggle_step(
+            ctx, tools.crops.resolve(body.crop), body.price, body.reason, body.accept, body.who
+        )
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     return {"game": game}
