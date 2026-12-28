@@ -34,11 +34,18 @@ export const TITLES: Partial<Record<Route, keyof Strings>> = {
   ...Object.fromEntries(Object.entries(INSIDE).map(([id, [, , title]]) => [id, title])),
 }
 
-/** The eight small icons, the same on Home and in the chat. */
+/** The eight small icons on Home. */
 export function FeatureHub() {
   const { t, go } = useApp()
   return <nav className="home-tools" aria-label={t.featureTitle} data-tour="tools">{FEATURES.map(([id, Icon, title]) =>
     <button type="button" key={id} onClick={() => go(id)}><span><Icon size={21} aria-hidden /></span>{t[title]}</button>)}</nav>
+}
+
+/** The same eight as chips, for the chat. */
+export function FeatureChips() {
+  const { t, go } = useApp()
+  return <section className="feature-hub" aria-label={t.featureTitle}><h2>{t.featureTitle}</h2>
+    <div className="feature-chips">{FEATURES.map(([id, Icon, title]) => <button type="button" key={id} onClick={() => go(id)}><span className="feature-icon"><Icon size={16} aria-hidden /></span>{t[title]}</button>)}</div></section>
 }
 
 /** The smaller helpers of a page, as plain rows at its end. */

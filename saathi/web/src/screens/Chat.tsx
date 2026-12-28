@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUp, AudioLines, Camera, CircleHelp, Copy, History, Mic,
 import { useEffect, useRef, useState } from 'react'
 import { Mark } from '../components/Brand'
 import { FarmCard } from '../components/Cards'
-import { FeatureHub } from '../components/FeatureHub'
+import { FeatureChips } from '../components/FeatureHub'
 import { MiniVoice } from '../components/Nav'
 import { OrbBadge } from '../components/Orb'
 import { speakOnce } from '../components/Ui'
@@ -37,7 +37,7 @@ export function Chat() {
         </div>
         <div className="chat-log" ref={log} aria-live="polite" aria-relevant="additions">
           {empty && phase === 'idle' && <div className="chat-start">
-            <FeatureHub />
+            <FeatureChips />
             <div className="eyebrow">{t.trySaying}</div>
             {[t.ask1, t.ask2, t.ask3, t.ask4].map((text) => <button key={text} className="chip" onClick={() => submit(text)}>{text}</button>)}
             {past.length > 0 && <button type="button" className="link" onClick={() => setOld(true)}><History size={16} />{t.oldTalks}</button>}
