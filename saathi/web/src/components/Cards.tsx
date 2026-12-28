@@ -1,4 +1,4 @@
-import { AlarmClock, BarChart3, Bell, BookOpen, Calculator, Camera, Check, CheckCheck, CloudSun, Download, Droplets, FileText, FlaskConical, Handshake, Landmark, Layers, Lightbulb, ListChecks, Map as MapIcon, MapPin, MessageCircle, Phone, PieChart, Repeat2, RotateCcw, Ruler, Scale, ScanSearch, ShieldCheck, ShoppingBasket, SprayCan, Sprout, Trash2, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlarmClock, BarChart3, Bell, BookOpen, Calculator, Camera, Check, CheckCheck, CloudSun, Download, Droplets, FileText, FlaskConical, Handshake, Landmark, Layers, Lightbulb, ListChecks, Map as MapIcon, MapPin, MessageCircle, Mic, Phone, PieChart, Repeat2, RotateCcw, Ruler, Scale, ScanSearch, ShieldCheck, ShoppingBasket, SprayCan, Sprout, Trash2, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { FEATURES } from './FeatureHub'
 import { Glyph } from './Glyph'
@@ -8,7 +8,7 @@ import type { StringKey } from '../lib/i18n'
 import { openLink } from '../lib/native'
 import type { Card, FormView, Json, Quote } from '../lib/types'
 import { useVoice } from '../lib/voice'
-import { fmt, useApp } from '../state'
+import { fmt, useApp, type Route } from '../state'
 import { Donut, PriceChart, Ring } from './Charts'
 import { Paper } from './Paper'
 import { Change, Source } from './Ui'
@@ -19,7 +19,7 @@ const ICONS: Record<string, LucideIcon> = {
   price: BarChart3, sell: Scale, alert: Bell, task: AlarmClock, done: CheckCheck, money: Wallet, diary: BookOpen, harvest: ShoppingBasket, ledger: PieChart, crop: Sprout, guide: BookOpen, grow: Lightbulb,
   dose: FlaskConical, weather: CloudSun, spray: SprayCan, water: Droplets, symptoms: ScanSearch, scan: ScanSearch, schemes: Landmark, form: FileText, contact: Phone, listing: Handshake, listings: Handshake,
   list: ListChecks, profile: UserRound, removed: Trash2, offers: Handshake, land: MapIcon, units: Ruler, profit: Scale, camera: Camera, file: Download,
-  swaps: Repeat2, loan: Calculator, whatsapp: MessageCircle, here: MapPin, trust: ShieldCheck, samples: Layers, visual: Lightbulb,
+  swaps: Repeat2, loan: Calculator, whatsapp: MessageCircle, here: MapPin, trust: ShieldCheck, samples: Layers, visual: Lightbulb, kept: CheckCheck,
 }
 const Kind = createContext('')
 
@@ -70,7 +70,7 @@ export function SwapChain({ row }: { row: Json }) {
 }
 
 const COLLECTION: Record<string, StringKey> = { crops: 'colCrops', tasks: 'colTasks', entries: 'colEntries', alerts: 'colAlerts', listings: 'colListings' }
-const PAGE: Record<string, StringKey> = { ...Object.fromEntries(FEATURES.map(([route, , title]) => [route, title])), price: 'marketTitle', chat: 'preferType', voice: 'voicePage' }
+const PAGE: Record<string, StringKey> = { ...Object.fromEntries(FEATURES.map(([route, , title]) => [route, title])), price: 'marketTitle', mark: 'landTitle', play: 'playTitle', chat: 'preferType', voice: 'voicePage' }
 const SURE: Record<string, number> = { official: 5, measured: 5, forecast: 4, estimate: 3, general: 3, people: 2 }
 
 export function Trust({ row, open }: { row: Json; open?: boolean }) {
@@ -171,6 +171,12 @@ function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
     </>
     case 'profile': return <><Head image={'person'} title={d.known.name ?? t.profile} note={[d.known.village, d.known.district, d.known.state].filter(Boolean).join(', ')} /><Details data={d} /></>
     case 'list': return <><Head image={'file'} title={[t[listTitle(d.what)], d.day && dayText(d.day, language)].filter(Boolean).join(' · ')} note={d.total ? fmt(t.found, { n: d.total }) : t.nothingSaved} /><Rows rows={d.rows} /></>
+    case 'kept': {
+      const name = { applications: tr(d.name), papers: tr(d.name), dues: d.who, budget: t[`cat_${d.category}` as 'cat_seed'], mk_stock: cropName(d.crop), alerts: cropName(d.crop) }[d.what as string] ?? ''
+      const note = { applications: t[`sc_st_${d.status}` as 'sc_st_applied'], papers: d.have ? t.sc_have : t.sc_need, dues: d.amount ? (d.way === 'get' ? t.mn_willGet : t.mn_mustGive) : t.mn_settled, budget: t.mn_limit, mk_stock: t.mk_stock, alerts: d.status === 'paused' ? t.al_paused : t.al_on }[d.what as string]
+      const side = { dues: d.amount ? rupee(d.amount) : '', budget: rupee(d.limit ?? 0), mk_stock: `${d.qty} ${tr('quintal')}`, alerts: rupee(d.price ?? 0) }[d.what as string]
+      return <Head image="done" title={name} note={note} side={side && <b className="fc-amount">{side}</b>} />
+    }
     case 'removed': return <><Head image={'done'} title={fmt(t.removedN, { n: d.total })} /><Rows rows={d.rows} /></>
     case 'offers': return <><Head image={'handshake'} title={d.rows.length ? t.offers : t.noOffers} /><Offers rows={d.rows} /></>
     case 'land': return <><Head image={'map'} title={d.name} note={d.place} /><LandScene data={d} /></>
@@ -186,7 +192,9 @@ function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
     case 'whatsapp': return <><Head image={'phone'} title={t.whatsappReady} note={t.whatsappNote} /><p className="bubble">{d.text}</p><button className="btn block whatsapp" onClick={() => void openLink(`https://wa.me/${d.phone}?text=${encodeURIComponent(d.text)}`)}><MessageCircle size={18} />{t.openWhatsapp}</button></>
     case 'here': return <>
       <Head image={'land'} title={[t[PAGE[d.screen] ?? 'tabHome'], d.crop && cropName(d.crop)].filter(Boolean).join(' · ')} />
-      {d.items.length > 0 && <ul className="ticks">{d.items.slice(0, 5).map((item: string) => <li key={item}><Check size={14} /><span>{item}</span></li>)}</ul>}
+      {d.been?.length > 0 && <><small>{t.hereFrom}</small><div className="here-path">{d.been.map((place: string) => { const [route, crop] = place.split(' '); return <button type="button" className="chip sm" key={place} onClick={() => go(route as Route, { crop })}>{[t[PAGE[route] ?? 'tabHome'], crop && cropName(crop)].filter(Boolean).join(' · ')}</button> })}</div></>}
+      {d.can?.length > 0 ? <><small>{t.hereCan}</small><ul className="ticks">{d.can.map((item: string) => <li key={item}><Mic size={14} /><span>{item}</span></li>)}</ul></>
+        : d.items.length > 0 && <ul className="ticks">{d.items.slice(0, 5).map((item: string) => <li key={item}><Check size={14} /><span>{item}</span></li>)}</ul>}
     </>
     case 'trust': return <>
       <Head image={'done'} title={t.trustTitle} />

@@ -2112,5 +2112,9 @@
 "ld_highGround": "High",
 "dr_tank_need_water": "Now write the water for 1 acre to see how many tanks you need",
 "cr_chosen": "You chose these. Set the sowing date.",
-"mn_partGot": "Part received"
+"mn_partGot": "Part received",
+"hereFrom": "You came from",
+"hereCan": "Tell me to do any of these",
+"sc_need": "Still to get",
+"al_on": "On"
 }
