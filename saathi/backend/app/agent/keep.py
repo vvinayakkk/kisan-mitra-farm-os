@@ -49,8 +49,7 @@ def _scheme(name: str) -> Doc:
 
 
 @tool(
-    '{scheme, status?: "ready"|"applied"|"checking"|"approved"|"paid"|"refused", number?} the farmer HAS applied for a scheme, or tells where '
-    "the application stands: mark it so on the schemes page"
+    '{scheme, status?: "ready"|"applied"|"checking"|"approved"|"paid"|"refused", number?} the farmer HAS applied for a scheme, or tells where it stands'
 )
 async def track_scheme(
     ctx: Context, scheme: Annotated[str, Field(min_length=2, max_length=80)],
@@ -64,7 +63,7 @@ async def track_scheme(
     return Result(card, fact=f"{plan['name']} is marked as {status} on the schemes page")
 
 
-@tool("{paper, have?: bool} tick a paper (Aadhaar, land record, bank passbook...) as found, or not yet found")
+@tool("{paper, have?: bool} tick a paper (Aadhaar, land record, passbook) as found or not")
 async def have_paper(
     ctx: Context, paper: Annotated[str, Field(min_length=2, max_length=80)], have: bool = True
 ) -> Result:
@@ -80,8 +79,7 @@ async def have_paper(
 
 
 @tool(
-    '{who, amount, way: "get"|"give", due?: YYYY-MM-DD, note?} udhaar, a due between people: get = they owe the farmer, give = the farmer '
-    "owes them. Money owed is this, never add_money"
+    '{who, amount, way: "get"|"give", due?: YYYY-MM-DD, note?} udhaar: get = they owe the farmer, give = the farmer owes'
 )
 async def add_due(
     ctx: Context, who: Annotated[str, Field(min_length=1, max_length=40)], amount: Money,
@@ -94,7 +92,7 @@ async def add_due(
     return Result(card, fact=f"Written in the dues: {told}")
 
 
-@tool("{who, amount?} a due was paid back: part of it with an amount, all of it without")
+@tool("{who, amount?} a due was paid back, in part with an amount")
 async def pay_due(ctx: Context, who: str, amount: MaybeNumber = None) -> Result:
     rows = [{**row, "name": row["who"]} for row in await _kept(ctx, "dues") if not row.get("done")]
     found = next(iter(pick(rows, who)), None)
@@ -110,17 +108,7 @@ async def pay_due(ctx: Context, who: str, amount: MaybeNumber = None) -> Result:
     return Result(card, fact=f"{rupees(paid)} paid in the due with {due['who']}, {rupees(left - paid)} is left")
 
 
-@tool(
-    '{category: "seed"|"fertiliser"|"pesticide"|"labour"|"diesel"|"machine"|"water"|"transport"|"other", limit} set the budget, the most to '
-    "spend in a year on one kind of cost; nothing was spent, so never add_money"
-)
-async def set_budget(ctx: Context, category: COSTS, limit: Money) -> Result:
-    shown = {"category": category, "limit": round(limit)}
-    card = await _keep(ctx, "budget", category, {"limit": round(limit)}, shown)
-    return Result(card, fact=f"The yearly {category} budget is {rupees(limit)} now")
-
-
-@tool("{crop, quantity: quintals} how much of a crop lies stored at home now, for the market page")
+@tool("{crop, quantity: quintals} how much of a crop is stored at home now")
 async def set_stock(ctx: Context, crop: Crop, quantity: Annotated[float, Field(ge=0, le=5000)]) -> Result:
     card = await _keep(ctx, "mk_stock", crop, {"qty": quantity}, {"crop": crop, "qty": quantity})
     return Result(card, fact=f"{quantity:g} quintal {crop} is noted as stored at home")
@@ -148,7 +136,7 @@ async def change_alert(ctx: Context, status: Literal["paused", "active"], crop: 
     return Result(card, fact=f"{len(rows)} price alert for {first['crop']} is {status} now")
 
 
-@tool("{first, second} compare two schemes side by side on the schemes page")
+@tool("{first, second} compare two schemes")
 async def compare_schemes(ctx: Context, first: str, second: str) -> Result:
     one, two = _scheme(first), _scheme(second)
     told = " Against: ".join(f"{row['name']}: {row['amount'] or row['benefit']}" for row in (one, two))

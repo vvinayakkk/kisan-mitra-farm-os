@@ -55,10 +55,10 @@ def test_scheme_is_marked_applied_and_taken_back():
 
 def test_undo_brings_back_the_older_value():
     ctx = Ctx()
-    run(keep.set_budget(ctx, "seed", 4000))
-    second = run(keep.set_budget(ctx, "seed", 6000))
+    run(keep.set_stock(ctx, "onion", 40))
+    second = run(keep.set_stock(ctx, "onion", 60))
     run(undo(ctx.c, second.card))
-    assert ctx.kept("budget") == [{"limit": 4000}]
+    assert ctx.kept("mk_stock") == [{"qty": 40}]
 
 
 def test_a_due_is_paid_in_parts_and_never_too_much():

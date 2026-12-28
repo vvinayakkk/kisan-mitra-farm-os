@@ -223,14 +223,6 @@ async def owner(c: Container, phone: str, name: str, others: list[Doc]) -> int:
         await seed.kept("labels", key, {**labels.check(label, grown), "day": (this - timedelta(days=int(key[-1]) * 6)).isoformat()})  # fmt: skip
     back = this - timedelta(days=74)
     await seed.kept("claims", "dmo1", {"crop": "ragi", "cause": "cloudburst", "at": f"{back.isoformat()}T17:40:00+05:30", "share": 35, "acres": 2, "photos": {}, "status": "sent", "note": ""})  # fmt: skip
-    if fields:
-        await seed.kept("walks", "dmo1", _walk(fields[0], this - timedelta(days=6)))
-    for lesson in ("onion_water", "onion_food", "tomato_water"):
-        await seed.kept("school", lesson, {"score": 2, "total": 2, "badge": True})
-    helped, helper = others[0], others[4]
-    link = {"status": "joined", "code": "", "until": this.isoformat(), "joined": this.isoformat(), "demo": True}
-    await seed.put("links", "lnk_1", {**link, "member_id": helper["id"], "name": "Eknath", "relation": "helper", "sees": ["work", "crops"], "farmer": user.get("name") or ""})  # fmt: skip
-    await Seeder(c, helped, demo=True).put("links", "lnk_1", {**link, "member_id": user["id"], "name": user.get("name") or "", "relation": "helper", "sees": ["work", "crops", "money", "land"], "farmer": helped["name"]})  # fmt: skip
     me = (user, 14)
     await pool(c, others[4], "onion", 3, [(others[4], 22), (others[1], 11), (others[3], 9), me])
     return seed.count
@@ -241,13 +233,6 @@ def _backup(rows: Doc) -> None:
     path = Path(os.environ["DEMO_BACKUP"])
     if not path.exists():
         path.write_text(json.dumps(rows, ensure_ascii=False, default=str))
-
-
-def _walk(field: Doc, day: date) -> Doc:
-    lat, lon = (sum(p[key] for p in field["points"]) / len(field["points"]) for key in ("lat", "lon"))
-    seen = (("good", "Onion rows look even", 3, -4), ("dry", "Soil is dry near the road side", -5, 3), ("pest", "Small thrips in the inner leaves", 1, 5), ("weed", "Grass along the drain", -3, -5))  # fmt: skip
-    pins = [{"id": f"dmo{i}", "kind": kind, "text": text, "lat": round(lat + a * 9e-5, 6), "lon": round(lon + b * 9e-5, 6), "at": f"{day.isoformat()}T07:{12 + i * 6}:00+05:30"} for i, (kind, text, a, b) in enumerate(seen)]  # fmt: skip
-    return {"began": f"{day.isoformat()}T07:10:00+05:30", "ended": f"{day.isoformat()}T07:38:00+05:30", "crop": "onion", "pins": pins, "track": [], "tasks": ["dmo", "dmo"]}  # fmt: skip
 
 
 async def remove(c: Container) -> int:

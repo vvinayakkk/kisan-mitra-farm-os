@@ -1,10 +1,7 @@
-from datetime import date
-
 import pytest
 
 from app.agent import life
 from app.agent.life import slip
-from app.services.life import haggle
 
 
 @pytest.mark.parametrize(
@@ -25,18 +22,11 @@ def test_words_without_a_crop_stay_as_they_were():
     assert slip("500 and 200", action) is action
 
 
-def test_each_trader_starts_at_his_own_price():
-    offers = [
-        haggle.start("onion", 2000, "Pune", date(2026, 12, 1), who=who)["offer"] for who in ("kind", "sharp", "tough")
-    ]
-    assert offers == sorted(offers, reverse=True) and len(set(offers)) == 3
-
-
 def test_every_page_names_real_tools():
     from app.agent import tools
 
     names = {name for text in life.PAGE_WORK.values() for name in tools.TOOLS if name in text}
-    assert {"check_bill", "field_health", "change_family", "lesson", "farm_radio"} <= names
+    assert {"check_bill", "field_health", "disease_near", "show_trucks"} <= names
 
 
 def test_the_words_on_a_page_button_press_that_button():
@@ -45,8 +35,6 @@ def test_the_words_on_a_page_button_press_that_button():
     from app.agent.turn import Turn
 
     button = {"id": "b1", "kind": "button", "label": "Protect my crop", "danger": False, "off": False}
-    ctx = SimpleNamespace(
-        said="protect my crop", page="near", screen="near", focus="", step=0, controls=[button], crop=""
-    )
+    ctx = SimpleNamespace(said="protect my crop", page="near", screen="near", step=0, controls=[button], crop="")
     found = Turn._quick(ctx, False)
     assert found.actions == [{"type": "use_screen", "steps": [{"id": "b1"}]}]

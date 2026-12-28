@@ -383,12 +383,11 @@ async def doctor_home(user: UserDep, c: ContainerDep) -> Doc:
 
 @router.get("/exchange")
 async def exchange_list(user: UserDep, c: ContainerDep, kind: str = "", q: str = "", radius: float = 0) -> Doc:
-    rows, chains, offers = await asyncio.gather(
+    rows, offers = await asyncio.gather(
         exchange.browse(c.store, c.market, user, kind=kind, query=q, radius=radius),
-        exchange.swaps(c.store, c.market, user),
         exchange.inbox(c.store, user),
     )
-    return {"rows": rows, "swaps": chains, "offers": offers}
+    return {"rows": rows, "offers": offers}
 
 
 @router.post("/exchange/{listing_id}/offer")

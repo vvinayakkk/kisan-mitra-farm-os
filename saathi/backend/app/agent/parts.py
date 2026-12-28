@@ -9,36 +9,26 @@ from app.agent.lexicon import compile_words, has, pick
 
 LABELS = {
     "tools": {
-        "fertiliser_dose": "tl_fertiliser_dose", "seed": "tl_seed", "plants": "tl_plants", "spray": "tl_spray",
-        "water_need": "tl_water_need", "pump": "tl_pump", "tank": "tl_tank", "drip": "tl_drip", "units": "tl_units",
-        "fence": "tl_fence", "labour": "tl_labour", "moisture": "tl_moisture", "bags": "tl_bags",
-        "transport": "tl_transport", "storage": "tl_storage", "profit": "tl_profit", "breakeven": "tl_breakeven",
-        "loan_cost": "tl_loan_cost", "udhaar": "tl_udhaar", "batai": "tl_batai", "milk": "tl_milk", "solar": "tl_solar",
+        "fertiliser_dose": "tl_fertiliser_dose", "seed": "tl_seed", "spray": "tl_spray", "water_need": "tl_water_need",
+        "units": "tl_units", "profit": "tl_profit", "loan_cost": "tl_loan_cost",
     },
     "schemes": {"list": "", "papers": "sc_tabPapers", "applications": "sc_tabClaims", "help": "sc_tabHelp"},
-    "money": {
-        "river": "mn_river", "dues": "mn_dues", "profit": "mn_profit", "budget": "mn_budget", "months": "mn_months",
-    },
-    "weather": {"work": "wx_tab_work", "week": "wx_tab_week", "water": "wx_tab_water"},
-    "doctor": {"cases": "dr_tab_cases", "tank": "dr_tab_tank", "book": "dr_tab_book", "near": "dr_tab_near"},
-    "diary": {"story": "dy_story", "harvest": "entry_harvest", "year": "dy_year", "write": ""},
-    "calendar": {"season": "cl_season", "month": "cl_month", "week": "cl_week", "day": "day", "add": ""},
-    "crops": {"mine": "cr_growing", "compare": "cr_compare", "mix": "cr_mix", "ideas": "cr_ideas"},
-    "exchange": {"near": "ex_near", "swaps": "kind_barter", "mine": "ex_mine", "saved": "ex_saved"},
-    "market": {"price": "", "sell": "", "wait": "", "compare": ""},
-    "health": {"now": "lf_h_now", "years": "lf_h_years"},
-    "story": {"film": "lf_s_film", "back": "lf_s_back"},
+    "money": {"all": "", "dues": "mn_dues", "months": "mn_months"},
+    "weather": {"work": "wx_tab_work", "week": "wx_tab_week"},
+    "doctor": {"cases": "dr_tab_cases", "book": "dr_tab_book"},
+    "land": {"water": "ld_water", "soil": "ld_soil"},
+    "diary": {"story": "dy_story", "harvest": "entry_harvest", "write": ""},
+    "calendar": {"month": "cl_month", "week": "cl_week", "add": ""},
+    "exchange": {"near": "ex_near", "mine": "ex_mine"},
+    "market": {"price": "", "sell": "", "wait": ""},
 }  # fmt: skip
 ALSO = {
-    "money budget": "budget बजट बजेट বাজেট பட்ஜெட் బడ్జెట్ ಬಜೆಟ್ ബജറ്റ് બજેટ ਬਜਟ ବଜେଟ",
     "money dues": "dues. udhaar उधार_खाता लेणी",
     "schemes papers": "my_papers my_documents scheme_papers कागज काग़ज़ कागद कागज़ কাগজ காகித ஆவண కాగిత ಕಾಗದ ದಾಖಲೆ കടലാസ് രേഖ કાગળ ਕਾਗਜ਼ କାଗଜ",
     "schemes applications": "applied my_applications",
     "weather week": "seven_day 7_day सात_दिन सात_दिवस সাত_দিন ஏழு_நாள் ఏడు_రోజ ಏಳು_ದಿನ ഏഴു_ദിവസ સાત_દિવસ ਸੱਤ_ਦਿਨ ସାତ_ଦିନ",
-    "weather water": "water. rain_on पानी पाणी জল தண்ணீர் నీరు నీళ్ళు ನೀರು വെള്ളം પાણી ਪਾਣੀ ପାଣି",
     "tools seed": "seed बीज बियाण বীজ விதை విత్తన ಬೀಜ വിത്ത് બીજ બિયારણ ਬੀਜ ବିହନ",
     "tools units": "land_unit units. area_converter",
-    "tools breakeven": "break_even breakeven",
     "tools spray": "spray_tank",
 }
 NAMES = Path(__file__).parent / "part_names.json"

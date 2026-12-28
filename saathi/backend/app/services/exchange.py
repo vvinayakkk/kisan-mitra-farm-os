@@ -1,6 +1,5 @@
 """Farmer-to-farmer market: sell, buy, rent, labour, transport and barter, including three-way swaps."""
 
-import hashlib
 import random
 import re
 
@@ -81,37 +80,6 @@ def fairness(market: Market, row: Doc, here: tuple[float, float] | None) -> Doc 
     gap = round(100 * (asked / quote["modal"] - 1))
     level = "fair" if abs(gap) <= 12 else "high" if gap > 0 else "low"
     return {"gap": gap, "level": level, "mandi": quote["name"], "modal": quote["modal"], "day": quote["day"]}
-
-
-async def swaps(store: DocumentStore, market: Market, user: Doc, *, with_examples: bool = True) -> list[Doc]:
-    """Two-way and three-way exchanges that start and end with this farmer."""
-    rows = [row for row in await store.find("listings", status="open", limit=400) if row["kind"] == "barter"]
-    if with_examples:
-        rows += [row for row in examples(market, user) if row["kind"] == "barter"]
-    offers = [row for row in rows if row.get("want_key")]
-    mine = [row for row in offers if row["user_id"] == user["id"]]
-    others = [row for row in offers if row["user_id"] != user["id"]]
-    found = []
-    for start in mine:
-        for second in others:
-            if second["want_key"] != start["key"]:
-                continue
-            if second["key"] == start["want_key"]:
-                found.append([start, second])
-                continue
-            for third in others:
-                if third["user_id"] == second["user_id"] or third["want_key"] != second["key"]:
-                    continue
-                if third["key"] == start["want_key"]:
-                    found.append([start, second, third])
-    return [
-        {
-            "id": hashlib.sha256("".join(row["id"] for row in chain).encode()).hexdigest()[:12],
-            "size": len(chain),
-            "chain": [{k: row.get(k) for k in ("id", "farmer", "village", "item", "want", "sample")} for row in chain],
-        }
-        for chain in sorted(found, key=len)[:6]
-    ]
 
 
 async def offer(store: DocumentStore, user: Doc, listing_id: str, text: str, price: float | None = None) -> Doc:

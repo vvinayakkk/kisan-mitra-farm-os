@@ -31,13 +31,11 @@ LOOK = """An Indian farmer points a phone camera at something on the farm. Say w
 Return only JSON:
 {{"thing": "plant|insect|label|bill|soil|water|animal|machine|paper|produce|person|other|unclear",
 "name": "what it is, 1 to 4 words in {language}", "crop": "english crop name or empty",
-"sight": "sick|pest|dry|wet|weed|broken|good|note",
 "seen": "what is really visible, one short sentence in {language}",
 "tip": "only if the picture is dark, blurred or too far: one short instruction in {language}, else empty",
 "bbox_2d": [x1, y1, x2, y2]}}
 label = packet or bottle of pesticide, seed or fertiliser. bill = handwritten or printed sale slip.
-sight: sick for spots, yellowing or rot on a plant, pest for insects or their holes, broken for damaged pipes, pumps or
-fences, good for a healthy plant, note for anything else. Coordinates run from 0 to 1000 around that one thing."""
+Coordinates run from 0 to 1000 around that one thing."""
 TALK = """You are Mitra, a warm Indian farm friend on a live camera call. The picture is what the farmer's camera shows at this
 moment. Every sentence you say is in {language}, in its own script, the way farmers speak it.
 First line: one tag and nothing else.
@@ -77,7 +75,6 @@ async def look(groq: Groq, model: str, image: bytes, language: str) -> Doc:
         "thing": thing,
         "name": str(seen.get("name") or "")[:40],
         "crop": crops.resolve(str(seen.get("crop") or "")),
-        "sight": seen.get("sight") if seen.get("sight") in keepsake.PINS else "note",
         "seen": str(seen.get("seen") or "")[:140],
         "tip": str(seen.get("tip") or "")[:90],
         "box": box if thing != "unclear" else None,

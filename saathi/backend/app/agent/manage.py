@@ -8,7 +8,6 @@ from pydantic import BeforeValidator, Field
 
 from app.agent import heard
 from app.agent.tools import (
-    AnyCrop,
     Clock,
     Context,
     Crop,
@@ -90,7 +89,7 @@ def _told(row: Doc) -> str:
 
 
 @tool(
-    '{what: "tasks"|"diary"|"money"|"alerts"|"crops"|"listings"|"checks"|"disease_nearby", day?, query?: only when they name a word to search} list what is saved: work or reminders of a day, diary, entries, price alerts, own listings, old photo checks, disease seen by farmers nearby',
+    '{what: "tasks"|"diary"|"money"|"alerts"|"crops"|"listings"|"checks"|"disease_nearby", day?, query?: only a word they name} list what is saved; checks = old photo checks',
     lookup=True,
 )
 async def show_list(
@@ -119,7 +118,7 @@ async def show_list(
     return Result(card, fact=f"{len(rows)} {LISTED.get(what, what)}: " + "; ".join(map(_told, rows[:5])), lookup=True)
 
 
-@tool('{title, day?: YYYY-MM-DD, time?: "HH:MM"} move an open reminder or task to another day or time')
+@tool('{title, day?: YYYY-MM-DD, time?: "HH:MM"} move an open reminder or task')
 async def change_task(ctx: Context, title: str, day: Day | None = None, time: Clock = None) -> Result:
     found = pick(ctx.farm["tasks"], title)
     if not found:
@@ -132,7 +131,7 @@ async def change_task(ctx: Context, title: str, day: Day | None = None, time: Cl
 
 
 @tool(
-    '{what: "task"|"entry"|"alert"|"crop"|"listing"|"land"|"claim"|"bill", name, all?: bool} delete one saved thing by name, or all of that kind only when they say all; entry is a diary, expense or income line, claim is a crop loss report'
+    '{what: "task"|"entry"|"alert"|"crop"|"listing"|"land"|"claim"|"bill", name, all?: bool} delete one saved thing by name; all only when they say all; entry = diary, expense or income line'
 )
 async def remove(
     ctx: Context, what: Literal["task", "entry", "alert", "crop", "listing", "land", "claim", "bill"], name: str = "",
@@ -189,9 +188,7 @@ async def _remove_kept(ctx: Context, what: str, name: str, all: bool) -> Result:
     )
 
 
-@tool(
-    "{item, farmer?, text?, price?} send an offer to a farmer who listed that item; only when they ask to buy, take or offer on a listing"
-)
+@tool("{item, farmer?, text?, price?} offer on something another farmer listed")
 async def make_offer(
     ctx: Context, item: Annotated[str, Field(min_length=2, max_length=80)], farmer: str = "", text: str = "",
     price: MaybeNumber = None,
@@ -256,16 +253,8 @@ async def call(ctx: Context, who: str) -> Result:
 SOIL = re.compile("soil|mitti|maati|मिट्टी|मृदा|माती|মাটি|மண்|నేల|మట్టి|ಮಣ್ಣ|മണ്ണ|માટી|ਮਿੱਟੀ|ମାଟି", re.I)
 
 
-@tool(
-    '{layer?: "farm"|"photo"|"height"|"flow", grow?: bool, crop?, name?, work?: "plough"|"level"|"sow"|"fertilise"|"spray"|"drone"|"harvest"|"carry", sky?: "rain"|"storm"|"hail"|"gale"|"heat"|"frost", look?: "corner"|"top"|"walk", roots?: bool} the farm in 3D: satellite photo, slope, where rain water flows, watch the crop grow, try another crop, see the tractor or drone do a work, see what a storm or heat does, walk in it, dig to the roots',
-    lookup=True,
-)
-async def show_land(
-    ctx: Context, layer: Literal["farm", "photo", "height", "flow"] = "farm", grow: bool = False, crop: AnyCrop = None,
-    name: str = "", work: Literal["", "plough", "level", "sow", "fertilise", "spray", "drone", "harvest", "carry"] = "",
-    sky: Literal["", "rain", "storm", "hail", "gale", "heat", "frost"] = "",
-    look: Literal["corner", "top", "walk"] = "corner", roots: bool = False,
-) -> Result:  # fmt: skip
+@tool('{layer?: "farm"|"photo", name?} the farm drawn on the screen, or its satellite photo', lookup=True)
+async def show_land(ctx: Context, layer: Literal["farm", "photo"] = "farm", name: str = "") -> Result:
     fields = pick(ctx.farm["fields"], name) or ctx.farm["fields"]
     if not fields:
         return Result(
@@ -274,33 +263,22 @@ async def show_land(
         )
     field, growing = fields[0], next(iter(ctx.farm["crops"]), None)
     soil = field.get("soil") or {}
-    height = (field.get("height") or {}).get("values") or []
-    drop = round(max(height) - min(height), 1) if height else None
     place = field.get("place") or {}
     data = {
-        "field_id": field["id"], "name": field["name"], "acres": field["acres"], "layer": layer, "grow": grow,
-        "crop": crop or (growing or {}).get("crop") or ctx.main_crop, "age": (growing or {}).get("age") if crop in (None, (growing or {}).get("crop")) else None,
-        "soil": soil.get("texture"), "ph": soil.get("ph"), "drop": drop,
-        "work": work, "sky": sky, "look": "corner" if work or sky else look, "roots": roots,
+        "field_id": field["id"], "name": field["name"], "acres": field["acres"], "layer": layer,
+        "crop": (growing or {}).get("crop") or ctx.main_crop, "age": (growing or {}).get("age"),
+        "soil": soil.get("texture"), "ph": soil.get("ph"),
         "place": ", ".join(str(place[key]) for key in ("village", "district") if place.get(key)),
     }  # fmt: skip
-    trial = work or sky or roots or layer == "flow"
-    told = [] if trial else [f"The farm {field['name']} is {field['acres']} acre and is shown in 3D"]
+    told = [f"The farm {field['name']} is {field['acres']} acre and is on the screen"]
     told += [f"soil {soil['texture']}, pH {soil['ph']}"] if soil.get("texture") else []
     if not soil.get("texture") and SOIL.search(ctx.said):
         told += ["the soil map has no reading for this place, so a soil test from the nearest lab is the way to know"]
-    told += [f"{drop} metre between its highest and lowest point"] if layer == "height" and drop is not None else []
-    told += [f"{data['crop']} is shown growing on it"] if data["crop"] and (grow or crop) else []
-    told += [f"the picture shows the {work} work going row by row"] if work else []
-    told += [f"the picture shows what {sky} looks like on this field; it is a try-out, not a forecast"] if sky else []
-    told += ["the picture shows where rain water would run and collect"] if layer == "flow" else []
-    told += ["the soil is cut open to show the roots"] if roots else []
-    fact = "; ".join(told)
-    return Result(await ctx.save("land", data), fact=fact, lookup=True)
+    return Result(await ctx.save("land", data), fact="; ".join(told), lookup=True)
 
 
 @tool(
-    '{value, unit: "acre"|"hectare"|"guntha"|"bigha_up"|"bigha_wb"|"cent"|"square metre"} change a land size to other units; plain bigha is bigha_wb in Bengal or Assam, else bigha_up',
+    '{value, unit: "acre"|"hectare"|"guntha"|"bigha_up"|"bigha_wb"|"cent"|"square metre"} change a land size to other units',
     lookup=True,
 )
 async def convert_land(
@@ -338,11 +316,7 @@ async def crop_profit(ctx: Context, crop: Crop, price: MaybeNumber = None, acres
     return Result(await ctx.save("profit", data), fact=f"{fact}break-even {rupees(data['even'])}", lookup=True)
 
 
-@tool(
-    "{form: "
-    + "|".join(f'"{key}"' for key in forms.FORMS)
-    + "} show the finished paper of a form, ready to save as PDF"
-)
+@tool("{form: as in fill_form} show the finished paper of a form, ready as PDF")
 async def show_paper(ctx: Context, form: str) -> Result:
     if form not in forms.FORMS:
         raise LookupError("no such form")
@@ -359,6 +333,6 @@ async def download(ctx: Context, what: Literal["accounts", "all"] = "accounts") 
     return Result(card, ui={"type": "download", "what": what}, fact="File saved on the phone")
 
 
-@tool("{} sign out of the app, only when asked for exactly that; to delete the account open_screen profile instead")
+@tool("{} only when asked for exactly that")
 async def sign_out(ctx: Context) -> Result:
     return Result(ui={"type": "sign_out"}, fact="Signed out")

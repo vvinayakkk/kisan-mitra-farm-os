@@ -239,8 +239,6 @@ def lines(card: Doc, language: str) -> list[str]:
         return [tell("samples_gone")] if data.get("removed") else [tell("samples", count=sum(data["totals"].values()))]
     if kind == "listings":
         return [tell("listings", count=len(data["rows"])) if data["rows"] else tell("no_listings")]
-    if kind == "swaps":
-        return [tell("swaps", count=len(data["rows"])) if data["rows"] else tell("no_swaps")]
     if kind == "loan":
         return [tell("loan", amount=money(data["emi"]), interest=money(data["interest"]))]
     if kind == "kept":

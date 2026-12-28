@@ -12,8 +12,8 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import eyes, heard, instant, life, parts, prompt, scene, spoken, tools, touch, words
-from app.agent.lexicon import has
+from app.agent import eyes, heard, instant, life, parts, prompt, scene, spoken, tools, touch
+from app.agent.lexicon import has, pick
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
 from app.core.ids import new_id
@@ -28,6 +28,7 @@ from app.voice.sentences import SentenceBuffer
 Event = dict[str, object]
 MAX_ACTIONS = 14
 HISTORY = 8
+TALK_SECONDS = 900
 WAITING_SECONDS = 900
 JUNK = re.compile(r"\\n|[*#`]|\{.*|\[\s*\{.*|\"?actions\"?\s*:.*", re.S)
 REPEATABLE = {
@@ -38,11 +39,11 @@ REPEATABLE = {
     "scroll",
     "whatsapp",
     "undo",
-    "show_visual",
+    "show_steps",
 } | tools.LOOKUPS
-KEEPS = {"track_scheme", "have_paper", "add_due", "pay_due", "set_budget", "set_stock", "change_alert"}
+KEEPS = {"track_scheme", "have_paper", "add_due", "pay_due", "set_stock", "change_alert"}
 LIFE = {
-    "report_loss", "claim_reported", "protect_crop", "join_family", "check_bill", "bargain", "walk", "walk_pin", "share_truck", "join_truck", "invite_family", "change_family", "lesson",
+    "report_loss", "claim_reported", "protect_crop", "check_bill", "share_truck", "join_truck",
 }  # fmt: skip
 SAVES = (
     KEEPS | LIFE | {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
@@ -77,11 +78,30 @@ DOSE = re.compile(
 )
 HEAD = {"update_profile", "undo_last", "remove", "change_last"}
 SPOKEN_BACK = {"add_money", "add_harvest", "price_alert", "start_crop"}
-POINTS = {"check_symptoms", "check_label", "check_bill", "open_camera", "crop_talk", "add_task", "add_diary", "walk_pin", "post_listing", "show_crop", "remember", "use_screen", "press"}  # fmt: skip
+POINTS = {"check_symptoms", "check_label", "check_bill", "open_camera", "add_task", "add_diary", "post_listing", "show_crop", "remember", "use_screen", "press"}  # fmt: skip
 SEEN = re.compile(r"\s*\[?(say|do|sick|label|bill)\]\s*", re.I)
 LEADS: dict[str, deque[str]] = defaultdict(lambda: deque(maxlen=8))
 LEAD_AFTER = 1.9
-DRAWING_LIMIT = 6.0
+OVER = ("voice", "chat")
+SUBJECTS = (
+    "price",
+    "sell",
+    "sold",
+    "weather",
+    "rain",
+    "sick",
+    "spray",
+    "water",
+    "spent",
+    "got",
+    "remind",
+    "scheme",
+    "trust",
+    "sample",
+    "press",
+    "look",
+)
+OPENS = ("open", "page", "unlock", "part", "calculator", "press")
 LOST = re.compile(
     r"(?:not|n't|unable to|cannot) (?:quite )?(?:understand|catch|get that|hear)|"
     r"did ?n.t (?:get|catch)|repeat that|say (?:it|that) again|समझ (?:नहीं|में नहीं|पाय)|फिर से (?:बोल|कह|बता)|समजल[ें]* नाही|পুনরায় বল|"
@@ -134,7 +154,6 @@ class Turn:
         self.language = resolve(data.language).code
         self.began = time.perf_counter()
         self.marks: dict[str, int] = {}
-        self.focus = ""
         self.spoken: list[str] = []
         self.voices: list[asyncio.Task[bytes | None]] = []
         self.sent = 0
@@ -228,9 +247,7 @@ class Turn:
             )  # fmt: skip
             waiting = self._fresh(await cards)
             ctx.past = await done
-            held = self.user.get("focus") or {}
-            ctx.focus = held["page"] if held.get("ts", 0) > time.time() - 600 else ""
-            latest = self._latest(await recent)
+            latest = self._same_talk(self._latest(await recent))
             replies = [row["text"] for row in latest if row.get("role") == "assistant" and row.get("text")]
             self.openings = [" ".join(line.split()[:4]) for line in replies[:4]]
             self.known = numbers(f"{text} {' '.join(self.data.shown)}")
@@ -251,13 +268,11 @@ class Turn:
             if not self.spoken and not self.pictured and not self.data.step:
                 async for event in self._say([spoken.say(self.language, "help")]):
                     yield event
-            if not self.pictured and not self.data.step and self.spoken and words.answer(text) not in (True, False):
-                yield await self._picture(ctx)
             async for event in self._drain():
                 yield event
             self._mark("done")
             yield {"type": "done", "timings": self.marks}
-            await self._keep(text, self._latest(await recent))
+            await self._keep(text, latest)
         finally:
             for job in (*jobs, *self.voices):
                 if not job.done():
@@ -344,7 +359,7 @@ class Turn:
     @staticmethod
     def _wants_more(said: str) -> bool:
         """True for "explain this in detail", false when the words bring a new subject."""
-        return bool(scene.MORE.search(said)) and len(said.split()) <= 14 and not crops.mentioned(said)
+        return bool(scene.MORE.search(said)) and len(said.split()) <= 9 and not crops.mentioned(said)
 
     async def _explain(
         self, ctx: tools.Context, recent: list[Doc], sky: asyncio.Task[Doc | None]
@@ -393,7 +408,9 @@ class Turn:
             return instant.Match("undo", [{"type": "undo_last"}])
         if "bill" in (ctx.page, ctx.screen) and not heard.MONEY.search(ctx.said) and (told := heard.slip(ctx.said)):
             return instant.Match("work", [told])
-        if here := life.haggling(ctx) or life.walking(ctx) or life.answering(ctx) or life.asked(ctx):
+        if Turn._about_page(ctx):
+            return instant.Match("work", [{"type": "start_tour"}])
+        if here := life.asked(ctx):
             return instant.Match("work", [here])
         pressed = (
             None
@@ -412,10 +429,21 @@ class Turn:
         if ctx.page in life.PAGE_WORK and (own := touch.named(ctx.said, ctx.controls)):
             return instant.Match("work", [own])
         found = instant.match(ctx.said, waiting)
-        if found or ctx.screen in ("voice", "chat"):
+        if found or ctx.screen in OVER:
             return found
         same = touch.named(ctx.said, ctx.controls)
         return instant.Match("work", [same]) if same else None
+
+    @staticmethod
+    def _about_page(ctx: tools.Context) -> bool:
+        """The farmer wants the open page explained. The page then explains itself, in fixed words, so nothing is made up."""
+        said = ctx.said
+        if ctx.screen == "call" or not scene.about_page(said, ctx.screen not in OVER):
+            return False
+        if instant.about_app(said) or has("whereami", said) or crops.mentioned(said) or instant.numbers(said):
+            return False
+        named = pick(2, said)
+        return ctx.page in named if named else not any(has(word, said) for word in SUBJECTS)
 
     @staticmethod
     def _inside(ctx: tools.Context) -> instant.Match | None:
@@ -458,6 +486,21 @@ class Turn:
     def _latest(rows: list[Doc]) -> list[Doc]:
         return sorted(rows, key=lambda row: -row.get("ts", 0))
 
+    def _same_talk(self, rows: list[Doc]) -> list[Doc]:
+        """The talk going on now. What was said to the camera means nothing elsewhere, and old talk is over."""
+        calling, since = self.data.screen == "call", time.time() - TALK_SECONDS
+        return [row for row in rows if (row.get("via") == "call") == calling and row.get("ts", 0) > since]
+
+    @staticmethod
+    def _stay(ctx: tools.Context, action: Doc) -> Doc | None:
+        """The screen changes only when the farmer asks for it; otherwise the answer is told where they are."""
+        if action["type"] == "start_tour" and not scene.about_page(ctx.said, True):
+            return None
+        if action["type"] != "open_screen" or ctx.step or action.get("more") or any(has(w, ctx.said) for w in OPENS):
+            return action
+        name, values = tools.IN_VOICE.get(str(action.get("screen")), ("", {}))
+        return {"type": name, **values, **({"crop": action["crop"]} if action.get("crop") else {})} if name else None
+
     @staticmethod
     def _fresh(cards: list[Doc]) -> Doc | None:
         for card in cards:
@@ -495,9 +538,9 @@ class Turn:
 
     async def _report(self, ctx: tools.Context, results: list[tools.Result]) -> AsyncIterator[Event]:
         """The model words every reply afresh; the plain lines keep it exact and stand in when it is slow or wrong."""
-        if any(result.ui and result.ui.get("more") for result in results):
+        if any(result.ui and (result.ui.get("more") or result.ui["type"] == "tour") for result in results):
             return
-        worked = [r for r in results if not r.fact.startswith("show_visual not done: ")]
+        worked = [r for r in results if not r.fact.startswith("show_steps not done: ")]
         results = worked or results
         lines = spoken.answer(results, self.language) or []
         facts = [r.fact for r in results if r.fact]
@@ -534,8 +577,8 @@ class Turn:
         self.done_before = [did for row in recent[:HISTORY] for did in map(json.loads, row.get("did") or [])]
         facts, known = prompt.context(ctx, sky.result() if sky.done() else None, waiting, form)
         self.known |= numbers(facts)
-        history = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
-        if self.data.seen and scene.MORE.search(ctx.said):
+        history = prompt.answered(recent[:HISTORY])
+        if "On the voice screen:" in self.data.seen and scene.MORE.search(ctx.said):
             history = []
         model = self.c.settings.llm_model
         payload = {
@@ -600,7 +643,7 @@ class Turn:
         self._mark("tools")
         failed = [r for r in results if " not done: " in r.fact]
         if self.spoken or len(failed) < len(results):
-            failed = [r for r in failed if not r.fact.startswith("show_visual")]
+            failed = [r for r in failed if not r.fact.startswith("show_steps")]
         if failed:
             again = [a for a in instant.rescue(ctx.said) if any(r.fact.startswith(a["type"]) for r in failed)]
             fixed = await asyncio.gather(*(tools.run(ctx, action) for action in again))
@@ -633,7 +676,7 @@ class Turn:
             else set()
         )
         asks = heard.looks_back(ctx.said) or has("not", ctx.said)
-        return not ctx.step and not asks and kinds <= {"show_visual"} and any(has(w, ctx.said) for w in WORK_WORDS)
+        return not ctx.step and not asks and kinds <= {"show_steps"} and any(has(w, ctx.said) for w in WORK_WORDS)
 
     async def _second_try(self, payload: Doc) -> ReplySplitter | None:
         note = "Your last answer had no working action. Give the action that does what the farmer asked."
@@ -658,12 +701,14 @@ class Turn:
         ]
         turned = {row["type"] for row in actions} - {str(row.get("type")) for row in rows}
         kinds = {row["type"] for row in actions}
-        if kinds & (SAVES | HEAD):
-            actions = [row for row in actions if row["type"] != "show_visual"]
+        if kinds & (SAVES | HEAD) or ctx.screen not in OVER or not scene.HOW.search(ctx.said):
+            # Steps are drawn only on the voice screen, and only when the farmer asks how something is done.
+            actions = [row for row in actions if row["type"] != "show_steps"]
+        actions = [row for action in actions if (row := self._stay(ctx, action))]
         refused = has("not", ctx.said) and any(
             has(w, ctx.said) for w in ("sell", "remove", "listing", "move", "whatsapp")
         )
-        if kinds <= {"show_visual"} and refused and not heard.looks_back(ctx.said):
+        if kinds <= {"show_steps"} and refused and not heard.looks_back(ctx.said):
             # "Do not sell my wheat" is no work, and nothing may be said to be done.
             return [asyncio.create_task(tools.run(ctx, {"type": "never_mind"}))], True
         if any(row["type"] == "change_last" for row in actions):
@@ -697,8 +742,6 @@ class Turn:
             if not self._again(ctx.said, a) and not (ctx.step and a.get("type") in SAVES | {"post_listing"})
         ]
         unique = [a for a in unique if a != BARE]
-        if any(a.get("type") in life.PICTURED for a in unique):
-            unique = [a for a in unique if a.get("type") != "show_visual"]
         if any(a.get("type") in SAVES | {"post_listing"} for a in unique):
             unique = [a for a in unique if a.get("type") != "use_screen"]
         if has("sell", ctx.said) and has("where", ctx.said):
@@ -726,12 +769,9 @@ class Turn:
                 "change_last",
                 "protect_crop",
                 "claim_reported",
-                "walk_pin",
                 "disease_near",
-                "lesson",
                 "check_label",
                 "report_loss",
-                "crop_talk",
             }
         ):
             seen = next(
@@ -850,29 +890,10 @@ class Turn:
 
     # ---- output
 
-    async def _picture(self, ctx: tools.Context) -> Event:
-        """Every answer gets a picture; one is drawn from the spoken words when no tool made it."""
-        used, answer = scene.LOOKED[self.user["id"]], " ".join(self.spoken)
-        model = self.c.settings.llm_model
-        payload = {
-            "model": model, "messages": scene.draw(ctx, answer, list(used)), "temperature": 0.7,
-            "max_completion_tokens": 900, **prompt.model_options(model),
-        }  # fmt: skip
-        drawn = None
-        with suppress(ProviderUnavailable, TimeoutError):
-            async with asyncio.timeout(DRAWING_LIMIT):
-                drawn = scene.read(await self.c.groq.complete(payload), self.known | numbers(answer))
-        if not drawn:
-            parts = [part.strip() for part in re.split(r"(?<=[.!?।])\s+|;\s+", answer) if part.strip()]
-            drawn = scene.tidy({"title": ctx.said, "items": parts[:5]})
-        used.append(str(drawn["look"]))
-        return {"type": "card", "card": await ctx.save("visual", drawn)}
-
     def _shown(self, result: tools.Result) -> list[Event]:
         events: list[Event] = []
         self.pictured = self.pictured or bool(result.card or result.ui)
         if result.card:
-            self.focus = life.focus(result.card)
             events.append({"type": "card", "card": result.card})
         if result.ui:
             events.append({"type": "ui", "action": result.ui})
@@ -916,12 +937,13 @@ class Turn:
         for role, line in (("user", "" if self.data.step else text), ("assistant", " ".join(self.spoken))):
             if line:
                 row = {"id": new_id("msg"), "user_id": uid, "role": role, "text": line, "ts": time.time()}
+                if self.data.screen == "call":
+                    row["via"] = "call"
                 await store.put("messages", {**row, "did": [json.dumps(d) for d in self.did]} if self.did else row)
         talks = int(self.user.get("talks") or 0) + 1
         fresh = await store.get("users", uid) or self.user
         fresh["talks"] = talks
-        fresh["focus"] = {"page": self.focus, "ts": time.time()} if self.focus else None
-        if talks % 6 == 0:
+        if talks % 6 == 0 and recent and self.data.screen != "call":
             with suppress(ProviderUnavailable, ProviderNotConfigured):
                 fresh["summary"] = await self._compact(fresh.get("summary") or "", recent)
         await store.put("users", fresh)

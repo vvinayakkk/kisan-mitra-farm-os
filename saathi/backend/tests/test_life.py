@@ -10,38 +10,24 @@ import pytest
 from app.agent import life, prompt, spoken, tools, trail, turn
 from app.core.clock import iso_now, now, today
 from app.services import farm
-from app.services.life import around, bills, family, haggle, labels, losses, replay, satellite, school, trucks
+from app.services.life import around, bills, labels, losses, satellite, trucks
 
 WEB = Path(__file__).parents[2] / "web/src"
 PAGES = (
     "claim",
     "bill",
-    "haggle",
     "label",
     "health",
     "near",
-    "walk",
-    "radio",
-    "talk",
-    "story",
     "truck",
-    "family",
-    "school",
 )
 VOICE = {
     "claim": {"report_loss", "claim_reported", "show_losses"},
     "bill": {"check_bill"},
-    "haggle": {"bargain"},
     "label": {"check_label", "mix_dose"},
     "health": {"field_health"},
     "near": {"disease_near", "protect_crop"},
-    "walk": {"walk", "walk_pin"},
-    "radio": {"farm_radio"},
-    "talk": {"crop_talk"},
-    "story": {"season_story", "look_back"},
     "truck": {"show_trucks", "share_truck", "join_truck"},
-    "family": {"show_family", "invite_family", "join_family", "change_family"},
-    "school": {"lesson"},
 }
 
 
@@ -131,7 +117,7 @@ def test_every_page_is_known_to_app_and_voice():
     phrases = spoken.table("en")
     for page in PAGES:
         assert page in tools.SCREENS and f"page_{page}" in phrases and page in trail.PURPOSE and page in trail.ASKS
-        assert f"'{page}'" in state and f" {page}:" in app and f"['{page}'," in hub
+        assert f"'{page}'" in state and f" {page}:" in app and f"  {page}: ['" in hub
         assert VOICE[page] <= set(tools.TOOLS), page
     routes = set(state.split("export type Route =")[1].split("\n\n")[0].replace("|", " ").replace("'", " ").split())
     assert {route for route in routes if route.isalpha()} >= set(PAGES)
@@ -139,17 +125,9 @@ def test_every_page_is_known_to_app_and_voice():
         "loss",
         "bill",
         "label",
-        "haggle",
-        "radio",
-        "croptalk",
         "health",
         "warn",
-        "walk",
         "trucks",
-        "family",
-        "lesson",
-        "replay",
-        "story",
     ):
         assert f"case '{kind}'" in cards, kind
 
@@ -185,29 +163,6 @@ def test_bill_finds_missing_money_and_low_rate():
     flags = {row["kind"]: row for row in result.card["data"]["flags"]}
     assert flags["sum"]["amount"] == 500 and flags["rate"]["amount"] == -900
     assert result.card["undo"] and len(result.card["data"]["say"]) == 3
-
-
-def test_trader_only_moves_by_the_rules():
-    game = haggle.start("onion", 2000, "Lasalgaon", "2026-12-28")
-    opening = game["offer"]
-    for reason in ("quality", "bulk", "other_mandi"):
-        game = haggle.answer(game, 2050, reason)
-    assert opening < game["offer"] <= max(game["top"], 2050)
-    assert haggle.answer(haggle.start("onion", 2000, "x", "y"), None, accept=True)["done"] == "deal"
-    greedy = haggle.start("onion", 2000, "x", "y")
-    for _ in range(4):
-        greedy = haggle.answer(greedy, 9000)
-    assert greedy["done"] == "walk"
-
-
-def test_bargaining_by_voice_keeps_the_game():
-    box = Box()
-    run(context(box), "bargain", crop="onion")
-    ctx = context(box, page="haggle", said="मेरा माल साफ है, 2700 दो")
-    action = life.haggling(ctx)
-    assert action["price"] == 2700 and action["reason"] == "quality"
-    result = asyncio.run(tools.run(ctx, action))
-    assert result.card["data"]["round"] == 1 and "₹" in result.card["data"]["say"][0]
 
 
 def test_loss_clock():
@@ -269,84 +224,17 @@ def test_truck_shares_and_privacy():
     assert "user_id" not in json.dumps(view) and all(row["part"] <= row["alone"] for row in view["members"])
 
 
-def test_family_sees_only_what_was_shared():
-    box = Box()
-    child = {"id": "u2", "name": "Riya"}
-    asyncio.run(box.store.put("users", dict(USER)))
-    link = asyncio.run(family.invite(box.store, USER, "Riya", "daughter", ["work"]))
-    asyncio.run(family.join(box.store, child, link["code"].lower()))
-    shared = asyncio.run(family.view(box.store, child))["farms"][0]
-    assert "tasks" in shared and "money" not in shared and "land" not in shared
-    with pytest.raises(LookupError):
-        asyncio.run(family.allowed(box.store, child, link["id"], "money"))
-    with pytest.raises(LookupError):
-        asyncio.run(family.join(box.store, {"id": "u3"}, link["code"]))
-    with pytest.raises(LookupError):
-        asyncio.run(family.change(box.store, child, link["id"], ["money"]))
-
-
-def test_every_lesson_has_a_right_answer():
-    from app.domain import crops
-
-    for crop, info in crops.BY_ID.items():
-        for stage in range(len(info["stages"])):
-            for row in school.lessons(crop, stage, "en-IN"):
-                assert row["quiz"], row["id"]
-                for quiz in row["quiz"]:
-                    assert len(set(quiz["options"])) == len(quiz["options"]) >= 2 and 0 <= quiz["answer"] < len(
-                        quiz["options"]
-                    )
-
-
-def test_lesson_by_voice_earns_a_badge():
-    box = Box()
-    result = run(context(box, "en-IN"), "lesson", topic="cover")
-    quiz = result.card["data"]["quiz"][0]
-    answered = run(replace(context(box, "en-IN"), focus="school"), "lesson", answer=str(quiz["answer"] + 1))
-    assert answered.card["data"]["right"] and answered.card["data"]["badge"]
-
-
-def test_replay_uses_the_written_rate():
-    entry = {
-        "id": "e",
-        "kind": "income",
-        "category": "sale",
-        "crop": "onion",
-        "amount": 20000,
-        "day": (today() - timedelta(days=60)).isoformat(),
-        "text": "10 quintal × ₹2000",
-    }
-    row = replay.replay(Market(), USER, entry)
-    assert row["quantity"] == 10 and row["best"]["gain"] == 6000
-
-
-def test_walk_pins_become_work_and_can_be_undone():
-    box = Box()
-    run(context(box), "walk")
-    ctx = context(box, page="walk", said="yahan पत्ते पीले हैं")
-    assert life.walking(ctx)["kind"] == "sick"
-    asyncio.run(tools.run(ctx, life.walking(ctx)))
-    run(context(box), "walk_pin", kind="good", text="")
-    done = run(context(box), "walk", do="finish")
-    assert len(asyncio.run(box.store.find("tasks"))) == 1
-    asyncio.run(tools.undo(box, done.card))
-    assert not asyncio.run(box.store.find("tasks")) and not asyncio.run(box.store.find("entries"))
-
-
 @pytest.mark.parametrize(
-    ("said", "page", "focus", "kind"),
+    ("said", "kind"),
     [
-        ("ok I accept", "home", "haggle", "bargain"),
-        ("ok I accept", "home", "", None),
-        ("the second one", "home", "school", "lesson"),
-        ("मेरे आस पास कौन सा रोग है", "home", "", "disease_near"),
-        ("Show my field from the satellite", "home", "", "field_health"),
-        ("Mark my field on the satellite picture", "home", "", None),
+        ("मेरे आस पास कौन सा रोग है", "disease_near"),
+        ("Show my field from the satellite", "field_health"),
+        ("Mark my field on the satellite picture", None),
     ],
 )
-def test_work_goes_on_from_the_last_card(said, page, focus, kind):
-    ctx = tools.Context(None, {"id": "u"}, {"crops": [], "fields": []}, "en-IN", "voice", said, page=page, focus=focus)
-    found = life.haggling(ctx) or life.answering(ctx) or life.asked(ctx)
+def test_shared_words_reach_the_right_work(said, kind):
+    ctx = tools.Context(None, {"id": "u"}, {"crops": [], "fields": []}, "en-IN", "voice", said, page="home")
+    found = life.asked(ctx)
     assert (found or {}).get("type") == kind
 
 
@@ -362,14 +250,13 @@ def test_a_banned_name_is_heard_in_every_script():
         assert not labels.heard(said), said
 
 
-def test_a_banned_pesticide_and_the_news_need_no_model():
+def test_a_banned_pesticide_needs_no_model():
     for said, work in (
         ("can I use endosulfan", "check_label"),
         ("எண்டோசல்பான் மருந்து அடிக்கலாமா", "check_label"),
-        ("आज की खेती की खबरें सुनाओ", "farm_radio"),
     ):
         assert life.asked(replace(context(Box()), said=said))["type"] == work, said
-    for said in ("open the farm radio page", "I sprayed endosulfan yesterday", "write in my diary: bought endosulfan"):
+    for said in ("I sprayed endosulfan yesterday", "write in my diary: bought endosulfan"):
         assert not life.asked(replace(context(Box()), said=said)), said
 
 
@@ -390,25 +277,3 @@ def test_a_mandi_stuck_on_a_wrong_price_gives_way_to_the_state():
     assert bills.average(stuck, "onion", None, "Maharashtra", day)["price"] == 2190
     stuck.own = 2500
     assert bills.average(stuck, "onion", None, "Maharashtra", day)["name"] == "Kalyan"
-
-
-def test_other_work_is_not_taken_as_the_next_step():
-    def heard(page, said):
-        ctx = replace(context(Box()), said=said, focus=page)
-        return life.haggling(ctx) or life.walking(ctx) or life.answering(ctx)
-
-    for page, said in (
-        ("haggle", "share a truck for 12 quintal onion"),
-        ("haggle", "I spent 500 on seed"),
-        ("haggle", "ok add a task for the pump tomorrow"),
-        ("walk", "remind me to remove the weeds tomorrow"),
-        ("school", "sold 2 quintal onion"),
-    ):
-        assert not heard(page, said), said
-    for page, said in (
-        ("haggle", "2600 दो"),
-        ("haggle", "ok I accept"),
-        ("walk", "yellow leaves here"),
-        ("school", "2"),
-    ):
-        assert heard(page, said), said

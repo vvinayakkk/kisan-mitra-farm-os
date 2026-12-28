@@ -102,15 +102,15 @@ def test_part_names_are_the_ones_on_screen():
 @pytest.mark.parametrize(
     ("said", "page", "want"),
     [
-        ("open the budget tab in accounts", "home", ("money", "budget")),
+        ("open the months tab in accounts", "home", ("money", "months")),
         ("open the seed calculator for wheat with 3 acres", "home", ("tools", "seed")),
         ("open the land units calculator", "money", ("tools", "units")),
         ("open the loan calculator and set the amount to 300000", "home", ("tools", "loan_cost")),
         ("open the seven days part", "weather", ("weather", "week")),
-        ("open the water part", "weather", ("weather", "water")),
+        ("open the water part", "land", ("land", "water")),
         ("open the water calculator", "home", ("tools", "water_need")),
         ("open my papers", "schemes", ("schemes", "papers")),
-        ("बजेट टॅब उघडा", "money", ("money", "budget")),
+        ("महिने टॅब उघडा", "money", ("money", "months")),
         ("నా కాగితాలు ట్యాబ్ తెరవండి", "schemes", ("schemes", "papers")),
         ("હિસાબમાં લેણાં દેવાં વાળો ભાગ ખોલો", "home", ("money", "dues")),
         ("open the weather page", "home", None),

@@ -296,15 +296,9 @@ def test_amounts_spoken_in_words():
     assert {text: instant.money(instant.clean(text))["amount"] for text in heard} == heard
 
 
-def test_drawings_are_always_safe_to_show():
-    drawn = scene.tidy(
-        {
-            "title": "x",
-            "look": "pie",
-            "items": [{"label": "a", "value": "₹1,200", "to": [2, 9]}, "b", {"note": "no label"}],
-        }
-    )
-    assert drawn["look"] == "" and drawn["items"][0]["value"] == 1200 and drawn["items"][0]["to"] == [2]
+def test_steps_are_always_safe_to_show():
+    drawn = scene.tidy("x", [{"label": "a", "look": "pie"}, "b", {"note": "no label"}, {}, 3])
+    assert [item["label"] for item in drawn["items"]] == ["a", "b", "no label"]
     assert scene.MORE.search("इसे विस्तार से समझाओ") and not scene.MORE.search("tomato price today")
 
 

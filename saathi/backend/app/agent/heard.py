@@ -202,17 +202,9 @@ def settle(said: str, page: str, action: Doc) -> Doc:
         return {**action, "day": day}
     if kind == "start_crop" and (acres := _acres(instant.clean(said))):
         return {**action, "acres": acres}
-    if kind == "invite_family" and not MONEY.search(said):
-        sees = action.get("sees")
-        sees = sees if isinstance(sees, list) else ["work", "crops", "land"]
-        return {**action, "sees": [door for door in sees if door != "money"] or ["work"]}
-    if kind == "post_listing" and page == "haggle" and not EXCHANGE.search(said):
-        return {"type": "bargain", "price": instant.rate(said) or action.get("price")}
     if kind == "post_listing" and MAUND.search(instant.clean(said)):
         # A maund is 20 kg in Gujarat and 40 kg in the north, so it is kept as it was said.
         return {**action, "unit": "mann", "per": "mann"}
-    if page == "walk" and kind == "field_health" and not ASKING.search(said):
-        return {"type": "walk_pin", "kind": "note", "text": said.strip()[:140]}
     if kind == "show_list" and page == "truck" and TRUCK.search(said):
         return {"type": "show_trucks"}
     return action

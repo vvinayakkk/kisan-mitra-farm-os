@@ -22,8 +22,7 @@ from app.store import Doc
 
 SCREENS = (
     "home", "market", "land", "crops", "calendar", "diary", "money", "weather", "doctor", "schemes", "forms",
-    "exchange", "alerts", "tools", "profile", "chat", "mark", "play", "claim", "bill", "haggle", "label", "health", "near",
-    "walk", "radio", "talk", "story", "truck", "family", "school",
+    "exchange", "alerts", "tools", "profile", "chat", "mark", "play", "claim", "bill", "label", "health", "near", "truck",
 )  # fmt: skip
 
 
@@ -88,7 +87,6 @@ class Context:
     step: int = 0
     keep: bool = True
     before: str = ""
-    focus: str = ""
     known: set[float] = field(default_factory=set)
     cards: list[Doc] = field(default_factory=list)
     past: list[Doc] = field(default_factory=list)
@@ -280,7 +278,7 @@ async def sell_advice(ctx: Context, crop: Crop, quantity: MaybeNumber = None) ->
     return Result(card, fact=fact, lookup=True)
 
 
-@tool('{crop, direction: "above"|"below", price} tell the farmer when a price is reached (₹ per quintal)')
+@tool('{crop, direction: "above"|"below", price} tell the farmer when a price is reached')
 async def price_alert(ctx: Context, crop: Crop, price: Money, direction: Literal["above", "below"] = "above") -> Result:
     alert = await ctx.c.store.put(
         "alerts",
@@ -379,7 +377,7 @@ async def add_harvest(ctx: Context, crop: Crop, quantity: Money, unit: str = "qu
 
 
 @tool(
-    "{crop?, category?, days?} income, expense and profit summary; category only when one is named, as in 'how much on diesel'",
+    "{crop?, category?, days?} income, expense and profit; category only when named",
     lookup=True,
 )
 async def show_money(ctx: Context, crop: AnyCrop = None, days: int = 365, category: str | None = None) -> Result:
@@ -535,7 +533,7 @@ async def water_need(ctx: Context, crop: AnyCrop = None) -> Result:
 
 
 @tool(
-    '{problem: the signs as told, in English, never a disease name, crop?} signs of disease or pest told by voice: "yellow spots on leaves"',
+    "{problem: the signs as told, in English, never a disease name, crop?} disease or pest signs told by voice",
     lookup=True,
 )
 async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Result:
@@ -559,12 +557,17 @@ async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Re
     return Result(card, fact=fact, lookup=True)
 
 
-@tool("{crop?} open the camera to photograph and check a sick plant")
+@tool("{crop?} open the camera to photograph a sick plant")
 async def open_camera(ctx: Context, crop: AnyCrop = None) -> Result:
     if ctx.page in ("label", "bill"):
         return Result(
             ui={"type": "scan"},
             fact=f"The {'packet' if ctx.page == 'label' else 'bill'} scanner is open. Hold the printed side in the frame; it takes the photo by itself",
+        )
+    if ctx.screen not in ("voice", "chat"):
+        return Result(
+            ui={"type": "open_camera"},
+            fact="The crop doctor's camera is open. Hold one sick leaf close to it in daylight",
         )
     return Result(
         await ctx.save("camera", {"crop": crop}),
@@ -587,9 +590,7 @@ async def find_scheme(ctx: Context, query: str = "") -> Result:
 
 
 @tool(
-    "{form: "
-    + "|".join(f'"{key}"' for key in forms.FORMS)
-    + ", values?: {field: value}} fill a form; use again to add more answers"
+    '{form: "pm_kisan"|"crop_loss"|"kcc"|"soil_test"|"machinery"|"solar_pump"|"letter"|"sale_note", values?: {field: value}} fill a form or add answers'
 )
 async def fill_form(ctx: Context, form: str, values: dict[str, Any] | None = None) -> Result:
     if form not in forms.FORMS:
@@ -642,7 +643,7 @@ async def helpline(ctx: Context, topic: str = "") -> Result:
 
 
 @tool(
-    '{kind: "sell"|"buy"|"rent"|"labour"|"transport"|"barter", item, quantity?, unit?, price?, per?, want?: item wanted in barter, note?} post a listing for other farmers (a crop load going to the mandi together with others is share_truck, never this); write item, unit and want in plain English so every farmer can read them'
+    '{kind: "sell"|"buy"|"rent"|"labour"|"transport"|"barter", item, quantity?, unit?, price?, per?, want?: item wanted in barter, note?} post a listing for other farmers; item, unit and want in plain English. A load going to the mandi with others is share_truck'
 )
 async def post_listing(
     ctx: Context, kind: Literal["sell", "buy", "rent", "labour", "transport", "barter"],
@@ -688,14 +689,6 @@ async def find_listing(
     )
 
 
-@tool("{} two-way and three-way barter matches", lookup=True)
-async def find_swaps(ctx: Context) -> Result:
-    chains = await exchange.swaps(ctx.c.store, ctx.c.market, ctx.user)
-    card = await ctx.save("swaps", {"rows": chains})
-    fact = " | ".join(" then ".join(f"{s['farmer']} gives {s['item']}" for s in chain["chain"]) for chain in chains[:2])
-    return Result(card, fact=fact or "No match yet; post what they give and what they want", lookup=True)
-
-
 # ---- money tools
 
 
@@ -719,9 +712,8 @@ IN_VOICE: dict[str, tuple[str, Doc]] = {
     "calendar": ("show_list", {"what": "tasks"}), "money": ("show_money", {}), "weather": ("show_weather", {}),
     "crops": ("show_crop", {}), "land": ("show_land", {}), "schemes": ("find_scheme", {}),
     "exchange": ("find_listing", {}), "market": ("show_price", {}), "doctor": ("open_camera", {}),
-    "profile": ("show_profile", {}), "claim": ("show_losses", {}), "haggle": ("bargain", {}), "health": ("field_health", {}),
-    "near": ("disease_near", {}), "radio": ("farm_radio", {}), "talk": ("crop_talk", {}), "story": ("season_story", {}),
-    "truck": ("show_trucks", {}), "family": ("show_family", {}), "school": ("lesson", {}),
+    "profile": ("show_profile", {}), "claim": ("show_losses", {}), "health": ("field_health", {}),
+    "near": ("disease_near", {}), "truck": ("show_trucks", {}),
 }  # fmt: skip
 
 
@@ -776,9 +768,7 @@ def look_of(user: Doc) -> str:
 
 
 @tool(
-    "{scarf?: bool, friend?: "
-    + "|".join(f'"{name}" ({look})' for name, look in FRIENDS.items())
-    + '} change how the assistant on the screen looks (its character, robot, avatar, face); no character named: leave friend out and the next one comes; to show or list which ones there are: friend "all"; to see them move and play in 3D, the playground: friend "play"; put its red scarf (cloth) on or off: scarf true or false'
+    '{scarf?: bool, friend?: "mitra" (green sprout)|"bholu" (soft plush cub)|"all"} change or list how you look; no name: leave friend out; scarf puts the red cloth on or off'
 )
 async def set_friend(ctx: Context, friend: str = "", scarf: bool | None = None) -> Result:
     if ctx.user.get("friend") not in FRIENDS:
@@ -805,7 +795,7 @@ async def set_friend(ctx: Context, friend: str = "", scarf: bool | None = None) 
 
 
 @tool(
-    "{name?, village?, district?, state?, land_acres?, crops?: [..], irrigation?, age?, gender?, owner?: bool, livestock?, equipment?} save facts the farmer tells about themself"
+    "{name?, village?, district?, state?, land_acres?, crops?: [..], irrigation?, age?, gender?, owner?: bool, livestock?, equipment?} save facts about the farmer"
 )
 async def update_profile(
     ctx: Context, name: str = "", village: str = "", district: str = "", state: str = "", land_acres: MaybeNumber = None,
@@ -857,7 +847,7 @@ def _about(user: Doc, fresh: list[str]) -> Doc:
     return {"known": known, "missing": [key for key in ABOUT if key not in known][:6], "fresh": fresh}
 
 
-@tool("{} the farmer's own details: name, place, land, crops and what is still empty", lookup=True)
+@tool("{} the farmer's own details", lookup=True)
 async def show_profile(ctx: Context) -> Result:
     data = _about(ctx.user, [])
     return Result(
@@ -874,7 +864,7 @@ async def whatsapp(ctx: Context, text: Annotated[str, Field(min_length=1, max_le
 
 
 @tool(
-    '{topic?: "prices"|"weather"|"land"|"schemes"|"advice"|"market"} ONLY when asked if the data is true or its source: where it comes from, how fresh it is and its limits',
+    '{topic?: "prices"|"weather"|"land"|"schemes"|"advice"|"market"} ONLY when asked if data is true or where it comes from',
     lookup=True,
 )
 async def show_trust(ctx: Context, topic: str = "") -> Result:
@@ -903,7 +893,7 @@ SAMPLE_WORK = [
 
 
 @tool(
-    '{what?: "all"|"crops"|"money"|"diary"|"tasks"|"alerts"|"market", count?} add made-up sample entries when the farmer asks for dummy, demo or test data'
+    '{what?: "all"|"crops"|"money"|"diary"|"tasks"|"alerts"|"market", count?} add dummy, demo or test entries when asked'
 )
 async def add_samples(ctx: Context, what: str = "all", count: int = 3) -> Result:
     store, user, count = ctx.c.store, ctx.user, max(1, min(count, 12))
@@ -941,7 +931,7 @@ async def add_samples(ctx: Context, what: str = "all", count: int = 3) -> Result
     return Result(card, fact=f"Added {len(made)} sample entries")
 
 
-@tool("{} remove every sample entry that add_samples made")
+@tool("{} remove those sample entries")
 async def clear_samples(ctx: Context) -> Result:
     totals: dict[str, int] = {}
     for name in ("entries", "tasks", "alerts", "crops", "listings", "fields", "scans", "kept", "pools", "links"):
@@ -987,7 +977,7 @@ async def undo_last(ctx: Context) -> Result:
 
 
 @tool(
-    "{changes: {input name: new value}} the farmer corrects what was saved last: 'no, 650', 'make it 15 quintal', 'it was onion, not wheat', '70 percent, not half', 'yesterday, not today'. Give only the inputs that change; never save a second one"
+    "{changes: {input name: new value}} correct what was saved last: 'no, 650', 'onion, not wheat', 'yesterday, not today'. Only the inputs that change; never save a second one"
 )
 async def change_last(ctx: Context, changes: dict[str, Any]) -> Result:
     rows = await ctx.c.store.find("cards", user_id=ctx.user["id"], limit=12)
@@ -1009,7 +999,7 @@ async def change_last(ctx: Context, changes: dict[str, Any]) -> Result:
     raise LookupError(done.fact or "that change does not fit")
 
 
-@tool("{} the farmer takes back the request made in this same sentence; never for leaving a truck or a page")
+@tool("{} the farmer takes back the request in this same sentence")
 async def never_mind(ctx: Context) -> Result:
     return Result(ui={"type": "stay"}, fact="Nothing was changed")
 
@@ -1021,9 +1011,9 @@ async def speak_pace(ctx: Context, pace: Literal["slow", "normal"] = "slow") -> 
     )
 
 
-@tool("{} start the guided tour of the app")
+@tool("{} explain the open page: the app points at its parts and speaks")
 async def start_tour(ctx: Context) -> Result:
-    return Result(ui={"type": "tour"}, fact="Tour started")
+    return Result(ui={"type": "tour"}, fact="")
 
 
 @tool("{} the farmer says bye or stop")

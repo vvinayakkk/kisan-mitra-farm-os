@@ -84,25 +84,6 @@ def test_a_cost_still_to_come_is_work():
     assert found["type"] == "add_task"
 
 
-def test_money_is_never_shown_to_family_unless_it_was_said():
-    ask = {"type": "invite_family", "name": "Ravi", "sees": ["work", "money"]}
-    assert heard.settle("add my son Ravi", "family", ask)["sees"] == ["work"]
-    assert "money" in heard.settle("let Ravi see the accounts", "family", ask)["sees"]
-
-
-@pytest.mark.parametrize(
-    "said, code",
-    [
-        ("the code is AB23CD45", "AB23CD45"),
-        ("A B 2 3 C D 4 5", "AB23CD45"),
-        ("my tomato is sick", ""),
-        ("spent 45000000", ""),
-    ],
-)
-def test_a_join_code_is_heard(said, code):
-    assert life.family_code(said) == code
-
-
 @pytest.mark.parametrize("said", ["नको", "வேண்டாம்", "no", "નહીં", "ଦରକାର ନାହିଁ", "not dry"])
 def test_no_is_understood(said):
     assert has("not", said)
