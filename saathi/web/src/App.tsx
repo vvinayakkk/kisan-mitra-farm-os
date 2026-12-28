@@ -1,6 +1,7 @@
 import { Download, RefreshCw } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { AuthFrame } from './components/AuthFrame'
+import { Crash } from './components/Crash'
 import { MiniVoice, Sidebar } from './components/Nav'
 import { Sheet } from './components/Sheet'
 import { Loading } from './components/Ui'
@@ -74,7 +75,7 @@ function Shell({ welcome }: { welcome: boolean }) {
   return (
     <div className="shell farm-shell"><div className={`frame ${place.route === 'home' ? 'frame-landing' : ''}`}>
       {!bare && place.route !== 'home' && <Sidebar />}
-      <div className="content"><Suspense fallback={<div className="page"><Loading /></div>}><Screen key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`} /></Suspense></div></div>
+      <div className="content"><Crash key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`}><Suspense fallback={<div className="page"><Loading /></div>}><Screen /></Suspense></Crash></div></div>
       {(active || place.route !== 'home') && <MiniVoice arriving={bare} />}
       {overlay === 'voice' && <Voice />}
       {overlay === 'chat' && <Chat />}
