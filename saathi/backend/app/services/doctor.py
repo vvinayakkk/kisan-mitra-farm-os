@@ -9,6 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from app.core.clock import today
+from app.core.ids import new_id
 from app.domain import crops, geo
 from app.providers.groq import Groq
 from app.store import Doc, DocumentStore
@@ -234,6 +235,15 @@ async def examine(groq: Groq, model: str, image: bytes, mime: str, language: Lan
         "retake": str(seen.get("retake") or "")[:200],
         "care": known,
     }
+
+
+async def keep(store: DocumentStore, user: Doc, found: Doc) -> Doc:
+    """A finished check in the farmer's list, counted for the neighbours by district only."""
+    scan = {"id": new_id("scn"), "user_id": user["id"], "status": "saved", **found, "care": None}
+    scan["care_id"] = (found.get("care") or {}).get("id")
+    if user.get("lat"):
+        scan |= {"lat": round(user["lat"], 1), "lon": round(user["lon"], 1), "district": user.get("district")}
+    return await store.put("scans", scan)
 
 
 async def nearby(store: DocumentStore, user: Doc) -> list[Doc]:

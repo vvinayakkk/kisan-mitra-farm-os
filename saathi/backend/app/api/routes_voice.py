@@ -6,11 +6,10 @@ from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Respo
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.agent import scene, spoken, tools, touch
+from app.agent import eyes, scene, spoken, tools, touch
 from app.agent import trail as steps
 from app.agent.turn import Turn, TurnInput
 from app.api.deps import ContainerDep, UserDep, VoiceUserDep
-from app.core.ids import new_id
 from app.domain import crops
 from app.providers.errors import ProviderUnavailable
 from app.services import doctor, farm, push
@@ -54,12 +53,16 @@ async def turn(
     trail: Annotated[str, Form(max_length=6000)] = "",
     shown: Annotated[str, Form(max_length=4000)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
+    frame: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
     sound = await audio.read(MAX_AUDIO + 1) if audio else None
     if sound is not None and len(sound) > MAX_AUDIO:
         raise HTTPException(413, "Recording too long")
     if sound is None and not (text and text.strip()):
         raise HTTPException(422, "Send audio or text")
+    sight = await frame.read(MAX_IMAGE + 1) if frame else None
+    if sight is not None and (len(sight) > MAX_IMAGE or not sight.startswith(IMAGE_HEADS["image/jpeg"])):
+        raise HTTPException(415, "Send the picture as a JPEG")
     data = TurnInput(
         user=user,
         language=resolve(language or user.get("language")).code,
@@ -77,6 +80,7 @@ async def turn(
         step=step,
         before=before,
         shown=scene.parts(shown),
+        frame=sight,
     )
     return StreamingResponse(
         _ndjson(Turn(c, data).run()),
@@ -159,6 +163,22 @@ async def _warn(c: Container, scan: Doc) -> None:
         await push.send(c, uid, name, spoken.say(lang, "near_push"), "near")
 
 
+@router.post("/call/look")
+async def call_look(
+    user: VoiceUserDep, c: ContainerDep, image: Annotated[UploadFile, File()], language: Annotated[str, Form()] = ""
+) -> Doc:
+    """A glance at the live camera; nothing is kept."""
+    data = await image.read(MAX_IMAGE + 1)
+    if len(data) > MAX_IMAGE or not data.startswith(IMAGE_HEADS["image/jpeg"]):
+        raise HTTPException(415, "Send the picture as a JPEG")
+    if not c.groq.configured:
+        raise HTTPException(503, "AI key not set (GROQ_API_KEYS)")
+    try:
+        return await eyes.look(c.groq, c.settings.vision_model, data, language or user.get("language") or "")
+    except ProviderUnavailable as error:
+        raise HTTPException(503, "Could not read the picture, please retry") from error
+
+
 @router.post("/doctor/photo")
 async def photo(
     user: VoiceUserDep,
@@ -183,11 +203,7 @@ async def photo(
         raise HTTPException(503, "Could not read the photo, please retry") from error
     if not found["plant"]:
         return found
-    scan = {"id": new_id("scn"), "user_id": user["id"], "status": "saved", **found, "care": None}
-    scan["care_id"] = (found.get("care") or {}).get("id")
-    if user.get("lat"):
-        scan |= {"lat": round(user["lat"], 1), "lon": round(user["lon"], 1), "district": user.get("district")}
-    await c.store.put("scans", scan)
+    scan = await doctor.keep(c.store, user, found)
     if scan.get("problem"):
         later.add_task(_warn, c, scan)
     return {**found, "id": scan["id"], "day": scan.get("created_at")}
