@@ -1,4 +1,4 @@
-import { AlarmClock, BarChart3, Bell, BookOpen, Calculator, Camera, Check, CheckCheck, CloudSun, Download, Droplets, FileText, FlaskConical, Handshake, Landmark, Layers, Lightbulb, ListChecks, Map as MapIcon, MapPin, MessageCircle, Mic, Phone, PieChart, Repeat2, RotateCcw, Ruler, Scale, ScanSearch, ShieldCheck, ShoppingBasket, SprayCan, Sprout, Trash2, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlarmClock, BarChart3, Bell, BookOpen, Calculator, Camera, Check, CheckCheck, CloudSun, Download, Droplets, FileText, Film, FlaskConical, Footprints, GraduationCap, Handshake, History, Landmark, Layers, Lightbulb, ListChecks, Map as MapIcon, MapPin, MessageCircle, Mic, Phone, PieChart, Radar, Radio, ReceiptIndianRupee, Repeat2, RotateCcw, Ruler, Satellite, Scale, ScanBarcode, ScanSearch, ShieldAlert, ShieldCheck, ShoppingBasket, SprayCan, Sprout, Trash2, Truck, UserRound, Users, Wallet, X, type LucideIcon } from 'lucide-react'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { FEATURES } from './FeatureHub'
 import { Glyph } from './Glyph'
@@ -13,12 +13,14 @@ import { Donut, PriceChart, Ring } from './Charts'
 import { Paper } from './Paper'
 import { Change, Source } from './Ui'
 import { Show } from '../world/Show'
+import { LIFE_KINDS, LifeBody, LifeShow } from './LifeCards'
 import { Details, FileCard, LandScene, listTitle, Offers, PlantCamera, Rows } from './VoiceCards'
 
 const ICONS: Record<string, LucideIcon> = {
   price: BarChart3, sell: Scale, alert: Bell, task: AlarmClock, done: CheckCheck, money: Wallet, diary: BookOpen, harvest: ShoppingBasket, ledger: PieChart, crop: Sprout, guide: BookOpen, grow: Lightbulb,
   dose: FlaskConical, weather: CloudSun, spray: SprayCan, water: Droplets, symptoms: ScanSearch, scan: ScanSearch, schemes: Landmark, form: FileText, contact: Phone, listing: Handshake, listings: Handshake,
   list: ListChecks, profile: UserRound, removed: Trash2, offers: Handshake, land: MapIcon, units: Ruler, profit: Scale, camera: Camera, file: Download,
+  loss: ShieldAlert, bill: ReceiptIndianRupee, label: ScanBarcode, haggle: Handshake, radio: Radio, croptalk: Sprout, health: Satellite, warn: Radar, walk: Footprints, trucks: Truck, family: Users, lesson: GraduationCap, replay: History, story: Film,
   swaps: Repeat2, loan: Calculator, whatsapp: MessageCircle, here: MapPin, trust: ShieldCheck, samples: Layers, visual: Lightbulb, kept: CheckCheck,
 }
 const Kind = createContext('')
@@ -206,6 +208,8 @@ function Body({ card, stage }: { card: Card; stage?: boolean }): ReactNode {
       {!d.removed && <p className="tiny">{t.sampleNote}</p>}
     </>
     case 'visual': return <><Head image={hintArt(d.title)} title={d.title} />{!stage && <div className="visual">{d.items.map((item: Json, i: number) => <div key={i}><span className="rank">{i + 1}</span><div><b>{item.label}</b>{item.note && <small>{item.note}</small>}</div></div>)}</div>}</>
+    case 'loss': case 'bill': case 'label': case 'haggle': case 'radio': case 'croptalk': case 'health': case 'warn': case 'walk': case 'trucks': case 'family': case 'lesson': case 'replay': case 'story':
+      return <LifeBody card={card} head={(title, note, side) => <Head image={cropArt(d.crop)} title={title} note={note} side={side} />} />
     default: return <Head image={'idea'} title={d.title ?? card.kind} />
   }
 }
@@ -227,7 +231,7 @@ export function SprayStrip({ hours, windows }: { hours: Json[]; windows: Json[] 
   return <div className="spray" dir="ltr">{hours.slice(0, 36).map((hour, i) => <span key={hour.time} className={windows.some((w) => hour.time >= w.from && hour.time < w.to) ? 'good' : hour.rain > 0 ? 'wet' : ''}>{i % 6 === 0 && <small>{hourOf(hour.time, language)}</small>}</span>)}</div>
 }
 
-const SAVED = new Set(['alert', 'task', 'done', 'money', 'diary', 'harvest', 'crop', 'form', 'listing', 'removed', 'offers'])
+const SAVED = new Set(['alert', 'task', 'done', 'money', 'diary', 'harvest', 'crop', 'form', 'listing', 'removed', 'offers', 'loss', 'bill', 'walk', 'trucks', 'family'])
 
 /** `stage` adds the 3D drawing on top; only the newest card on the voice screen has it, so one drawing runs at a time. */
 export function FarmCard({ card, stage }: { card: Card; stage?: boolean }) {
@@ -237,7 +241,7 @@ export function FarmCard({ card, stage }: { card: Card; stage?: boolean }) {
   const act = async (step: 'confirm' | 'undo' | 'dismiss') => { setBusy(true); await voice.decide(card, step); setBusy(false) }
   return (
     <article className={`fcard k-${card.kind} ${card.status}`}>
-      {stage && <Show card={card} big />}
+      {stage && (LIFE_KINDS.includes(card.kind) ? <LifeShow card={card} /> : <Show card={card} big />)}
       <Kind.Provider value={card.kind}><Body card={card} stage={stage} /></Kind.Provider>
       {card.status === 'waiting' && <footer><button className="btn soft sm" disabled={busy} onClick={() => void act('dismiss')}><X size={16} />{t.no}</button><button className="btn sm grow" disabled={busy} onClick={() => void act('confirm')}><Check size={16} />{t.postIt}</button></footer>}
       {card.status === 'done' && SAVED.has(card.kind) && card.undo?.length > 0 && <footer className="quiet"><span><Check size={14} />{t.saved}</span><button disabled={busy} onClick={() => void act('undo')}><RotateCcw size={14} />{t.undo}</button></footer>}
