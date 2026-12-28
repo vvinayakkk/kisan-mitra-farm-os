@@ -1,5 +1,5 @@
 import { Handshake, MapPin } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Glyph } from '../../components/Glyph'
 import { Spark } from '../../components/Charts'
 import { Tabs } from '../../components/Kit'
@@ -24,6 +24,7 @@ export function Market() {
   const [group, setGroup] = useState('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<Sort>((['up', 'down', 'high'] as const).find((name) => name === place.view) ?? 'mine')
+  useEffect(() => { if (place.view === 'up' || place.view === 'down' || place.view === 'high') setSort(place.view) }, [place])
   const [picked, setPicked] = useState('')
   const [count, setCount] = useState(8)
   const [hint, setHint] = useState(() => !read('km.mk_hint', false))

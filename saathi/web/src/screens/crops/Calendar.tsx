@@ -1,5 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Flame, Hand, Plus, Rows3, Waves } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Glyph'
 import { Tabs } from '../../components/Kit'
 import { Page, Section, Source } from '../../components/Ui'
@@ -13,7 +13,8 @@ import { useHint } from './lib'
 import { River } from './River'
 import { fallsOn, isWet, taskArt, useWork, WorkLine } from './work'
 
-type View = 'season' | 'month' | 'week' | 'day'
+const VIEWS = ['season', 'month', 'week', 'day'] as const
+type View = (typeof VIEWS)[number]
 
 export function Calendar() {
   const { place } = useApp()
@@ -24,11 +25,12 @@ function Planner() {
   const { t, tr, home, language, place, crops } = useApp()
   const work = useWork()
   const today = todayIso()
-  const [view, setView] = useState<View>((['season', 'month', 'week', 'day'] as const).find((item) => item === place.view) ?? 'season')
+  const [view, setView] = useState<View>(VIEWS.find((item) => item === place.view) ?? 'season')
   const [day, setDay] = useState(today)
   const [open, setOpen] = useState('')
   const [adding, setAdding] = useState(place.view === 'add' ? '07:00' : '')
   const [hint, used] = useHint('river')
+  useEffect(() => { if (VIEWS.includes(place.view as View)) setView(place.view as View); if (place.view === 'add') setAdding('07:00') }, [place])
   const days = home?.weather?.days ?? []
   const on = (date: string) => work.tasks.filter((task) => fallsOn(task, date))
   const late = work.tasks.filter((task) => task.day < today)

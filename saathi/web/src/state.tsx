@@ -139,7 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef({ place, overlay })
   stateRef.current = { place, overlay }
   const move = useCallback((next: { place: Place; overlay: Overlay }, push = true) => {
-    setPlace(next.place)
+    setPlace((now) => (push || JSON.stringify(now) !== JSON.stringify(next.place) ? next.place : now))
     setOverlay(next.overlay)
     if (push) history.state?.sheet ? history.replaceState(next, '') : history.pushState(next, '')
     if (next.place !== stateRef.current.place) window.scrollTo(0, 0)

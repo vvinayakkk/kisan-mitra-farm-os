@@ -1,5 +1,5 @@
 import { ChevronRight, GitCompareArrows, Lightbulb, Plus, SplitSquareHorizontal, Sprout } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Glyph } from '../components/Glyph'
 import { Tabs } from '../components/Kit'
 import { Sheet } from '../components/Sheet'
@@ -19,7 +19,8 @@ import { Wheel } from './crops/Wheel'
 
 export { Calendar } from './crops/Calendar'
 
-type Tab = 'mine' | 'compare' | 'mix' | 'ideas'
+const TABS = ['mine', 'compare', 'mix', 'ideas'] as const
+type Tab = (typeof TABS)[number]
 
 export function Crops() {
   const { place, crops } = useApp()
@@ -30,13 +31,14 @@ export function Crops() {
 function CropHome() {
   const { t, crops, cropName, place, home, go } = useApp()
   const [first, id = ''] = (place.view ?? '').split(':')
-  const [tab, setTab] = useState<Tab>((['mine', 'compare', 'mix', 'ideas'] as const).find((item) => item === first) ?? 'mine')
+  const [tab, setTab] = useState<Tab>(TABS.find((item) => item === first) ?? 'mine')
   const [mine, setMine] = useState(id)
   const [peek, setPeek] = useState('')
   const [picks, setPicks] = useState<string[]>(() => [...new Set(home?.crops.length ? home.crops.map((crop) => crop.crop) : home?.profile.crops ?? [])].slice(0, 3))
   const [adding, setAdding] = useState(first === 'add')
   const [query, setQuery] = useState('')
   const below = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (TABS.includes(first as Tab)) { setTab(first as Tab); if (id) setMine(id) } if (first === 'add') setAdding(true) }, [place])
   const show = (next: Tab) => { setTab(next); window.setTimeout(() => below.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30) }
   const shown = crops.filter((item) => `${item.name} ${Object.values(item.names).flat().join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()))
   const pick = (crop: string) => { setPicks((old) => (old.includes(crop) ? old : [...old.slice(-2), crop])); show('compare') }
