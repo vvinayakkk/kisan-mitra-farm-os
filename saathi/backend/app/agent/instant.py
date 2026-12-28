@@ -145,6 +145,12 @@ FORMS = {
     "solar pump": "solar_pump",
     "tractor": "machinery",
 }
+MOVE = {
+    "top": r"(?:go|scroll|move)?\s*(?:back )?(?:to )?(?:the )?(?:very )?top(?: of (?:the |this )?page)?|सबसे ऊपर(?: जाओ| चलो)?|सर्वात वर(?: जा)?",
+    "bottom": r"(?:go|scroll|move)?\s*(?:to )?(?:the )?(?:very )?bottom(?: of (?:the |this )?page)?|सबसे नीचे(?: जाओ| चलो)?|सर्वात खाली(?: जा)?",
+    "down": r"(?:go|scroll|move) down(?: a (?:bit|little))?|(?:थोड़ा )?नीचे (?:जाओ|करो|चलो|स्क्रॉल करो)|खाली जा|নিচে যাও|கீழே போ|కిందికి వెళ్ళు|ಕೆಳಗೆ ಹೋಗು|താഴേക്ക് പോകൂ|નીચે જાઓ|ਹੇਠਾਂ ਜਾਓ|ତଳକୁ ଯାଅ",
+    "up": r"(?:go|scroll|move) up(?: a (?:bit|little))?|(?:थोड़ा )?ऊपर (?:जाओ|करो|चलो|स्क्रॉल करो)|वर जा|উপরে যাও|மேலே போ|పైకి వెళ్ళు|ಮೇಲೆ ಹೋಗು|മുകളിലേക്ക് പോകൂ|ઉપર જાઓ|ਉੱਪਰ ਜਾਓ|ଉପରକୁ ଯାଅ",
+}
 UNDO = re.compile(
     r"^\s*(?:undo|undo (?:that|it)|(?:undo|remove|delete|cancel) (?:the |my )?last(?: (?:one|thing|entry|task|work|action))?|पिछला (?:वाला )?(?:हटाओ|हटा दो|रद्द करो)|आखिरी (?:वाला )?(?:हटाओ|हटा दो)|take (?:it|that|this) back|(?:इसे|यह|उसे|ये) (?:वापस )?(?:हटा दो|हटाओ|रद्द करो|वापस लो)|(?:हे|ते) (?:परत घ्या|काढून टाका|रद्द करा)|वापस लो|वापस करो|wapas lo|hatao|हटाओ|रद्द करो|काढून टाका|परत घ्या|"
     r"মুছে দাও|ফিরিয়ে নাও|திரும்ப எடு|நீக்கு|వెనక్కి తీసుకో|తీసేయ్|ಹಿಂದೆ ತೆಗೆದುಕೋ|ತೆಗೆದುಹಾಕು|തിരിച്ചെടുക്കൂ|പാછું લો|પાછું લો|ਵਾਪਸ ਲਓ|ਹਟਾਓ|ଫେରାଇ ନିଅ)\s*[.!।]*\s*$",
@@ -518,6 +524,9 @@ def match(text: str, waiting: bool) -> Match | None:
     reply = words.answer(text)
     if waiting and reply is not None:
         return Match("yes" if reply else "no")
+    for side, pattern in MOVE.items():
+        if re.fullmatch(rf"\s*(?:please )?(?:{pattern})(?: please)?\s*[.!।]*\s*", text, re.I):
+            return Match("work", [{"type": "scroll", "to": side}])
     if UNDO.match(text):
         return Match("undo", [{"type": "undo_last"}])
     if THANKS.match(text):

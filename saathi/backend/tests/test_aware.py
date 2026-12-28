@@ -196,3 +196,18 @@ def test_a_field_is_filled_by_its_name():
     assert touch.filled("ज़मीन एकड़ में 6 कर दो", rows) == done
     assert touch.filled("I sold onion at a price of 2000", rows) is None
     assert touch.filled("land in acres", rows) is None
+
+
+@pytest.mark.parametrize(
+    ("said", "to"),
+    [
+        ("go to the top", "top"),
+        ("Scroll down.", "down"),
+        ("थोड़ा नीचे जाओ", "down"),
+        ("scroll to the bottom", "bottom"),
+        ("वर जा", "up"),
+    ],
+)
+def test_the_page_moves_without_the_model(said, to):
+    assert instant.match(said, False).actions == [{"type": "scroll", "to": to}]
+    assert instant.match("go to the market page", False).actions[0]["type"] == "open_screen"
