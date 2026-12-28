@@ -46,7 +46,7 @@ def lessons(crop: str, stage: int, language: str) -> list[Doc]:
             "title": tell("sl_stage", stage=words(now["name"])),
             "cards": [
                 tell("sl_stage_now", stage=words(now["name"]), days=now["days"]),
-                *[words(work) for work in now["work"]],
+                *([tell("sl_stage_work", work=", ".join(words(work) for work in now["work"]))] if now["work"] else []),
             ],
             "quiz": [
                 _quiz(
@@ -124,10 +124,10 @@ def lessons(crop: str, stage: int, language: str) -> list[Doc]:
                 "kind": row["kind"],
                 "care": row["id"],
                 "cards": [
-                    *[words(text) for text in row["symptoms"][:2]],
+                    tell("sl_signs", signs=", ".join(words(text) for text in row["symptoms"][:2])),
                     tell("sl_spread", how=words(row["spread"])),
-                    words(row["now"][0]),
-                    words(row["prevent"][0]),
+                    tell("sl_do", work=words(row["now"][0])),
+                    tell("sl_later", work=words(row["prevent"][0])),
                 ],
                 "quiz": [
                     _quiz(
