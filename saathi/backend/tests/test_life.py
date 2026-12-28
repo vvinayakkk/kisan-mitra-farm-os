@@ -10,7 +10,7 @@ import pytest
 from app.agent import life, prompt, spoken, tools, trail, turn
 from app.core.clock import iso_now, now, today
 from app.services import farm
-from app.services.life import around, family, haggle, labels, losses, replay, satellite, school, trucks
+from app.services.life import around, bills, family, haggle, labels, losses, replay, satellite, school, trucks
 
 WEB = Path(__file__).parents[2] / "web/src"
 PAGES = (
@@ -368,3 +368,22 @@ def test_a_banned_pesticide_and_the_news_need_no_model():
         assert life.asked(replace(context(Box()), said=said))["type"] == work, said
     for said in ("open the farm radio page", "I sprayed endosulfan yesterday", "write in my diary: bought endosulfan"):
         assert not life.asked(replace(context(Box()), said=said)), said
+
+
+def test_a_mandi_stuck_on_a_wrong_price_gives_way_to_the_state():
+    day = today() - timedelta(days=3)
+
+    class Stuck:
+        own = 4900
+
+        def quotes(self, *_, **__):
+            return [{"market_id": 1, "state": "Maharashtra", "name": "Kalyan"}]
+
+        def history(self, _, *, market=None, **__):
+            price = self.own if market else 2190
+            return [{"day": day.isoformat(), "modal": price, "min": price, "max": price}]
+
+    stuck = Stuck()
+    assert bills.average(stuck, "onion", None, "Maharashtra", day)["price"] == 2190
+    stuck.own = 2500
+    assert bills.average(stuck, "onion", None, "Maharashtra", day)["name"] == "Kalyan"

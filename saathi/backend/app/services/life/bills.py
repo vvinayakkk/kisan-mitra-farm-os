@@ -97,14 +97,20 @@ def check(market: Market, bill: Doc, here: tuple[float, float] | None, state: st
 def average(
     market: Market, crop: str, here: tuple[float, float] | None, state: str, day: date, place: str = ""
 ) -> Doc | None:
-    """The usual price on that day: the named mandi first, else the nearest one, else the state."""
+    """The usual price on that day: the named mandi first, else the nearest one, else the state.
+
+    Some mandis send the same wrong figure for weeks, so one far from the state average gives way to that average."""
     named = market.quotes(crop, near=here, place=place.split()[0], limit=1, days=60) if place.split() else []
     quote = next(iter(named or market.quotes(crop, near=here, limit=1, days=60)), None)
     back = (today() - day).days + 12
-    line = market.history(crop, market=quote["market_id"], days=back) if quote else []
-    at = min(line, key=lambda p: abs((date.fromisoformat(p["day"]) - day).days), default=None)
-    if not at or abs((date.fromisoformat(at["day"]) - day).days) > 7:
-        line = market.history(crop, state=(quote or {}).get("state") or state, days=back)
-        at = min(line, key=lambda p: abs((date.fromisoformat(p["day"]) - day).days), default=None)
-        return {"price": at["modal"], "day": at["day"], "name": (quote or {}).get("state") or state} if at else None
-    return {"price": at["modal"], "min": at["min"], "max": at["max"], "day": at["day"], "name": quote["name"]}
+    region = (quote or {}).get("state") or state
+    own = _at(market.history(crop, market=quote["market_id"], days=back), day) if quote else None
+    wide = _at(market.history(crop, state=region, days=back), day)
+    close = own and abs((date.fromisoformat(own["day"]) - day).days) <= 7
+    if close and (not wide or wide["modal"] * 0.55 <= own["modal"] <= wide["modal"] * 1.8):
+        return {"price": own["modal"], "min": own["min"], "max": own["max"], "day": own["day"], "name": quote["name"]}
+    return {"price": wide["modal"], "day": wide["day"], "name": region} if wide else None
+
+
+def _at(line: list[Doc], day: date) -> Doc | None:
+    return min(line, key=lambda p: abs((date.fromisoformat(p["day"]) - day).days), default=None)
