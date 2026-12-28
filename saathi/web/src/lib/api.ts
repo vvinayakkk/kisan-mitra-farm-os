@@ -64,7 +64,7 @@ export const api = {
 }
 
 export async function* streamTurn(
-  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string },
+  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string },
   signal: AbortSignal,
 ): AsyncGenerator<TurnEvent> {
   const form = new FormData()
@@ -80,6 +80,7 @@ export async function* streamTurn(
   if (input.controls) form.append('controls', input.controls)
   if (input.step) form.append('step', String(input.step))
   if (input.shown) form.append('shown', input.shown.slice(0, 3900))
+  if (input.trail) form.append('trail', input.trail)
   if (input.before) form.append('before', input.before.slice(-1400))
   const response = await request('/voice/turn', { method: 'POST', body: form, signal })
   const reader = response.body!.getReader()
@@ -90,12 +91,25 @@ export async function* streamTurn(
     rest += decoder.decode(value, { stream: !done })
     const lines = rest.split('\n')
     rest = lines.pop() ?? ''
-    for (const line of lines) if (line) yield JSON.parse(line) as TurnEvent
+    for (const line of lines) {
+      if (!line) continue
+      const event = JSON.parse(line) as TurnEvent
+      yield event
+      if (event.type === 'done') {
+        void (async () => { while (!(await reader.read()).done); })().catch(() => undefined)
+        return
+      }
+    }
     if (done) return
   }
 }
 
 const memory = new Map<string, unknown>()
+const OWN = /^\/(kept|alerts|exchange|forms)/
+const shown = new Set<() => Promise<void>>()
+
+/** Lists the farmer can change by voice are read again on the open page. */
+export const reloadKept = () => shown.forEach((reload) => void reload())
 
 /** Shows the last saved copy at once, then the fresh answer. Works offline with the saved copy. */
 export function useData<T>(path: string | null): { data: T | null; error: boolean; reload: () => Promise<void> } {
@@ -122,6 +136,9 @@ export function useData<T>(path: string | null): { data: T | null; error: boolea
     setData((memory.get(path) as T) ?? read<T | null>(`km.d.${path}`, null))
     setError(false)
     void reload()
+    if (!OWN.test(path)) return
+    shown.add(reload)
+    return () => { shown.delete(reload) }
   }, [path, reload])
   return { data, error, reload }
 }

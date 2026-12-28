@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { isFriend } from '../components/friends'
 import { useApp, type Route } from '../state'
-import { api, ApiError, streamTurn, useData } from './api'
+import { api, ApiError, reloadKept, streamTurn, useData } from './api'
 import { saveAccounts, saveRecords } from './files'
 import { haptic } from './haptics'
 import { openLink } from './native'
-import { act, onOverlay, readControls, settle } from './screen'
+import { act, onOverlay, readControls, scroll, settle } from './screen'
+import { note, pageBefore, readTrail } from './trail'
 import { SpeechPlayer } from './player'
 import { VoiceRecorder } from './recorder'
 import type { Card, UiAction } from './types'
@@ -44,6 +45,8 @@ const Context = createContext<Voice | null>(null)
 export const useVoice = () => useContext(Context)!
 
 const STEPS = 5
+/** Cards of work that was really done, not answers to a question. */
+const DID = new Set(['task', 'money', 'diary', 'harvest', 'alert', 'done', 'crop', 'listing', 'removed', 'form', 'samples', 'kept'])
 let counter = 0
 const key = () => `i${(counter += 1)}`
 
@@ -58,7 +61,7 @@ function pageWords(): string {
   }).map((node) => node.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean)
   const cards = [...document.querySelectorAll<HTMLElement>('.voice-cards .fcard')].map((node) => node.innerText.replace(/\s+/g, ' ').trim()).join(' | ')
   const notes = [...document.querySelectorAll<HTMLElement>('.toast, .sheet h2, .notice')].map((node) => node.innerText.trim()).filter(Boolean).join(' | ')
-  return [notes && `Message shown now: ${notes}`, [...new Set(parts)].join(' | ').slice(0, cards ? 500 : 1500), cards && `On the voice screen: ${cards.slice(0, 900)}`].filter(Boolean).join(' | ')
+  return [notes && `Message shown now: ${notes}`, [...new Set(parts)].join(' | ').slice(0, cards ? 500 : 1500), cards && `On the voice screen: ${cards.slice(0, 900)}`].filter(Boolean).join(' | ').slice(0, 1950)
 }
 
 /** The parts of the drawing on the screen, so "explain this" is about them and it stays there. */
@@ -133,12 +136,19 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       }
       const route = action.crop && action.screen === 'market' ? 'price' : (action.screen as Route)
       app.go(route, { crop: action.crop, view: action.view })
+    } else if (action.type === 'scroll') return scroll(action.to)
+    else if (action.type === 'back') {
+      if (document.querySelector('.sheet')) { history.back(); return 'closed the open box' }
+      const { route, ...extra } = pageBefore()
+      app.go(route, extra)
+      return `went back to the ${route} page`
     } else if (action.type === 'open_camera') app.go('doctor', { view: 'camera' })
     else if (action.type === 'language' && action.language) app.setLanguage(action.language)
     else if (action.type === 'friend' && isFriend(action.friend)) {
       app.setFriend(action.friend)
       if (action.scarf !== undefined) app.setScarf(action.scarf)
     }
+    else if (action.type === 'scarf' && action.scarf !== undefined) app.setScarf(action.scarf)
     else if (action.type === 'profile' && action.profile) app.setProfile(action.profile)
     else if (action.type === 'tour') {
       app.go('home')
@@ -173,7 +183,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     try {
       const { app, form } = latest.current
       const speak = handsFree.current
-      const stream = streamTurn({ ...input, language: app.language, speak, screen: app.overlay ?? app.place.route, form, crop: app.place.crop, seen: pageWords(), page: app.place.route, controls: JSON.stringify(readControls()), shown: JSON.stringify(shownParts()) }, control.signal)
+      const stream = streamTurn({ ...input, language: app.language, speak, screen: app.overlay ?? app.place.route, form, crop: app.place.crop, seen: pageWords(), page: app.place.route, controls: JSON.stringify(readControls(app.t)), shown: JSON.stringify(shownParts()), trail: readTrail() }, control.signal)
       for await (const event of stream) {
         if (run.current !== mine) return
         if (event.type === 'transcript' && event.text) said = event.text
@@ -186,6 +196,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           setFocus({ card: '', part: -1 })
           changed = true
           haptic.success()
+          if (DID.has(event.card.kind)) note(`Mitra did: ${event.card.kind} ${event.card.data?.title ?? event.card.data?.text ?? event.card.data?.item ?? event.card.data?.name ?? event.card.data?.who ?? event.card.data?.crop ?? ''}`)
           putCard(event.card)
           if (handsFree.current && !latest.current.app.overlay && !input.step) latest.current.app.show('voice')
         }
@@ -215,8 +226,9 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           add({ id: key(), kind: 'notice', text: event.code === 'stt_failed' ? latest.current.app.t.notHeard : latest.current.app.t.tryAgain })
         }
       }
+      if (abort.current === control) abort.current = null
       const done = await work
-      if (changed) void refresh()
+      if (changed) { void refresh(); reloadKept() }
       if (more && (input.step ?? 0) < STEPS) {
         await settle()
         if (run.current !== mine) return
@@ -350,6 +362,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     try {
       putCard(await api.card(card.id, step))
       void refresh()
+      reloadKept()
     } catch {
       toast(latest.current.app.t.tryAgain)
     }
