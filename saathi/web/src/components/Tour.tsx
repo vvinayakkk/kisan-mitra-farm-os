@@ -1,9 +1,13 @@
-import { Sprout, X } from 'lucide-react'
+import { Sprout, Volume2, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useId, useRef, useState } from 'react'
 import { fmt } from '../lib/i18n'
+import { api } from '../lib/api'
+import { useVoice } from '../lib/voice'
 import { useApp } from '../state'
+import { hush, speakOnce } from './Ui'
 
 export interface TourStep {
+  /** What to point at: a selector on the page. */
   target: string
   title: string
   body: string
@@ -15,10 +19,7 @@ const GAP = 14
 const EDGE = 16
 
 function visible(target: string): HTMLElement | null {
-  const node = document.querySelector<HTMLElement>(`[data-tour="${target}"]`)
-  if (!node) return null
-  const rect = node.getBoundingClientRect()
-  return rect.width > 0 && rect.height > 0 ? node : null
+  return [...document.querySelectorAll<HTMLElement>(target)].find((node) => { const rect = node.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 }) ?? null
 }
 
 function measure(node: HTMLElement): Box {
@@ -37,18 +38,12 @@ function place(box: Box, card: { width: number; height: number }) {
   return { top, left, arrowLeft: Math.min(Math.max(box.left + box.width / 2 - left, 24), card.width - 24), under }
 }
 
-export function Tour({ steps, onDone, activeIndex, onIndexChange }: {
-  steps: TourStep[]
-  onDone: () => void
-  activeIndex?: number
-  onIndexChange?: (index: number) => void
-}) {
-  const { t } = useApp()
-  const [available, setAvailable] = useState<TourStep[] | null>(null)
-  const [ownIndex, setOwnIndex] = useState(0)
-  const all = activeIndex === undefined ? available : steps
-  const index = activeIndex ?? ownIndex
-  const setIndex = onIndexChange ?? setOwnIndex
+/** Points at the parts of a page one after the other and says what each is for. Moves on by itself while it can be heard. */
+export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: () => void }) {
+  const { t, language } = useApp()
+  const { hold } = useVoice()
+  const [all, setAll] = useState<TourStep[] | null>(null)
+  const [index, setIndex] = useState(0)
   const maskId = useId()
   const [box, setBox] = useState<Box | null>(null)
   const [size, setSize] = useState({ width: 340, height: 200 })
@@ -92,15 +87,40 @@ export function Tour({ steps, onDone, activeIndex, onIndexChange }: {
     }
   }, [update, onDone])
 
-  useLayoutEffect(() => {
-    if (activeIndex !== undefined) return
-    const timer = window.setTimeout(() => setAvailable(steps.filter((item) => visible(item.target))), 60)
-    return () => window.clearTimeout(timer)
-  }, [activeIndex, steps])
-
+  // The page may still be loading what the steps point at.
   useEffect(() => {
-    if (all && all.length === 0) onDone()
-  }, [all, onDone])
+    let tries = 0
+    const timer = window.setInterval(() => {
+      const here = steps.filter((item) => visible(item.target))
+      if (here.length < steps.length && (tries += 1) < 8) return
+      window.clearInterval(timer)
+      if (here.length) setAll(here)
+      else onDone()
+    }, 150)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const clips = useRef(new Map<number, Promise<string>>())
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { const goOn = hold(); return () => { hush(); goOn() } }, [hold])
+  useEffect(() => {
+    if (!all) return
+    let live = true
+    let timer = 0
+    const clip = (at: number) => {
+      if (!clips.current.has(at) && all[at]) { const made = api.speak(all[at].body, language); made.catch(() => undefined); clips.current.set(at, made) }
+      return clips.current.get(at)
+    }
+    const now = clip(index)
+    clip(index + 1)
+    setBusy(true)
+    void speakOnce(all[index].body, language, now).then((heard) => {
+      if (!live) return
+      setBusy(false)
+      if (heard) timer = window.setTimeout(() => (index < all.length - 1 ? setIndex(index + 1) : onDone()), 700)
+    })
+    return () => { live = false; window.clearTimeout(timer) }
+  }, [all, index, language])
 
   if (!all || !step || !box) return null
   const last = index === all.length - 1
@@ -121,7 +141,7 @@ export function Tour({ steps, onDone, activeIndex, onIndexChange }: {
       <div ref={card} className="tour-card" style={{ top: spot.top, left: spot.left }}>
         <span className={`tour-arrow ${spot.under ? 'up' : 'down'}`} style={{ left: spot.arrowLeft }} />
         <div className="row" style={{ gap: 8 }}>
-          <Sprout size={17} color="var(--forest)" />
+          {busy ? <Volume2 size={17} color="var(--forest)" /> : <Sprout size={17} color="var(--forest)" />}
           <span className="small strong grow">{all.length > 1 ? fmt(t.tourLabel, { n: index + 1, total: all.length }) : t.guideLabel}</span>
           <button className="icon-btn" style={{ width: 32, height: 32, marginRight: -8 }} onClick={onDone} aria-label={t.skipTour}>
             <X size={18} />
