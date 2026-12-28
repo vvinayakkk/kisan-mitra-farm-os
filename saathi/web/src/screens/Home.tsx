@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Wordmark } from '../components/Brand'
 import { DayAhead } from '../components/DayAhead'
 import { Farm3D, plotOf } from '../components/Farm3D'
-import { FEATURES } from '../components/FeatureHub'
+import { FEATURES, GROUPS } from '../components/FeatureHub'
 import { dayMoves, useMoves } from '../components/friends'
 import { Orb } from '../components/Orb'
 import { api } from '../lib/api'
@@ -30,6 +30,7 @@ export function TaskRow({ task }: { task: Task }) {
 }
 
 const TOOLS = FEATURES.filter(([id]) => ['market', 'doctor', 'schemes', 'exchange', 'crops', 'money', 'forms', 'tools'].includes(id))
+const MORE = GROUPS.map(([title, ids]) => ({ title, rows: FEATURES.filter(([id]) => (ids as readonly string[]).includes(id) && !TOOLS.some(([one]) => one === id) && !['weather', 'calendar', 'profile'].includes(id)) }))
 
 export function Home() {
   const { t, tr, home, profile, go, show, cropName, crops } = useApp()
@@ -82,6 +83,7 @@ export function Home() {
             <span className="home-farm-name"><MapPinned size={18} /><span className="grow"><b>{field ? tr(field.name) : t.addLand}</b><small>{field ? [fmt(t.acres, { n: field.acres }), growing && `${cropName(growing.crop)} ${fmt(t.dayN, { n: Math.max(0, growing.age) })}`].filter(Boolean).join(' · ') : t.addLandNote}</small></span><ArrowRight size={18} /></span>
           </button>
           <nav className="home-tools" aria-label={t.featureTitle}>{TOOLS.map(([id, Icon, title]) => <button type="button" key={id} onClick={() => go(id)}><span><Icon size={21} aria-hidden /></span>{t[title]}</button>)}</nav>
+          {MORE.map(({ title, rows }) => <nav key={title} className="home-more" aria-label={t[title]}><h2 className="subtitle">{t[title]}</h2><div>{rows.map(([id, Icon, name, note]) => <button type="button" key={id} onClick={() => go(id)}><span><Icon size={20} aria-hidden /></span><b>{t[name]}</b><small>{t[note]}</small></button>)}</div></nav>)}
         </div>
       </div>
     </main>

@@ -105,7 +105,7 @@ export async function* streamTurn(
 }
 
 const memory = new Map<string, unknown>()
-const OWN = /^\/(kept|alerts|exchange|forms)/
+const OWN = /^\/(kept|alerts|exchange|forms|life)/
 const shown = new Set<() => Promise<void>>()
 
 /** Lists the farmer can change by voice are read again on the open page. */

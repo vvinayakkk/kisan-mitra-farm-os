@@ -11,3 +11,5 @@
 .feature-sheet-chips { padding-block: 3px 8px; }
 .chat-panel .chat-head .icon-btn { flex-shrink: 0; }
 .chat-panel .chat-log { min-height: 54px; }
+.feature-group h3 { margin: 12px 4px 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.feature-group .feature-chips { justify-content: flex-start; }

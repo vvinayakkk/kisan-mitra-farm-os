@@ -25,12 +25,15 @@ const Playground = lazy(() => import('./screens/Playground'))
 const areas = {
   market: () => import('./screens/Market'), farm: () => import('./screens/Farm'), crops: () => import('./screens/Crops'), books: () => import('./screens/Books'), weather: () => import('./screens/Weather'),
   doctor: () => import('./screens/Doctor'), schemes: () => import('./screens/Schemes'), exchange: () => import('./screens/Exchange'), more: () => import('./screens/More'), tools: () => import('./screens/Tools'),
+  trade: () => import('./screens/life/Trade'), fields: () => import('./screens/life/Land'), people: () => import('./screens/life/People'),
 }
 const screen = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((module) => ({ default: module[name] })))
 const SCREENS: Record<Route, React.ComponentType> = {
   home: Home, market: screen(areas.market, 'Market'), price: screen(areas.market, 'Price'), land: screen(areas.farm, 'Land'), mark: screen(areas.farm, 'Mark'), crops: screen(areas.crops, 'Crops'), calendar: screen(areas.crops, 'Calendar'),
   diary: screen(areas.books, 'Diary'), money: screen(areas.books, 'Money'), weather: screen(areas.weather, 'Weather'), doctor: screen(areas.doctor, 'Doctor'), schemes: screen(areas.schemes, 'Schemes'), forms: screen(areas.schemes, 'Forms'),
   exchange: screen(areas.exchange, 'Exchange'), alerts: screen(areas.more, 'Alerts'), tools: screen(areas.tools, 'Tools'), profile: screen(areas.more, 'Profile'), play: Playground,
+  claim: screen(areas.fields, 'Claim'), bill: screen(areas.trade, 'Bill'), haggle: screen(areas.trade, 'Haggle'), label: screen(areas.fields, 'Label'), health: screen(areas.fields, 'Health'), near: screen(areas.fields, 'Near'),
+  walk: screen(areas.fields, 'Walk'), radio: screen(areas.people, 'Radio'), talk: screen(areas.people, 'Talk'), story: screen(areas.people, 'Story'), truck: screen(areas.trade, 'Truck'), family: screen(areas.people, 'Family'), school: screen(areas.people, 'School'),
 }
 
 export function App() {

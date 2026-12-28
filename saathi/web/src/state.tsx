@@ -11,6 +11,7 @@ import type { AppConfig, CropInfo, Home, Profile } from './lib/types'
 export type Route =
   | 'home' | 'market' | 'price' | 'land' | 'mark' | 'crops' | 'calendar' | 'diary' | 'money' | 'weather' | 'doctor' | 'schemes' | 'forms'
   | 'exchange' | 'alerts' | 'tools' | 'profile' | 'play'
+  | 'claim' | 'bill' | 'haggle' | 'label' | 'health' | 'near' | 'walk' | 'radio' | 'talk' | 'story' | 'truck' | 'family' | 'school'
 export type Overlay = 'voice' | 'chat' | null
 export interface Place { route: Route; crop?: string; view?: string }
 
