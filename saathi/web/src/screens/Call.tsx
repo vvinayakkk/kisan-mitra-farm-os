@@ -17,7 +17,7 @@ const LOOKS = 24
 /** A video call with Mitra: the camera stays open, every question goes out with what it shows at that moment. */
 export function Call() {
   const { t, language } = useApp()
-  const { phase, level, items, begin, tell, active, end, tap, send, eye, scan, clearScan, lead, cut } = useVoice()
+  const { phase, level, items, call, leave, direct, end, tap, send, eye, scan, clearScan, lead, cut } = useVoice()
   const video = useRef<HTMLVideoElement>(null)
   const camera = useRef<Eye | null>(null)
   const [ready, setReady] = useState(false)
@@ -63,12 +63,11 @@ export function Call() {
     }
     clearScan()
     void opening()
-    if (active) tell(t.cl_hello)
-    else begin(undefined, t.cl_hello)
+    call(t.cl_hello, () => now.thumbnail())
     const clock = window.setInterval(() => setSeconds((n) => n + 1), 1000)
     const wake = () => { if (!document.hidden && camera.current) void opening() }
     document.addEventListener('visibilitychange', wake)
-    return () => { document.removeEventListener('visibilitychange', wake); window.clearInterval(clock); eye.current = null; now.close(); camera.current = null; clearScan(); cut(first.current) }
+    return () => { document.removeEventListener('visibilitychange', wake); window.clearInterval(clock); eye.current = null; leave(); now.close(); camera.current = null; clearScan(); cut(first.current) }
   }, [])
 
   // While nobody talks, Mitra looks by itself each time the camera rests on something new.
@@ -123,7 +122,8 @@ export function Call() {
         <div className="call-sheet-in">{scan ? <><ScanBoxes picture={shot} scan={scan as Scan} busy={false} /><ScanView scan={scan as Scan} /></> : card?.kind === 'card' && <FarmCard card={card.card} />}</div></section>}
       <div className="call-words" aria-live="polite">
         {said && 'text' in said && <p className="mine">{said.text}</p>}
-        <p>{phase === 'thinking' ? lead || t.cl_looking : reply && 'text' in reply ? reply.text : t.cl_hello}</p>
+        <p>{phase === 'thinking' ? lead || t.cl_looking : reply && 'text' in reply ? reply.text : said ? t.cl_looking : t.cl_hello}</p>
+        {direct && !said && <p className="mine">{t.cl_google}</p>}
         {!open && quiet && glance?.tip && <p className="tip">{glance.tip}</p>}
       </div>
       {!open && quiet && <div className="call-asks">{asks.map((ask) => <button key={ask} onClick={() => send(ask)}>{ask}</button>)}</div>}

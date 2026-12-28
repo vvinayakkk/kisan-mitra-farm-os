@@ -4,6 +4,7 @@ import { useApp, type Route } from '../state'
 import { api, ApiError, reloadKept, streamTurn, useData } from './api'
 import { saveAccounts, saveRecords } from './files'
 import { haptic } from './haptics'
+import { Live } from './live'
 import { openLink } from './native'
 import { act, onOverlay, readControls, scroll, settle } from './screen'
 import { note, readTrail } from './trail'
@@ -32,6 +33,12 @@ interface Voice {
   /** The plant check of the last question on a call. */
   scan: Scan | null
   clearScan: () => void
+  /** Opens the live line of a camera call; without it the ordinary talk goes on with a picture per question. */
+  call: (hello: string, look: () => Promise<Blob | null>) => void
+  /** The camera closed; the talk goes on without it. */
+  leave: () => void
+  /** True while Google hears and sees directly. */
+  direct: boolean
   end: () => void
   tap: () => void
   send: (text: string) => void
@@ -104,10 +111,15 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const player = useRef(new SpeechPlayer())
   const abort = useRef<AbortController | null>(null)
   const run = useRef(0)
+  const live = useRef<Live | null>(null)
+  const calls = useRef(0)
+  const working = useRef(false)
+  const dialing = useRef(false)
+  const [direct, setDirect] = useState(false)
   const quiet = useRef(0)
   const handsFree = useRef(false)
   const ending = useRef(false)
-  const turnRef = useRef<(input: { text?: string; step?: number; before?: string }) => Promise<void>>(async () => undefined)
+  const turnRef = useRef<(input: { text?: string; step?: number; before?: string; sight?: string; shows?: string }) => Promise<string>>(async () => '')
   const listenRef = useRef<() => void>(() => undefined)
   const decideRef = useRef<Voice['decide']>(async () => undefined)
   const latest = useRef({ app, form, items })
@@ -120,14 +132,23 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       ? list.map((item) => (item.kind === 'card' && item.card.id === card.id ? { ...item, card } : item))
       : [...list, { id: key(), kind: 'card', card }]), [])
 
+  const hang = useCallback(() => {
+    calls.current += 1
+    dialing.current = false
+    live.current?.close()
+    live.current = null
+    setDirect(false)
+  }, [])
+
   const stop = useCallback(() => {
+    hang()
     run.current += 1
     abort.current?.abort()
     recorder.current.stop('cancel')
     player.current.reset()
     setLevel(0)
     setPhase('idle')
-  }, [])
+  }, [hang])
 
   const end = useCallback(() => {
     handsFree.current = false
@@ -180,7 +201,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     return action.type === 'open' ? `opened the ${action.screen} page` : action.type
   }, [])
 
-  const turn = useCallback(async (input: { text?: string; audio?: Blob; step?: number; before?: string }) => {
+  const turn = useCallback(async (input: { text?: string; audio?: Blob; step?: number; before?: string; sight?: string; shows?: string }): Promise<string> => {
+    const direct = Boolean(live.current)
     const mine = ++run.current
     abort.current?.abort()
     const control = new AbortController()
@@ -196,7 +218,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     let said = input.text ?? ''
     let more = false
     let work: Promise<string[]> = Promise.resolve([])
-    if (input.text && !input.step) add({ id: key(), kind: 'user', text: input.text })
+    if (input.text && !input.step && !direct) add({ id: key(), kind: 'user', text: input.text })
     const seen = latest.current.items.findLast((item) => item.kind === 'card')
     talk.current = { card: seen?.kind === 'card' ? seen.card.id : '', parts: new Map() }
     setLead('')
@@ -205,17 +227,17 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     next.current = ''
     try {
       const { app, form } = latest.current
-      const speak = handsFree.current
+      const speak = handsFree.current && !direct
       const calling = app.overlay === 'call'
       const frame = calling && !input.step ? await eye.current?.() : null
-      if (run.current !== mine) return
+      if (run.current !== mine) return ''
       // On a call only the camera counts: nothing about the page behind it is sent.
       const around = calling
         ? { screen: 'call', page: 'call', seen: '', controls: '[]', shown: '[]', trail: '[]' }
         : { screen: app.overlay ?? app.place.route, page: app.place.route, form, crop: app.place.crop, seen: pageWords(), controls: JSON.stringify(readControls(app.t)), shown: JSON.stringify(shownParts()), trail: readTrail() }
       const stream = streamTurn({ ...input, language: app.language, speak, frame, ...around }, control.signal)
       for await (const event of stream) {
-        if (run.current !== mine) return
+        if (run.current !== mine) return ''
         if (event.type === 'transcript' && event.text) said = event.text
         if (event.type === 'transcript' && !input.text && event.text) add({ id: key(), kind: 'user', text: event.text })
         if (event.type === 'lead') {
@@ -252,7 +274,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
             if (!speak) setFocus({ card: talk.current.card, part: event.part - 1 })
           }
           if (speak) player.current.text(event.index, event.text)
-          setItems((list) => list.some((item) => item.id === reply)
+          if (!direct) setItems((list) => list.some((item) => item.id === reply)
             ? list.map((item) => (item.id === reply ? { id: reply, kind: 'mitra', text } : item))
             : [...list, { id: reply, kind: 'mitra', text }])
         }
@@ -262,6 +284,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
         }
         if (event.type === 'error') {
           if (event.code === 'empty' || (event.code === 'stt_failed' && handsFree.current)) break
+          if (direct) break
           add({ id: key(), kind: 'notice', text: event.code === 'stt_failed' ? latest.current.app.t.notHeard : latest.current.app.t.tryAgain })
         }
       }
@@ -270,19 +293,29 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       if (changed) { void refresh(); reloadKept() }
       if (more && (input.step ?? 0) < STEPS) {
         await settle()
-        if (run.current !== mine) return
+        if (run.current !== mine) return ''
         window.clearTimeout(late)
-        return void turnRef.current({ text: said, step: (input.step ?? 0) + 1, before: [input.before, ...done].filter(Boolean).join('; ') })
+        return await turnRef.current({ text: said, step: (input.step ?? 0) + 1, before: [input.before, ...done].filter(Boolean).join('; ') })
+      }
+      if (direct) {
+        const result = [words, next.current].filter(Boolean).join(' ')
+        next.current = ''
+        // The work left the camera, so the ordinary voice tells how it went.
+        if (!live.current && handsFree.current) tellRef.current(result)
+        return result
       }
       if (voiced) player.current.finish()
       else after()
+      return words
     } catch (error) {
-      if (run.current !== mine) return
+      if (run.current !== mine) return ''
+      if (direct && live.current) return ''
       const { t } = latest.current.app
       const text = error instanceof ApiError && error.status === 429 ? t.slowDown : t.noNetwork
       add({ id: key(), kind: 'notice', text })
       handsFree.current = false
       setPhase('idle')
+      return ''
     } finally {
       window.clearTimeout(late)
     }
@@ -362,9 +395,65 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       .finally(() => { if (run.current === mine) listenRef.current() })
   }, [active, add, turn])
 
+  const call = useCallback((hello: string, look: () => Promise<Blob | null>) => {
+    stop()
+    recorder.current.close()
+    const mine = calls.current
+    dialing.current = true
+    setActive(true)
+    handsFree.current = true
+    quiet.current = 0
+    player.current.unlock()
+    setPhase('thinking')
+    let [ask, reply] = ['', '']
+    const grow = (id: string, kind: 'user' | 'mitra', text: string) => setItems((list) => list.some((item) => item.id === id)
+      ? list.map((item) => (item.id === id && 'text' in item ? { ...item, text: `${item.text}${text}` } : item))
+      : [...list, { id, kind, text: text.trimStart() } as Item].slice(-80))
+    Live.open(latest.current.app.language, {
+      heard: (text) => { if (!ask) { ask = key(); reply = ''; if (!working.current) setScan(null) } grow(ask, 'user', text) },
+      said: (text) => { ask = ''; reply ||= key(); grow(reply, 'mitra', text) },
+      turned: () => { ask = ''; reply = '' },
+      state: (phase) => {
+        if (phase === 'listening' && ending.current) return end()
+        setPhase(phase === 'listening' && working.current ? 'thinking' : phase === 'listening' && live.current?.muted ? 'idle' : phase)
+      },
+      level: setLevel,
+      look,
+      work: async ({ kind, words, shows }) => {
+        if (kind === 'end') {
+          ending.current = true
+          window.setTimeout(() => { if (calls.current === mine && ending.current) end() }, 5000)
+          return 'Say goodbye in a few words.'
+        }
+        working.current = true
+        try {
+          return await turnRef.current({ text: words || shows, sight: kind, shows }) || 'It did not work. Ask the farmer to try once more.'
+        } finally { working.current = false }
+      },
+      lost: () => { live.current = null; setDirect(false); if (handsFree.current) listenRef.current() },
+    }, () => calls.current !== mine).then((line) => {
+      dialing.current = false
+      live.current = line
+      setDirect(true)
+      setPhase('listening')
+      line.say(`Greet the farmer with exactly these words and nothing more: ${hello}`)
+    }, () => { if (calls.current !== mine) return; dialing.current = false; tellRef.current(hello) })
+  }, [end, stop])
+
+  const leave = useCallback(() => {
+    const open = live.current || dialing.current
+    hang()
+    if (open && handsFree.current && !working.current) listenRef.current()
+  }, [hang])
+
   const tap = useCallback(() => {
     haptic.press()
     quiet.current = 0
+    if (live.current) {
+      if (phase === 'speaking') return live.current.hush()
+      live.current.mute(phase !== 'idle')
+      return setPhase(phase === 'idle' ? 'listening' : 'idle')
+    }
     if (phase === 'listening') return recorder.current.stop('speech')
     if (phase === 'thinking' || phase === 'speaking') {
       stop()
@@ -377,9 +466,14 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
 
   const send = useCallback((text: string) => {
     if (!text.trim()) return
+    if (live.current) {
+      add({ id: key(), kind: 'user', text: text.trim() })
+      setScan(null)
+      return live.current.say(text.trim())
+    }
     recorder.current.stop('cancel')
     void turn({ text: text.trim() })
-  }, [turn])
+  }, [add, turn])
 
   const tell = useCallback((words: string) => {
     add({ id: key(), kind: 'mitra', text: words })
@@ -423,7 +517,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => { stop(); setItems([]) }, [stop])
 
   const value = useMemo<Voice>(() => ({
-    phase, level, items, past: past ?? [], active, form, setForm, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, eye, scan, clearScan, cut, hold,
-  }), [phase, level, items, past, active, form, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, scan, clearScan, cut, hold])
+    phase, level, items, past: past ?? [], active, form, setForm, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, eye, scan, clearScan, cut, hold, call, leave, direct,
+  }), [phase, level, items, past, active, form, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, scan, clearScan, cut, hold, call, leave, direct])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

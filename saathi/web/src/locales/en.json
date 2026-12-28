@@ -1905,6 +1905,7 @@
 "bl_fair": "Average that day",
 "cl_title": "Video call with Mitra",
 "cl_hello": "I can see through your camera. Show me something and ask.",
+"cl_google": "On this call Google hears your voice and sees your camera.",
 "cl_blocked": "The camera is off. Allow it in the phone settings for this app.",
 "cl_again": "Try again",
 "cl_light": "Torch",

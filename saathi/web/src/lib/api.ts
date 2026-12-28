@@ -65,7 +65,7 @@ export const api = {
 }
 
 export async function* streamTurn(
-  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string; frame?: Blob | null },
+  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string; frame?: Blob | null; sight?: string; shows?: string },
   signal: AbortSignal,
 ): AsyncGenerator<TurnEvent> {
   const form = new FormData()
@@ -83,6 +83,8 @@ export async function* streamTurn(
   if (input.step) form.append('step', String(input.step))
   if (input.shown) form.append('shown', input.shown.slice(0, 3900))
   if (input.trail) form.append('trail', input.trail)
+  if (input.sight) form.append('sight', input.sight)
+  if (input.shows) form.append('shows', input.shows.slice(0, 590))
   if (input.before) form.append('before', input.before.slice(-1400))
   const response = await request('/voice/turn', { method: 'POST', body: form, signal })
   const reader = response.body!.getReader()

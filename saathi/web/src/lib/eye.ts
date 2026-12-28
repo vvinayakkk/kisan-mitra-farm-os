@@ -12,6 +12,8 @@ export class Eye {
   private back = true
   private shut = false
   private opens = 0
+  private lately = 0
+  private thumb = document.createElement('canvas')
   /** How much the picture moved since the last sample, 0 when still. */
   moved = 99
 
@@ -61,6 +63,18 @@ export class Eye {
     const best = [...this.shots].sort((a, b) => b.sharp - a.sharp)[0]
     this.told = this.before
     return best ? new Promise((resolve) => best.canvas.toBlob(resolve, 'image/jpeg', 0.82)) : null
+  }
+
+  /** A small picture for the live line, or nothing when it hardly changed. */
+  async thumbnail(): Promise<Blob | null> {
+    const now = performance.now()
+    const last = this.shots.at(-1)
+    if (!last || (this.moved < 5 && now - this.lately < 3000)) return null
+    this.lately = now
+    const scale = Math.min(1, 640 / Math.max(last.canvas.width, last.canvas.height))
+    Object.assign(this.thumb, { width: Math.round(last.canvas.width * scale), height: Math.round(last.canvas.height * scale) })
+    this.thumb.getContext('2d')!.drawImage(last.canvas, 0, 0, this.thumb.width, this.thumb.height)
+    return new Promise((resolve) => this.thumb.toBlob(resolve, 'image/jpeg', 0.62))
   }
 
   private stopTracks() { this.stream?.getTracks().forEach((track) => track.stop()); this.stream = null; this.shots = [] }
