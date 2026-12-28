@@ -44,8 +44,9 @@ export function Schemes() {
 
   useEffect(() => {
     if (TABS.includes(place.view as Tab)) { setOpenId(null); return setTab(place.view as Tab) }
+    if (place.view?.includes('~')) { setOpenId(null); return setPair(place.view.split('~')) }
     if (data?.rows.some((row) => row.id === place.view)) setOpenId(place.view!)
-  }, [data, place.view])
+  }, [data, place])
 
   const told = useMemo(() => known(profile, (profile?.crops ?? []).map((id) => crops.find((crop) => crop.id === id)?.category ?? '')), [profile, crops])
   const { key: _key, at: _at, ...mine } = (kept.map.get('mine') ?? {}) as Json

@@ -30,7 +30,7 @@ export function Money() {
   const [adding, setAdding] = useState<(Partial<Entry> & { kind: 'expense' | 'income' }) | null>(null)
   const [branch, setBranch] = useState<{ kind: 'income' | 'expense'; key: string } | null>(null)
   const [many, setMany] = useState(8)
-  useEffect(() => { if (TABS.includes(place.view as Tab)) setTab(place.view as Tab); if (place.view === 'expense' || place.view === 'income') setAdding({ kind: place.view }) }, [place.view])
+  useEffect(() => { if (TABS.includes(place.view as Tab)) setTab(place.view as Tab); if (place.view === 'expense' || place.view === 'income') setAdding({ kind: place.view }) }, [place])
   const since = addDays(todayIso(), -Number(span))
   const money = useMemo(() => streams(entries, since, crop), [entries, since, crop])
   const year = useMemo(() => streams(entries, addDays(todayIso(), -365)), [entries])

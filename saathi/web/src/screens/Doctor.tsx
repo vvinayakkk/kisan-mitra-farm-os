@@ -34,7 +34,7 @@ export function Doctor() {
   const [wide, setWide] = useState(false)
   const [open, setOpen] = useState<{ problem: Problem; crop: string } | null>(null)
   const [tab, setTab] = useState<Tab>('cases')
-  useEffect(() => { const asked = (['cases', 'tank', 'book', 'near'] as Tab[]).find((name) => name === place.view); if (asked) setTab(asked) }, [place.view])
+  useEffect(() => { const asked = (['cases', 'tank', 'book', 'near'] as Tab[]).find((name) => name === place.view); if (asked) setTab(asked) }, [place])
   const camera = useRef<HTMLInputElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
   useEffect(() => { if (place.view === 'camera') camera.current?.click() }, [place.view])

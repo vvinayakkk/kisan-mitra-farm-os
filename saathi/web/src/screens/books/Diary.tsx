@@ -54,7 +54,7 @@ export function Diary() {
   const goDay = (next: string) => { setMonthAt(next.slice(0, 7)); setDay(next); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const taken = (entry: Entry) => { void remove(entry.id).then((ok) => ok && undoable(t.removed, () => again(entry))) }
 
-  useEffect(() => { if (place.view === 'write') setWriting(true); if (TABS.includes(place.view as 'story')) setTab(place.view as 'story') }, [place.view])
+  useEffect(() => { if (place.view === 'write') setWriting(true); if (TABS.includes(place.view as 'story')) setTab(place.view as 'story') }, [place])
 
   const press = async (stamp: Stamp, on = day) => {
     haptic.press()

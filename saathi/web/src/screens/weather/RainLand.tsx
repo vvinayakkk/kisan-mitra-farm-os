@@ -1,5 +1,5 @@
 import { BellPlus, Droplets, Truck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Slide, Stepper, Verdict } from '../../components/Kit'
 import { addDays, dayText, todayIso } from '../../lib/format'
 import type { Sky, SkyDay } from '../../lib/types'
@@ -17,6 +17,7 @@ export function RainLand({ sky }: { sky: Sky }) {
   const coming = Math.round(days.reduce((sum, day) => sum + day.rain, 0) * 10) / 10
   const land = home?.fields.reduce((sum, field) => sum + field.acres, 0) || profile?.land_acres || home?.crops[0]?.acres || 1
   const [acres, setAcres] = useState(Math.round(land * 4) / 4 || 0.25)
+  useEffect(() => setAcres(Math.round(land * 4) / 4 || 0.25), [land])
   const [mm, setMm] = useState(coming)
   const water = home?.water as (NonNullable<typeof home>['water'] & { daily_mm?: number }) | null | undefined
   const need = cropNeed(days, water?.daily_mm)

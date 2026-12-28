@@ -36,7 +36,7 @@ function Skies({ sky }: { sky: FullSky }) {
   const [used, setUsed] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [tab, setTab] = useState<Tab>('work')
-  useEffect(() => { if (place.view === 'work' || place.view === 'water' || place.view === 'week') setTab(place.view) }, [place.view])
+  useEffect(() => { if (place.view === 'work' || place.view === 'water' || place.view === 'week') setTab(place.view) }, [place])
   const last = sky.hours.length - 1
   const move = (next: number) => { setUsed(true); setAt(Math.min(last, Math.max(0, next))) }
   useEffect(() => {
