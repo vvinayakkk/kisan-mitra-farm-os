@@ -26,7 +26,7 @@ export function heaven(clock: number, rise: number, set: number) {
 
 const hex = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
 export const blend = (a: string, b: string, k: number) => `#${hex(a).map((value, i) => Math.round(mix(value, hex(b)[i], Math.min(1, Math.max(0, k)))).toString(16).padStart(2, '0')).join('')}`
-const SHADES: [number, string, string][] = [[-1, '#17253c', '#38506b'], [-0.18, '#2d4160', '#7d8492'], [0.02, '#86a9bf', '#f3c79d'], [0.3, '#9fcbe0', '#f6ead2'], [1, '#86bfde', '#e2efec']]
+const SHADES: [number, string, string][] = [[-1, '#a3b8c9', '#dde4dd'], [-0.18, '#a9bcc8', '#e8dfd0'], [0.02, '#86a9bf', '#f3c79d'], [0.3, '#9fcbe0', '#f6ead2'], [1, '#86bfde', '#e2efec']]
 export const CLOUD: Record<string, number> = { clear: 0, partly: 0.35, cloudy: 0.65, fog: 0.8, drizzle: 0.72, rain: 0.86, heavy_rain: 1, storm: 1, snow: 0.7 }
 
 export function shades(height: number, sky: string): [string, string] {
@@ -35,7 +35,7 @@ export function shades(height: number, sky: string): [string, string] {
   const k = (height - a[0]) / (b[0] - a[0])
   const dull = (CLOUD[sky] ?? 0.3) * 0.75
   const light = Math.min(1, Math.max(0, height * 2 + 0.6))
-  return [blend(blend(a[1], b[1], k), blend('#1f2b3a', '#8c9fa9', light), dull), blend(blend(a[2], b[2], k), blend('#3a4756', '#d3dad7', light), dull)]
+  return [blend(blend(a[1], b[1], k), blend('#98a8b1', '#8c9fa9', light), dull), blend(blend(a[2], b[2], k), blend('#cdd5d2', '#d3dad7', light), dull)]
 }
 
 export const LITRES = 4046.86

@@ -53,8 +53,8 @@ export function Scene({ now, rise, set, title, note, onTurn, used, children }: {
   const y = LAND - 34 - Math.abs(at.height) * 128
   const drops = now.rain > 0.05 || ['drizzle', 'rain', 'heavy_rain', 'storm'].includes(now.sky) ? Math.round(Math.min(1, 0.22 + now.rain / 5) * (wide / 5)) : 0
   const stars = useMemo(() => Array.from({ length: Math.round(wide / 9) }, (_, i) => [random(i) * wide, 12 + random(i + 50) * (LAND - 100), 0.6 + random(i + 90) * 1.1]), [wide])
-  const cloudTone = dark ? '#5a6a7d' : now.sky === 'storm' || now.sky === 'heavy_rain' ? '#9aa6ac' : '#ffffff'
-  const cloudShade = dark ? '#3f4e61' : cover > 0.8 ? '#7f8d95' : '#d5dfe1'
+  const cloudTone = dark ? '#e3e8ea' : now.sky === 'storm' || now.sky === 'heavy_rain' ? '#9aa6ac' : '#ffffff'
+  const cloudShade = dark ? '#c3ccd1' : cover > 0.8 ? '#7f8d95' : '#d5dfe1'
   const start = (event: PointerEvent<SVGSVGElement>) => { event.currentTarget.setPointerCapture(event.pointerId); from.current = event.clientX }
   const turn = (event: PointerEvent) => {
     if (from.current === null) return
@@ -62,22 +62,22 @@ export function Scene({ now, rise, set, title, note, onTurn, used, children }: {
     from.current = event.clientX
   }
   const stop = () => { from.current = null }
-  return <div className={`wx-scene ${dark ? 'dark' : ''}`} ref={box} style={{ '--bend': `${Math.min(34, now.wind * 0.95)}deg`, '--pace': `${Math.max(0.7, 3.2 - now.wind * 0.07)}s` } as React.CSSProperties}>
+  return <div className="wx-scene" ref={box} style={{ '--bend': `${Math.min(34, now.wind * 0.95)}deg`, '--pace': `${Math.max(0.7, 3.2 - now.wind * 0.07)}s` } as React.CSSProperties}>
     <svg viewBox={`0 0 ${wide} ${HIGH}`} width="100%" height={HIGH} aria-hidden onPointerDown={start} onPointerMove={turn} onPointerUp={stop} onPointerCancel={stop}>
       <defs><linearGradient id="wx-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={low} /></linearGradient><radialGradient id="wx-glow"><stop offset="0" stopColor={at.day ? '#fff3c4' : '#dfe8f2'} stopOpacity=".85" /><stop offset="1" stopColor={at.day ? '#fff3c4' : '#dfe8f2'} stopOpacity="0" /></radialGradient></defs>
       <rect width={wide} height={LAND + 20} fill="url(#wx-sky)" />
       {dark && <g opacity={Math.min(1, -at.height * 2 + 0.15) * (1 - cover * 0.8)} fill="#fff">{stars.map(([sx, sy, r], i) => <circle key={i} cx={sx} cy={sy} r={r} opacity={0.4 + random(i) * 0.6} />)}</g>}
-      <path d={`M40 ${LAND - 34}${Array.from({ length: 24 }, (_, i) => `L${40 + ((wide - 80) * (i + 1)) / 24} ${LAND - 34 - Math.sin((Math.PI * (i + 1)) / 24) * 128}`).join('')}`} fill="none" stroke={dark ? '#fff' : '#3a5a52'} strokeOpacity=".28" strokeWidth="1.600" strokeDasharray="1 8" strokeLinecap="round" />
+      <path d={`M40 ${LAND - 34}${Array.from({ length: 24 }, (_, i) => `L${40 + ((wide - 80) * (i + 1)) / 24} ${LAND - 34 - Math.sin((Math.PI * (i + 1)) / 24) * 128}`).join('')}`} fill="none" stroke="#3a5a52" strokeOpacity=".28" strokeWidth="1.600" strokeDasharray="1 8" strokeLinecap="round" />
       <g opacity={cover > 0.8 ? 0.4 : 1} transform={`translate(${x} ${y})`}><circle r="62" fill="url(#wx-glow)" opacity={1 - cover * 0.6} />
-        {!used && <g className="wx-pull" stroke={dark ? '#fff' : '#365333'} strokeWidth="2.600" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M34-7l7 7-7 7M-34-7l-7 7 7 7" /></g>}
+        {!used && <g className="wx-pull" stroke="#365333" strokeWidth="2.600" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={x < wide / 2 ? 'M34-7l7 7-7 7' : 'M-34-7l-7 7 7 7'} /></g>}
         {at.day ? <circle r="23" fill={cover > 0.6 ? '#f2dfa6' : '#f6c544'} stroke="#fff" strokeOpacity=".8" strokeWidth="3" /> : <><circle r="21" fill="#f3efdf" /><circle cx="-6" cy="-5" r="4" fill="#dcd6c2" /><circle cx="7" cy="5" r="5.500" fill="#dcd6c2" /><circle cx="5" cy="-10" r="2.500" fill="#dcd6c2" /></>}</g>
       <g className="wx-clouds" style={{ opacity: cover ? 0.35 + cover * 0.65 : 0 }}><Cloud x={wide * 0.52} y={64} size={1.25} tone={cloudTone} shade={cloudShade} slow={19} /><Cloud x={wide * 0.12} y={132} size={1.05} tone={cloudTone} shade={cloudShade} slow={25} />{cover > 0.6 && <><Cloud x={wide * 0.66} y={148} size={1.35} tone={cloudTone} shade={cloudShade} slow={22} /><Cloud x={wide * 0.3} y={86} size={1.5} tone={cloudTone} shade={cloudShade} slow={28} />{wide > 600 && <><Cloud x={wide * 0.84} y={84} size={1.6} tone={cloudTone} shade={cloudShade} slow={24} /><Cloud x={wide * 0.45} y={150} size={1.3} tone={cloudTone} shade={cloudShade} slow={30} /></>}</>}</g>
-      <g style={dark ? { filter: `brightness(${(1 - Math.min(0.55, 0.16 - at.height * 0.5)).toFixed(2)}) saturate(.8)` } : undefined}><Ground wide={wide} />
+      <g style={dark ? { filter: `brightness(${(1 - Math.min(0.12, 0.04 - at.height * 0.1)).toFixed(2)}) saturate(.8)` } : undefined}><Ground wide={wide} />
       <g className="wx-sock" transform={`translate(${Math.min(58, wide * 0.15)} ${LAND + 14})`}><path d="M0 0V-74" stroke="#f4f1e6" strokeWidth="3.500" strokeLinecap="round" /><g transform="translate(0 -72)"><g style={{ transform: `rotate(${Math.max(4, 78 - now.wind * 3.4)}deg)`, transition: 'transform .3s' }}><g className="wx-flap"><path d="M0-7 36-4V5L0 8Z" fill="#c4614e" /><path d="M9-6.300 18-5.500V6.500L9 7.300ZM27-4.800 36-4V5L27 5.800Z" fill="#fff" /></g></g></g></g></g>
-      {drops > 0 && <g className="wx-rain" stroke={dark ? '#bcd3e6' : '#5f8fae'} strokeWidth="1.800" strokeLinecap="round" opacity=".75">{Array.from({ length: drops }, (_, i) => <path key={i} d={`M${random(i) * (wide + 60)} ${-20 + random(i + 31) * LAND}l${-2 - now.wind * 0.18} 13`} style={{ animationDelay: `${-random(i + 11)}s` }} />)}</g>}
+      {drops > 0 && <g className="wx-rain" stroke="#5f8fae" strokeWidth="1.800" strokeLinecap="round" opacity=".75">{Array.from({ length: drops }, (_, i) => <path key={i} d={`M${random(i) * (wide + 60)} ${-20 + random(i + 31) * LAND}l${-2 - now.wind * 0.18} 13`} style={{ animationDelay: `${-random(i + 11)}s` }} />)}</g>}
       {now.sky === 'storm' && <path className="wx-bolt" d={`M${wide * 0.62} 120l-16 40h13l-9 36 28-48h-14l10-28Z`} fill="#ffe48a" />}
-      <g style={dark ? { filter: `brightness(${(1 - Math.min(0.5, 0.14 - at.height * 0.45)).toFixed(2)}) saturate(.8)` } : undefined}><Row wide={wide} />
-      <path d={`M0 ${LAND + 74}C${wide * 0.3} ${LAND + 62} ${wide * 0.7} ${LAND + 80} ${wide} ${LAND + 68}V${HIGH}H0Z`} fill="#3e5c38" /></g>
+      <g style={dark ? { filter: `brightness(${(1 - Math.min(0.12, 0.04 - at.height * 0.1)).toFixed(2)}) saturate(.8)` } : undefined}><Row wide={wide} />
+      <path d={`M0 ${LAND + 74}C${wide * 0.3} ${LAND + 62} ${wide * 0.7} ${LAND + 80} ${wide} ${LAND + 68}V${HIGH}H0Z`} fill="#7d9d6a" /></g>
       {now.sky === 'fog' && <rect y={LAND - 110} width={wide} height={150} fill="#e6ebe8" opacity=".55" />}
     </svg>
     <div className="wx-read" aria-live="off"><span>{title}</span><b>{Math.round(now.temp)}°</b><em>{t[`sky_${now.sky}` as 'sky_clear'] ?? ''}{note ? ` · ${note}` : ''}</em></div>

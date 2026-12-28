@@ -103,17 +103,20 @@ export function Call() {
   const quiet = phase === 'listening' || phase === 'idle'
 
   return <div className="call" role="dialog" aria-modal="true" aria-label={t.cl_title}>
-    <video ref={video} className={`${ready ? 'ready' : ''} ${mirror ? 'mirror' : ''}`} autoPlay playsInline muted />
-    {!ready && !blocked && <div className="call-wait"><span className="spinner" /></div>}
-    {blocked && <div className="call-wait"><CameraOff size={34} /><p>{t.cl_blocked}</p><button className="btn soft" onClick={() => void opening()}>{t.cl_again}</button></div>}
-    {box && !open && <div className="call-box" style={mirror ? { ...box, left: frame!.wide - box.left - box.width } : box}><span>{glance!.name}</span></div>}
-    {phase === 'thinking' && !open && <span className="call-scan" aria-hidden />}
     <header className="call-top">
       <button className={`call-mitra ${phase}`} style={{ '--level': level } as React.CSSProperties} onClick={tap} aria-label={status}><Orb size={74} level={level} move={move} /></button>
       <span className="call-name grow"><b>Mitra</b><small>{`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} · ${status}`}</small></span>
       {canLight && <button className="call-round" onClick={() => { void camera.current?.light(!light); setLight(!light) }} aria-label={t.cl_light} aria-pressed={light}>{light ? <FlashlightOff size={20} /> : <Flashlight size={20} />}</button>}
       <button className="call-round" onClick={() => void opening(true)} aria-label={t.cl_flip}><SwitchCamera size={20} /></button>
     </header>
+
+    <div className="call-view">
+      <video ref={video} className={`${ready ? 'ready' : ''} ${mirror ? 'mirror' : ''}`} autoPlay playsInline muted />
+      {!ready && !blocked && <div className="call-wait"><span className="spinner" /></div>}
+      {blocked && <div className="call-wait"><CameraOff size={34} /><p>{t.cl_blocked}</p><button className="btn soft" onClick={() => void opening()}>{t.cl_again}</button></div>}
+      {box && !open && <div className="call-box" style={mirror ? { ...box, left: frame!.wide - box.left - box.width } : box}><span>{glance!.name}</span></div>}
+      {phase === 'thinking' && !open && <span className="call-scan" aria-hidden />}
+    </div>
 
     <div className="call-low">
       {open && <section className="call-sheet"><button className="call-shut" onClick={() => { setShut(sheet); clearScan() }} aria-label={t.close}><ChevronDown size={22} /></button>

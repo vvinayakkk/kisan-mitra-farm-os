@@ -25,12 +25,12 @@
 .life-steps i { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--line); border-radius: 50%; background: #fff; font-style: normal; font-weight: 700; }
 .life-steps .done i { border-color: var(--sage); color: var(--forest); } .life-steps .on i { border-color: var(--forest); background: var(--forest); color: #fff; }
 
-.scanner { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: #131a12; color: #fff; }
+.scanner { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: var(--mist); color: var(--ink); }
 .scanner > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; } .scanner > video.ready { opacity: 1; }
-.scanner header { position: relative; display: flex; align-items: center; gap: 12px; padding: calc(16px + var(--safe-top)) 16px 30px; background: linear-gradient(rgba(12, 18, 10, .75), transparent); font-size: 18px; }
-.scanner footer { position: relative; display: flex; align-items: center; justify-content: space-around; padding: 20px 26px calc(30px + var(--safe-bottom)); background: linear-gradient(transparent, rgba(12, 18, 10, .8)); }
-.scanner .ghost { background: none; backdrop-filter: none; }
-.scanner-shot { width: 78px; height: 78px; border: 6px solid rgba(255, 255, 255, .45); border-radius: 50%; background: #fff; background-clip: padding-box; }
+.scanner header { position: relative; display: flex; align-items: center; gap: 12px; padding: calc(12px + var(--safe-top)) 16px 12px; margin-bottom: 16px; border-radius: 0 0 28px 28px; background: var(--bg); font-size: 18px; }
+.scanner footer { position: relative; display: flex; align-items: center; justify-content: space-around; margin-top: 16px; padding: 18px 26px calc(22px + var(--safe-bottom)); border-radius: 28px 28px 0 0; background: var(--bg); }
+.scanner .ghost { visibility: hidden; background: none; backdrop-filter: none; }
+.scanner-shot { width: 78px; height: 78px; border: 5px solid var(--bg); border-radius: 50%; background: var(--forest); box-shadow: 0 0 0 3px var(--forest); }
 .scanner-shot:active { transform: scale(.93); }
 .scanner-frame { position: relative; flex: 1; align-self: center; width: min(76vw, 380px); max-height: 62dvh; overflow: hidden; }
 .scanner-frame.wide { width: min(90vw, 560px); max-height: 48dvh; } .scanner-frame.field { width: 92vw; max-height: 58dvh; }
@@ -39,7 +39,7 @@
 .scanner-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 22px; } .scanner-frame i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-radius: 0 0 22px; }
 .scanner-frame u { position: absolute; right: 6%; left: 6%; height: 3px; border-radius: 9px; background: #f0b93a; box-shadow: 0 0 24px 7px rgba(240, 185, 58, .45); animation: scan-line 2.4s infinite ease-in-out alternate; }
 @keyframes scan-line { from { top: 5%; } to { top: 94%; } }
-.scanner-hint { position: relative; align-self: center; max-width: 86vw; margin: 16px 0 0; padding: 11px 20px; border-radius: 99px; background: rgba(20, 28, 18, .72); font-weight: 550; text-align: center; }
+.scanner-hint { position: relative; align-self: center; max-width: 86vw; margin: 16px 0 0; padding: 11px 20px; border-radius: 99px; background: var(--bg); font-weight: 550; text-align: center; }
 
 /* field from the sky */
 .sky-now { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 14px; }

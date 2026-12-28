@@ -22,7 +22,7 @@
 
 /* home */
 .farm-stage { position: relative; overflow: hidden; background: linear-gradient(#bfdded 0%, #e6f0e6 58%, #dfe8cf 100%); }
-.farm3d[data-sky='night'] { background: linear-gradient(#1d2b4a, #51658a 60%, #8d9b9c); }
+.farm3d[data-sky='night'] { background: linear-gradient(#b4c6d6, #dfe6e4 60%, #dfe5cf); }
 .farm3d { position: absolute; inset: 0; background: linear-gradient(#bfdded 0%, #e6f0e6 58%, #dfe8cf 100%); }
 .farm3d[data-sky='dusk'] { background: linear-gradient(#f3c79b, #fbe7cf 60%, #e9e5c9); }
 .farm3d[data-sky='dull'] { background: linear-gradient(#b9c6cc, #dfe5e1 60%, #dfe5cf); }
@@ -146,8 +146,8 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 .facts b { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; align-self: end; }
 .facts small { align-self: start; font-size: 12px; color: var(--muted); }
 @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
-.marker { position: fixed; inset: 0; z-index: 30; background: #22392d; }
-.marker-map { position: absolute; inset: 0; background: #22392d; z-index: 0; }
+.marker { position: fixed; inset: 0; z-index: 30; background: var(--mist); }
+.marker-map { position: absolute; inset: 0; background: var(--mist); z-index: 0; }
 .marker.flying .marker-map { pointer-events: none; }
 .marker-tip { position: absolute; top: calc(14px + var(--safe-top)); left: 14px; right: 14px; z-index: 2; display: grid; padding: 12px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.95); }
 .marker-tip b { font-size: 17px; }
@@ -212,12 +212,8 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 .fc-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fc-amount.income { color: #2f6f2c; }
 .fc-amount.expense { color: #a94634; }
-.balance { display: grid; margin-bottom: 12px; padding: 20px; border-radius: 26px; background: var(--forest); color: #fff; }
 .balance.loss { background: #7c3f31; }
 .farm-page .balance small { color: #dbe8d0; }
-.balance b { font-size: 36px; line-height: 1.2; letter-spacing: -0.02em; }
-.balance span { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; }
-.balance i { font-style: normal; }
 .donut { display: flex; align-items: center; gap: 14px; }
 .donut svg { flex: none; }
 .donut ul { flex: 1; min-width: 0; display: grid; gap: 7px; list-style: none; font-size: 13px; }
@@ -256,14 +252,9 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 .spray small { position: absolute; top: 29px; left: 0; white-space: nowrap; font-size: 10px !important; }
 
 /* doctor */
-.lens { display: grid; justify-items: center; gap: 6px; margin-top: 14px; padding: 24px 18px 18px; border-radius: 28px; background: var(--forest); color: #fff; text-align: center; }
-.farm-page .lens small { color: #dbe8d0; max-width: 280px; }
-.lens .two { width: 100%; margin-top: 12px; }
-.lens .btn { background: #fff; color: var(--forest); }
-.lens .btn.soft { background: rgba(255, 255, 255, 0.16); color: #fff; }
 .scan-line { position: absolute; left: 6%; right: 6%; top: 8%; height: 3px; border-radius: 3px; background: #d6f3a6; box-shadow: 0 0 16px 3px #d6f3a6; animation: scan 1.9s ease-in-out infinite alternate; }
 @keyframes scan { to { top: 90%; } }
-.shot { position: relative; overflow: hidden; margin-top: 14px; border-radius: 24px; background: #1b241c; }
+.shot { position: relative; overflow: hidden; margin-top: 14px; border-radius: 24px; background: var(--mist); }
 .shot > img { display: block; width: 100%; }
 .shot .scan-line { left: 0; right: 0; }
 .shot .box { position: absolute; border: 2.5px solid #ffcf4a; border-radius: 8px; animation: pop 0.4s both; }
@@ -408,12 +399,10 @@ input[type='range'] { width: 100%; height: 34px; accent-color: var(--sage); }
 .page-action > .link { min-height: 44px; }
 .page-action:has(> .link) { justify-content: flex-end; height: 44px; margin: -62px 0 18px; align-items: center; }
 .voice-orb { margin-top: 44px; }
-.lens .btn { padding-inline: 12px; font-size: 14.5px; }
 .chips .chip:not(:has(.glyph))::first-letter { text-transform: uppercase; }
 .chip { display: inline-flex; }
 .ticks li > span { display: block; min-width: 0; }
 .ticks li > span::first-letter { text-transform: uppercase; }
-.lens .two .btn { padding-inline: 8px; gap: 6px; font-size: 14px; }
 
 .trust { display: grid; gap: 0; }
 .trust-row { border-top: 1px solid var(--line); padding: 10px 0; }
