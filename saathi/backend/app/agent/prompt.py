@@ -200,7 +200,7 @@ def answered(recent: list[Doc]) -> list[Doc]:
     """The talk oldest first. A request that got no spoken reply was a press or a guide; left in, it would be answered now."""
     rows = [row for row in reversed(recent) if row.get("text")]
     return [
-        row for row, after in zip(rows, [*rows[1:], {}], strict=True)
+        row for row, after in zip(rows, [*rows, {}][1:], strict=True)
         if row["role"] == "assistant" or after.get("role") == "assistant"
     ]  # fmt: skip
 

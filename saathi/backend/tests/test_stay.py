@@ -2,11 +2,13 @@
 
 import time
 
+import orjson
 import pytest
 
 from app.agent import instant, prompt, scene, tools
 from app.agent.splitter import ReplySplitter
 from app.agent.turn import Turn, TurnInput
+from app.api.routes_voice import _ndjson
 
 STEPS = {"type": "show_steps", "title": "Seed", "items": ["Soak", "Dry", "Sow"]}
 
@@ -99,3 +101,17 @@ def test_what_a_word_means_is_never_answered_by_a_keyword(said):
 )
 def test_a_price_or_weather_question_is_still_instant(said):
     assert instant.understand(said)
+
+
+@pytest.mark.parametrize("recent", [[], [{"role": "user", "text": ""}]])
+def test_the_first_talk_has_no_history(recent):
+    assert prompt.answered(recent) == []
+
+
+async def test_a_crash_is_told_and_never_silent():
+    async def broken():
+        yield {"type": "transcript", "text": "hello"}
+        raise ValueError("bug")
+
+    lines = [orjson.loads(line) async for line in _ndjson(broken())]
+    assert [line["type"] for line in lines] == ["transcript", "error"]

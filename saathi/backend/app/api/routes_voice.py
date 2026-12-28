@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -238,5 +239,10 @@ async def photo(
 
 
 async def _ndjson(events: AsyncIterator[dict[str, object]]) -> AsyncIterator[bytes]:
-    async for event in events:
-        yield orjson.dumps(event) + b"\n"
+    try:
+        async for event in events:
+            yield orjson.dumps(event) + b"\n"
+    except Exception:
+        # The farmer must hear that it failed; a broken stream looks like silence on the phone.
+        logging.getLogger("uvicorn.error").exception("turn failed")
+        yield orjson.dumps({"type": "error", "code": "failed"}) + b"\n"
