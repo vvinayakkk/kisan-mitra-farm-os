@@ -119,7 +119,12 @@ def _managed(card: Doc, language: str) -> list[str]:
 
 def plainly(card: Doc) -> bool:
     """Replies the model may not reword: it would call an old price today's, or name a disease nobody matched."""
-    return dated(card) or card["kind"] == "symptoms" and not card["data"]["rows"][0].get("sure")
+    return (
+        bool(card["data"].get("say"))
+        or dated(card)
+        or card["kind"] == "symptoms"
+        and not card["data"]["rows"][0].get("sure")
+    )
 
 
 def dated(card: Doc) -> bool:
@@ -144,6 +149,8 @@ def lines(card: Doc, language: str) -> list[str]:
     crop = crops.label(data["crop"], language) if data.get("crop") else ""
     if card["status"] == "undone":
         return [tell("undo")]
+    if data.get("say"):
+        return list(data["say"])
     if kind == "price":
         rows = data["rows"]
         others = [row for row in rows[1:] if mandi(row["name"]) != mandi(rows[0]["name"])]

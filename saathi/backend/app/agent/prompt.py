@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from app.agent import (
     keep,  # noqa: F401 registers its tools
+    life,  # noqa: F401 registers its tools
     manage,  # noqa: F401 registers its tools
     scene,  # noqa: F401 registers its tools
     tools,

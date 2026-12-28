@@ -26,6 +26,8 @@ LABELS = {
     "crops": {"mine": "cr_growing", "compare": "cr_compare", "mix": "cr_mix", "ideas": "cr_ideas"},
     "exchange": {"near": "ex_near", "swaps": "kind_barter", "mine": "ex_mine", "saved": "ex_saved"},
     "market": {"price": "", "sell": "", "wait": "", "compare": ""},
+    "health": {"now": "lf_h_now", "years": "lf_h_years"},
+    "story": {"film": "lf_s_film", "back": "lf_s_back"},
 }  # fmt: skip
 ALSO = {
     "money budget": "budget बजट बजेट বাজেট பட்ஜெட் బడ్జెట్ ಬಜೆಟ್ ബജറ്റ് બજેટ ਬਜਟ ବଜେଟ",

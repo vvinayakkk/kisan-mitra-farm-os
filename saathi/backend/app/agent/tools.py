@@ -21,7 +21,8 @@ from app.store import Doc
 
 SCREENS = (
     "home", "market", "land", "crops", "calendar", "diary", "money", "weather", "doctor", "schemes", "forms",
-    "exchange", "alerts", "tools", "profile", "chat", "mark", "play",
+    "exchange", "alerts", "tools", "profile", "chat", "mark", "play", "claim", "bill", "haggle", "label", "health", "near",
+    "walk", "radio", "talk", "story", "truck", "family", "school",
 )  # fmt: skip
 
 
@@ -86,6 +87,7 @@ class Context:
     step: int = 0
     keep: bool = True
     before: str = ""
+    focus: str = ""
     known: set[float] = field(default_factory=set)
     cards: list[Doc] = field(default_factory=list)
 
@@ -691,7 +693,9 @@ IN_VOICE: dict[str, tuple[str, Doc]] = {
     "calendar": ("show_list", {"what": "tasks"}), "money": ("show_money", {}), "weather": ("show_weather", {}),
     "crops": ("show_crop", {}), "land": ("show_land", {}), "schemes": ("find_scheme", {}),
     "exchange": ("find_listing", {}), "market": ("show_price", {}), "doctor": ("open_camera", {}),
-    "profile": ("show_profile", {}),
+    "profile": ("show_profile", {}), "claim": ("show_losses", {}), "haggle": ("bargain", {}), "health": ("field_health", {}),
+    "near": ("disease_near", {}), "radio": ("farm_radio", {}), "talk": ("crop_talk", {}), "story": ("season_story", {}),
+    "truck": ("show_trucks", {}), "family": ("show_family", {}), "school": ("lesson", {}),
 }  # fmt: skip
 
 
@@ -914,7 +918,7 @@ async def add_samples(ctx: Context, what: str = "all", count: int = 3) -> Result
 @tool("{} remove every sample entry that add_samples made")
 async def clear_samples(ctx: Context) -> Result:
     totals: dict[str, int] = {}
-    for name in ("entries", "tasks", "alerts", "crops", "listings"):
+    for name in ("entries", "tasks", "alerts", "crops", "listings", "fields", "scans", "kept", "pools", "links"):
         rows = [row for row in await ctx.c.store.find(name, user_id=ctx.user["id"], limit=1000) if row.get("sample")]
         await asyncio.gather(*(ctx.c.store.delete(name, row["id"]) for row in rows))
         if rows:

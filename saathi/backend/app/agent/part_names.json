@@ -51,7 +51,11 @@
 "exchange near": "আমার আশপাশে",
 "exchange swaps": "বদল",
 "exchange mine": "আমার পোস্ট",
-"exchange saved": "সংরক্ষিত"
+"exchange saved": "সংরক্ষিত",
+"health now": "এখন",
+"health years": "গত বছর",
+"story film": "ভিডিও",
+"story back": "দেরি করলে যা হতো"
 },
 "en": {
 "tools fertiliser_dose": "Fertiliser",
@@ -105,7 +109,11 @@
 "exchange near": "Around me",
 "exchange swaps": "Exchange",
 "exchange mine": "My posts",
-"exchange saved": "Saved"
+"exchange saved": "Saved",
+"health now": "Now",
+"health years": "Past years",
+"story film": "Film",
+"story back": "If I had waited"
 },
 "gu": {
 "tools fertiliser_dose": "ખાતર",
@@ -159,7 +167,11 @@
 "exchange near": "મારી આસપાસ",
 "exchange swaps": "અદલાબદલી",
 "exchange mine": "મારી પોસ્ટ",
-"exchange saved": "સાચવેલ"
+"exchange saved": "સાચવેલ",
+"health now": "અત્યારે",
+"health years": "ગયા વર્ષો",
+"story film": "ફિલ્મ",
+"story back": "જો મેં રાહ જોઈ હોત"
 },
 "hi": {
 "tools fertiliser_dose": "खाद",
@@ -213,7 +225,11 @@
 "exchange near": "मेरे आस-पास",
 "exchange swaps": "अदला-बदली",
 "exchange mine": "मेरी पोस्ट",
-"exchange saved": "सेव की गई"
+"exchange saved": "सेव की गई",
+"health now": "अभी",
+"health years": "पिछले साल",
+"story film": "फिल्म",
+"story back": "अगर मैं रुक जाता"
 },
 "kn": {
 "tools fertiliser_dose": "ಗೊಬ್ಬರ",
@@ -267,7 +283,11 @@
 "exchange near": "ನನ್ನ ಸುತ್ತಮುತ್ತ",
 "exchange swaps": "ಅದಲುಬದಲು",
 "exchange mine": "ನನ್ನ ಪೋಸ್ಟ್‌ಗಳು",
-"exchange saved": "ಸೇವ್ ಮಾಡಿದವು"
+"exchange saved": "ಸೇವ್ ಮಾಡಿದವು",
+"health now": "ಈಗ",
+"health years": "ಹಿಂದಿನ ವರ್ಷಗಳು",
+"story film": "ವಿಡಿಯೋ",
+"story back": "ನಾನು ಕಾಯ್ದಿದ್ದರೆ"
 },
 "ml": {
 "tools fertiliser_dose": "വളം",
@@ -321,7 +341,11 @@
 "exchange near": "എന്റെ ചുറ്റുവട്ടത്ത്",
 "exchange swaps": "മാറ്റിയെടുക്കൽ",
 "exchange mine": "എന്റെ പോസ്റ്റുകൾ",
-"exchange saved": "സേവ് ചെയ്തവ"
+"exchange saved": "സേവ് ചെയ്തവ",
+"health now": "ഇപ്പോൾ",
+"health years": "കഴിഞ്ഞ വർഷങ്ങൾ",
+"story film": "വീഡിയോ",
+"story back": "കാത്തിരുന്നെങ്കിൽ"
 },
 "mr": {
 "tools fertiliser_dose": "खत",
@@ -375,7 +399,11 @@
 "exchange near": "माझ्या आसपास",
 "exchange swaps": "देवाणघेवाण",
 "exchange mine": "माझ्या पोस्ट",
-"exchange saved": "जतन केलेले"
+"exchange saved": "जतन केलेले",
+"health now": "आता",
+"health years": "गेली वर्षे",
+"story film": "व्हिडिओ",
+"story back": "जर मी थांबलो असतो तर"
 },
 "od": {
 "tools fertiliser_dose": "ସାର",
@@ -429,7 +457,11 @@
 "exchange near": "ମୋ ଆଖପାଖରେ",
 "exchange swaps": "ଅଦଳବଦଳ",
 "exchange mine": "ମୋ ପୋଷ୍ଟଗୁଡ଼ିକ",
-"exchange saved": "ସଂରକ୍ଷିତ"
+"exchange saved": "ସଂରକ୍ଷିତ",
+"health now": "ଏବେ",
+"health years": "ଗତ ବର୍ଷ",
+"story film": "ଭିଡିଓ",
+"story back": "ଯଦି ଅପେକ୍ଷା କରିଥାନ୍ତି"
 },
 "pa": {
 "tools fertiliser_dose": "ਖਾਦ",
@@ -483,7 +515,11 @@
 "exchange near": "ਮੇਰੇ ਆਸ-ਪਾਸ",
 "exchange swaps": "ਅਦਲਾ-ਬਦਲੀ",
 "exchange mine": "ਮੇਰੀਆਂ ਪੋਸਟਾਂ",
-"exchange saved": "ਸੇਵ ਕੀਤੀਆਂ"
+"exchange saved": "ਸੇਵ ਕੀਤੀਆਂ",
+"health now": "ਹੁਣ",
+"health years": "ਪਿਛਲੇ ਸਾਲ",
+"story film": "ਫਿਲਮ",
+"story back": "ਜੇ ਮੈਂ ਉਡੀਕ ਕੀਤੀ ਹੁੰਦੀ"
 },
 "ta": {
 "tools fertiliser_dose": "உரம்",
@@ -537,7 +573,11 @@
 "exchange near": "என் அருகில்",
 "exchange swaps": "மாற்ற",
 "exchange mine": "என் பதிவுகள்",
-"exchange saved": "சேமித்தவை"
+"exchange saved": "சேமித்தவை",
+"health now": "இப்போது",
+"health years": "கடந்த ஆண்டுகள்",
+"story film": "திரைப்படம்",
+"story back": "தாமதித்திருந்தால் என்னவாகும்"
 },
 "te": {
 "tools fertiliser_dose": "ఎరువు",
@@ -591,6 +631,10 @@
 "exchange near": "నా చుట్టుపక్కల",
 "exchange swaps": "మార్పిడి",
 "exchange mine": "నా పోస్టులు",
-"exchange saved": "దాచుకున్నవి"
+"exchange saved": "దాచుకున్నవి",
+"health now": "ఇప్పుడు",
+"health years": "గత సంవత్సరాలు",
+"story film": "సినిమా",
+"story back": "నేను ఆగి ఉంటే"
 }
 }

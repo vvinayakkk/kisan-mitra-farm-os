@@ -12,7 +12,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import instant, parts, prompt, scene, spoken, tools, touch, words
+from app.agent import instant, life, parts, prompt, scene, spoken, tools, touch, words
 from app.agent.lexicon import has
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
@@ -41,11 +41,16 @@ REPEATABLE = {
     "show_visual",
 } | tools.LOOKUPS
 KEEPS = {"track_scheme", "have_paper", "add_due", "pay_due", "set_budget", "set_stock", "change_alert"}
-SAVES = KEEPS | {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
+LIFE = {
+    "report_loss", "check_bill", "bargain", "walk", "walk_pin", "share_truck", "join_truck", "invite_family", "change_family", "lesson",
+}  # fmt: skip
+SAVES = (
+    KEEPS | LIFE | {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
+)
 TOLD = {
     "whatsapp", "post_listing", "remove", "change_task", "make_offer", "answer_offer", "call", "show_paper", "download",
     "open_camera", "use_screen", "open_screen", "set_friend", "where_am_i", "go_back", "scroll", "compare_schemes",
-    *KEEPS,
+    *KEEPS, *LIFE,
 }  # fmt: skip
 FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact", "here", "kept"}
 CHANGE = re.compile(
@@ -124,6 +129,7 @@ class Turn:
         self.language = resolve(data.language).code
         self.began = time.perf_counter()
         self.marks: dict[str, int] = {}
+        self.focus = ""
         self.spoken: list[str] = []
         self.voices: list[asyncio.Task[bytes | None]] = []
         self.sent = 0
@@ -215,6 +221,8 @@ class Turn:
                 trail=self.data.trail, step=self.data.step, before=self.data.before,
             )  # fmt: skip
             waiting = self._fresh(await cards)
+            held = self.user.get("focus") or {}
+            ctx.focus = held["page"] if held.get("ts", 0) > time.time() - 600 else ""
             latest = self._latest(await recent)
             replies = [row["text"] for row in latest if row.get("role") == "assistant" and row.get("text")]
             self.openings = [" ".join(line.split()[:4]) for line in replies[:4]]
@@ -292,6 +300,8 @@ class Turn:
         """Work that needs no model to decide. Page steps in progress and page fields always do."""
         if ctx.step:
             return None
+        if here := life.haggling(ctx) or life.walking(ctx) or life.answering(ctx) or life.asked(ctx):
+            return instant.Match("work", [here])
         pressed = (
             None
             if instant.about_app(ctx.said)
@@ -572,6 +582,8 @@ class Turn:
             if not self._again(ctx.said, a) and not (ctx.step and a.get("type") in SAVES | {"post_listing"})
         ]
         unique = [a for a in unique if a != BARE]
+        if any(a.get("type") in life.PICTURED for a in unique):
+            unique = [a for a in unique if a.get("type") != "show_visual"]
         if any(a.get("type") in SAVES | {"post_listing"} for a in unique):
             unique = [a for a in unique if a.get("type") != "use_screen"]
         if has("sell", ctx.said) and has("where", ctx.said):
@@ -588,7 +600,8 @@ class Turn:
         if (
             has("sick", ctx.said)
             and (crops.mentioned(ctx.said) or ctx.main_crop)
-            and not names & {"open_camera", "remove"}
+            and not names
+            & {"open_camera", "remove", "walk_pin", "disease_near", "lesson", "check_label", "report_loss", "crop_talk"}
         ):
             seen = next(
                 (a for a in unique if a["type"] == "check_symptoms"), {"type": "check_symptoms", "problem": ctx.said}
@@ -725,6 +738,7 @@ class Turn:
         events: list[Event] = []
         self.pictured = self.pictured or bool(result.card or result.ui)
         if result.card:
+            self.focus = life.focus(result.card)
             events.append({"type": "card", "card": result.card})
         if result.ui:
             events.append({"type": "ui", "action": result.ui})
@@ -772,6 +786,7 @@ class Turn:
         talks = int(self.user.get("talks") or 0) + 1
         fresh = await store.get("users", uid) or self.user
         fresh["talks"] = talks
+        fresh["focus"] = {"page": self.focus, "ts": time.time()} if self.focus else None
         if talks % 6 == 0:
             with suppress(ProviderUnavailable, ProviderNotConfigured):
                 fresh["summary"] = await self._compact(fresh.get("summary") or "", recent)
