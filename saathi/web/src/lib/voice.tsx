@@ -6,7 +6,7 @@ import { saveAccounts, saveRecords } from './files'
 import { haptic } from './haptics'
 import { openLink } from './native'
 import { act, onOverlay, readControls, scroll, settle } from './screen'
-import { note, pageBefore, readTrail } from './trail'
+import { note, readTrail } from './trail'
 import { SpeechPlayer } from './player'
 import { VoiceRecorder } from './recorder'
 import type { Card, Scan, UiAction } from './types'
@@ -45,17 +45,18 @@ interface Voice {
   /** What the helper says while the answer is being made. */
   lead: string
   clear: () => void
+  /** Forgets what was said after this item; a camera talk ends with the camera. */
+  cut: (from: string) => void
+  /** Be quiet while something else speaks. Gives back how to go on. */
+  hold: () => () => void
 }
-
-/** The page that already shows what this card says; the talk then stays on it. */
-const OWN_PAGE: Record<string, string> = { walk: 'walk', loss: 'claim', bill: 'bill', label: 'label', haggle: 'haggle', radio: 'radio', croptalk: 'talk', health: 'health', warn: 'near', trucks: 'truck', family: 'family', lesson: 'school', replay: 'story', story: 'story' }
 
 const Context = createContext<Voice | null>(null)
 export const useVoice = () => useContext(Context)!
 
 const STEPS = 5
 /** Cards of work that was really done, not answers to a question. */
-const DID = new Set(['task', 'money', 'diary', 'harvest', 'alert', 'done', 'crop', 'listing', 'removed', 'form', 'samples', 'kept'])
+const DID = new Set(['task', 'money', 'diary', 'harvest', 'alert', 'done', 'crop', 'listing', 'removed', 'form', 'samples', 'kept', 'loss', 'trucks'])
 let counter = 0
 const key = () => `i${(counter += 1)}`
 
@@ -108,6 +109,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const ending = useRef(false)
   const turnRef = useRef<(input: { text?: string; step?: number; before?: string }) => Promise<void>>(async () => undefined)
   const listenRef = useRef<() => void>(() => undefined)
+  const decideRef = useRef<Voice['decide']>(async () => undefined)
   const latest = useRef({ app, form, items })
   latest.current = { app, form, items }
   player.current.language = language
@@ -157,9 +159,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     } else if (action.type === 'scroll') return scroll(action.to)
     else if (action.type === 'back') {
       if (document.querySelector('.sheet')) { history.back(); return 'closed the open box' }
-      const { route, ...extra } = pageBefore()
-      app.go(route, extra)
-      return `went back to the ${route} page`
+      app.back()
+      return 'went one step back'
     } else if (action.type === 'scan') {
       document.querySelector<HTMLButtonElement>('.life-main button')?.click()
     } else if (action.type === 'open_camera') app.go('doctor', { view: 'camera' })
@@ -170,10 +171,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     }
     else if (action.type === 'scarf' && action.scarf !== undefined) app.setScarf(action.scarf)
     else if (action.type === 'profile' && action.profile) app.setProfile(action.profile)
-    else if (action.type === 'tour') {
-      app.go('home')
-      app.setTouring(true)
-    } else if (action.type === 'end') ending.current = true
+    else if (action.type === 'tour') app.setTouring(true)
+    else if (action.type === 'end') ending.current = true
     else if (action.type === 'call' && action.number) void openLink(`tel:${action.number}`)
     else if (action.type === 'download') void (action.what === 'all' ? saveRecords() : saveAccounts(app.home?.entries ?? [])).catch(() => undefined)
     else if (action.type === 'pace') write('km.pace', action.pace)
@@ -202,6 +201,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     talk.current = { card: seen?.kind === 'card' ? seen.card.id : '', parts: new Map() }
     setLead('')
     setScan(null)
+    setFocus({ card: '', part: -1 })
     next.current = ''
     try {
       const { app, form } = latest.current
@@ -209,7 +209,11 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       const calling = app.overlay === 'call'
       const frame = calling && !input.step ? await eye.current?.() : null
       if (run.current !== mine) return
-      const stream = streamTurn({ ...input, language: app.language, speak, screen: calling ? 'voice' : app.overlay ?? app.place.route, frame, form, crop: app.place.crop, seen: pageWords(), page: app.place.route, controls: JSON.stringify(readControls(app.t)), shown: JSON.stringify(shownParts()), trail: readTrail() }, control.signal)
+      // On a call only the camera counts: nothing about the page behind it is sent.
+      const around = calling
+        ? { screen: 'call', page: 'call', seen: '', controls: '[]', shown: '[]', trail: '[]' }
+        : { screen: app.overlay ?? app.place.route, page: app.place.route, form, crop: app.place.crop, seen: pageWords(), controls: JSON.stringify(readControls(app.t)), shown: JSON.stringify(shownParts()), trail: readTrail() }
+      const stream = streamTurn({ ...input, language: app.language, speak, frame, ...around }, control.signal)
       for await (const event of stream) {
         if (run.current !== mine) return
         if (event.type === 'transcript' && event.text) said = event.text
@@ -232,7 +236,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           haptic.success()
           if (DID.has(event.card.kind)) note(`Mitra did: ${event.card.kind} ${event.card.data?.title ?? event.card.data?.text ?? event.card.data?.item ?? event.card.data?.name ?? event.card.data?.who ?? event.card.data?.crop ?? ''}`)
           putCard(event.card)
-          if (handsFree.current && !latest.current.app.overlay && !input.step && OWN_PAGE[event.card.kind] !== latest.current.app.place.route) latest.current.app.show('voice')
+          const { app } = latest.current
+          if (!app.overlay && event.card.undo?.length && DID.has(event.card.kind)) app.toast(app.t.saved, () => decideRef.current(event.card, 'undo'))
         }
         if (event.type === 'ui') {
           more ||= Boolean(event.action.more)
@@ -304,9 +309,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       if (end === 'cancel') return setPhase('idle')
       if (!spoke) {
         quiet.current += 1
-        // On a walk and on a call the farmer is busy looking, so silence is fine for two minutes.
-        const { overlay, place } = latest.current.app
-        if (quiet.current > (overlay === 'call' || place.route === 'walk' ? 17 : 1)) {
+        // On a call the farmer is busy looking, so silence is fine for two minutes.
+        if (quiet.current > (latest.current.app.overlay === 'call' ? 17 : 1)) {
           handsFree.current = false
           return setPhase('idle')
         }
@@ -407,11 +411,19 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     }
   }, [putCard, refresh, toast])
 
+  decideRef.current = decide
+
+  const cut = useCallback((from: string) => setItems((list) => list.slice(0, list.findIndex((item) => item.id === from) + 1)), [])
+  const hold = useCallback(() => {
+    const talking = handsFree.current
+    stop()
+    return () => { if (talking && handsFree.current) listenRef.current() }
+  }, [stop])
   const clearScan = useCallback(() => setScan(null), [])
   const clear = useCallback(() => { stop(); setItems([]) }, [stop])
 
   const value = useMemo<Voice>(() => ({
-    phase, level, items, past: past ?? [], active, form, setForm, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, eye, scan, clearScan,
-  }), [phase, level, items, past, active, form, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, scan, clearScan])
+    phase, level, items, past: past ?? [], active, form, setForm, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, eye, scan, clearScan, cut, hold,
+  }), [phase, level, items, past, active, form, begin, end, tap, send, tell, putCard, decide, latency, clear, focus, lead, scan, clearScan, cut, hold])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
