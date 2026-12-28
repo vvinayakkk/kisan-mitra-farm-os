@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -36,6 +37,45 @@ def law(names: list[str]) -> list[Doc]:
         if f" {_plain(name)} " in text:
             found.append({"name": name, "banned": True, "rule": "Banned in India", "crops": ["*"]})
     return found + [{**row, "banned": False} for row in LAW["restricted"] if f" {_plain(row['name'])} " in text]
+
+
+SOUNDS = {
+    **{"KH": "k", "GH": "k", "CH": "s", "JH": "s", "SH": "s", "SS": "s", "TH": "t", "DH": "t", "TT": "t", "DD": "t"},
+    **{"PH": "p", "BH": "p", "NN": "n", "NG": "n", "NY": "n", "LL": "l", "RR": "r"},
+}
+ONE = dict(zip("KGCJTDPBFVWSZNMLRQX", "kkssttppppwssnnlrks", strict=True)) | {"W": "p"}
+LATIN = {"ph": "f", "sh": "s", "ch": "s", "ck": "k", "th": "t", "ce": "se", "ci": "si", "cy": "sy", "c": "k"}
+
+
+def sound(word: str) -> str:
+    """The consonants of a word in any Indian script or English, so a name matches however it is written."""
+    if word.isascii():
+        text = word.casefold()
+        for spelt, heard in LATIN.items():
+            text = text.replace(spelt, heard)
+        made = "".join(ONE.get(letter, "") for letter in text.upper())
+    else:
+        made = ""
+        for letter in word:
+            name = unicodedata.name(letter, "")
+            if name.endswith(("ANUSVARA", "CANDRABINDU", "BINDI", "TIPPI")):
+                made += "n"
+            elif " LETTER " in name and (last := name.split()[-1])[0] not in "AEIOU":
+                made += next((heard for start, heard in SOUNDS.items() if last.startswith(start)), ONE.get(last[0], ""))
+    return re.sub(r"(.)\1+", r"\1", made)
+
+
+KNOWN = {
+    sound(name): name
+    for name in [*LAW["banned"], *(row["name"] for row in LAW["restricted"])]
+    if " " not in name and len(sound(name)) >= 5
+}
+
+
+def heard(text: str) -> str:
+    """A banned or limited pesticide named in what the farmer said, in any script."""
+    words = re.findall(r"[\w\u0900-\u0d7f]+", text)
+    return next((KNOWN[made] for word in words if (made := sound(word)) in KNOWN), "")
 
 
 def month_end(value: str) -> date | None:

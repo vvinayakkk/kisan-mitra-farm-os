@@ -1,6 +1,7 @@
 import asyncio
 import json
 import struct
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -298,7 +299,7 @@ def test_lesson_by_voice_earns_a_badge():
     box = Box()
     result = run(context(box, "en-IN"), "lesson", topic="cover")
     quiz = result.card["data"]["quiz"][0]
-    answered = run(context(box, "en-IN"), "lesson", answer=str(quiz["answer"] + 1))
+    answered = run(replace(context(box, "en-IN"), focus="school"), "lesson", answer=str(quiz["answer"] + 1))
     assert answered.card["data"]["right"] and answered.card["data"]["badge"]
 
 
@@ -344,3 +345,26 @@ def test_work_goes_on_from_the_last_card(said, page, focus, kind):
     ctx = tools.Context(None, {"id": "u"}, {"crops": [], "fields": []}, "en-IN", "voice", said, page=page, focus=focus)
     found = life.haggling(ctx) or life.answering(ctx) or life.asked(ctx)
     assert (found or {}).get("type") == kind
+
+
+def test_a_banned_name_is_heard_in_every_script():
+    for said in ("एंडोसल्फान डाल दूं क्या", "can I use endosulfan", "ఎండోసల్ఫాన్ వాడవచ్చా", "ਐਂਡੋਸਲਫਾਨ", "এন্ডোসালফান", "மோனோகுரோட்டோபாஸ்"):
+        assert labels.heard(said), said
+    for said in (
+        "कल दवा डालनी है क्या",
+        "what is the price of tomato today",
+        "मेरे खेत में पानी कब दूं",
+        "sold 20 quintal onion to Mahesh",
+    ):
+        assert not labels.heard(said), said
+
+
+def test_a_banned_pesticide_and_the_news_need_no_model():
+    for said, work in (
+        ("can I use endosulfan", "check_label"),
+        ("எண்டோசல்பான் மருந்து அடிக்கலாமா", "check_label"),
+        ("आज की खेती की खबरें सुनाओ", "farm_radio"),
+    ):
+        assert life.asked(replace(context(Box()), said=said))["type"] == work, said
+    for said in ("open the farm radio page", "I sprayed endosulfan yesterday", "write in my diary: bought endosulfan"):
+        assert not life.asked(replace(context(Box()), said=said)), said

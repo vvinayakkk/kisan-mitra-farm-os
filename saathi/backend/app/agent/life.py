@@ -10,6 +10,7 @@ from pydantic import Field
 from app.agent import instant, parts
 from app.agent.lexicon import has
 from app.agent.manage import pick
+from app.agent.spoken import _date as date_word
 from app.agent.spoken import day as day_word
 from app.agent.spoken import farm_words, mandi, money, say
 from app.agent.tools import AnyCrop, Context, Crop, Day, MaybeNumber, Money, Result, _drop, tool
@@ -149,6 +150,10 @@ async def check_bill(
     mandi: str = "",
     day: Day | None = None,
 ) -> Result:
+    gross = quantity * rate
+    if paid is not None and paid < gross * 0.2:
+        said = [value for value, *_ in instant.numbers(instant.clean(ctx.said))]
+        paid = next((value for value in said if gross * 0.2 <= value <= gross * 1.1 and value != rate), None)
     cuts = [("commission", commission), ("loading", loading), ("weighing", weighing), ("other", other_cuts)]
     raw = {
         "crop": crop,
@@ -368,6 +373,7 @@ SKY = re.compile(r"satellite|सैटेलाइट|सेटेलाइट|�
 CLOSE = re.compile(r"\bnear(?:by| me| us| my)?\b|around (?:me|us|here)|close to (?:me|us)|neighbou?r|आस.?पास|आसपास|पड़ोस|जवळपास|जवळ|আশেপাশে|কাছে|அருகில்|பக்கத்தில்|దగ్గర|చుట్టుపక్కల|ಹತ್ತಿರ|ಅಕ್ಕಪಕ್ಕ|അടുത്ത്|സമീപ|આસપાસ|નજીક|ਨੇੜੇ|ਆਸ.?ਪਾਸ|ପାଖ|ଆଖପାଖ", re.I)  # fmt: skip
 ILL = re.compile(r"disease|illness|infection|\bpests?\b|रोग|बीमारी|बिमारी|রোগ|நோய்|తెగులు|వ్యాధి|ರೋಗ|രോഗ|રોગ|ਬਿਮਾਰੀ|ਰੋਗ|ରୋଗ", re.I)  # fmt: skip
 
+NEWS = re.compile(r"\bnews\b|\bradio\b|खबर|ख़बर|समाचार|रेडियो|बातम्या|খবর|রেডিও|செய்தி|ரேடியோ|వార్త|రేడియో|ಸುದ್ದಿ|ರೇಡಿಯೋ|വാർത്ത|റേഡിയോ|સમાચાર|રેડિયો|ਖ਼ਬਰ|ਖਬਰ|ਰੇਡੀਓ|ଖବର|ରେଡିଓ", re.I)  # fmt: skip
 MARKS = re.compile(r"\bmark|measure|corner|निशान|चिन्ह|नाप|कोन|दाखव", re.I)
 
 
@@ -378,13 +384,17 @@ def focus(card: Doc) -> str:
 
 
 def asked(ctx: Context) -> Doc | None:
-    """Two questions that share their words with other pages, so they are settled before those are tried."""
+    """Questions that share their words with other pages, so they are settled before those are tried."""
     if len(ctx.said.split()) > 14 or instant.about_app(ctx.said) or has("press", ctx.said):
         return None
+    if (name := labels.heard(ctx.said)) and not has("yesterday", ctx.said) and not has("diary", ctx.said):
+        return {"type": "check_label", "name": name}
     if ILL.search(ctx.said) and CLOSE.search(ctx.said):
         return {"type": "disease_near"}
     if SKY.search(ctx.said) and ctx.page != "health" and not parts.asked(ctx.said) and not MARKS.search(ctx.said):
         return {"type": "field_health"}
+    if NEWS.search(ctx.said) and ctx.page != "radio" and not has("open", ctx.said):
+        return {"type": "farm_radio"}
     return None
 
 
@@ -395,7 +405,10 @@ async def _sky(ctx: Context) -> Doc | None:
     return await weather.forecast(*ctx.here) if ctx.here else None
 
 
-@tool("{} play the farmer's own farm radio show: weather, work, prices, a tip", lookup=True)
+@tool(
+    "{} farm news of today, the farmer's own radio show: weather, work, prices, a tip; any request to hear the news or the radio",
+    lookup=True,
+)
 async def farm_radio(ctx: Context) -> Result:
     sky, near = await asyncio.gather(_sky(ctx), around.reports(ctx.c.store, ctx.user))
     parts = voices.radio(ctx.c.market, ctx.user, ctx.farm, sky, near, ctx.language)
@@ -403,7 +416,7 @@ async def farm_radio(ctx: Context) -> Result:
 
 
 @tool(
-    '{crop?, about?: "hello"|"need"|"water"|"cut"|"fear"} the crop itself talks: how it feels, what it needs, thirst, when to cut, what it fears',
+    '{crop?, about?: "hello"|"need"|"water"|"cut"|"fear"} the crop itself talks, for "how is my tomato feeling" or "talk to my crop": how it feels, what it needs, thirst, when to cut, what it fears',
     lookup=True,
 )
 async def crop_talk(
@@ -421,7 +434,7 @@ def health_lines(ctx: Context, found: Doc) -> list[str]:
     reading = found["reading"]
     if not reading:
         return [_tell(ctx, "he_cloud")]
-    before = day_word(ctx.language, found["looks"][-2]["day"]) if len(found["looks"]) > 1 else ""
+    before = date_word(ctx.language, found["looks"][-2]["day"]) if len(found["looks"]) > 1 else ""
     side = reading["fell"] or reading["weak"]
     return [_tell(ctx, f"he_{reading['level']}", day=before, side=_tell(ctx, f"side_{side}") if side else "")]
 
@@ -625,7 +638,7 @@ async def lessons_for(ctx: Context, crop: str | None = None) -> list[Doc]:
 )
 async def lesson(ctx: Context, topic: str = "", crop: AnyCrop = None, answer: str = "") -> Result:
     at = await keepsake.one(ctx.c.store, ctx.user, "school_at", "now")
-    if answer and at:
+    if answer and at and "school" in (ctx.page, ctx.focus):
         rows = await lessons_for(ctx, at["crop"])
         row = next((row for row in rows if row["id"] == at["lesson"]), None)
         if row and at["quiz"] < len(row["quiz"]):
