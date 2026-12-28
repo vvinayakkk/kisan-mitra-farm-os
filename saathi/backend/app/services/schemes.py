@@ -98,6 +98,13 @@ def listing(user: Doc, category: str = "", query: str = "") -> list[Doc]:
     )
 
 
+def named(said: str) -> str:
+    """The id of the one scheme a sentence clearly names, or nothing."""
+    ranked = sorted(((score(scheme, said), scheme["id"]) for scheme in SCHEMES), reverse=True)
+    (best, key), (second, _) = ranked[:2]
+    return key if best >= 6 and best > second else ""
+
+
 def score(scheme: Doc, query: str) -> int:
     words = {word for word in re.split(r"[^\w\u0900-\u0D7F]+", query.casefold()) if len(word) > 2}
     title = re.sub(r"[^a-z0-9]", "", f"{scheme['id']}{scheme['name']}".casefold())
