@@ -6,12 +6,13 @@ from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Respo
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.agent import eyes, scene, spoken, tools, touch
+from app.agent import eyes, live, scene, spoken, tools, touch
 from app.agent import trail as steps
 from app.agent.turn import Turn, TurnInput
 from app.api.deps import ContainerDep, UserDep, VoiceUserDep
+from app.core.ratelimit import TokenBucket
 from app.domain import crops
-from app.providers.errors import ProviderUnavailable
+from app.providers.errors import ProviderNotConfigured, ProviderUnavailable
 from app.services import doctor, farm, push
 from app.services.container import Container
 from app.services.life import around
@@ -52,6 +53,8 @@ async def turn(
     before: Annotated[str, Form(max_length=1500)] = "",
     trail: Annotated[str, Form(max_length=6000)] = "",
     shown: Annotated[str, Form(max_length=4000)] = "",
+    sight: Annotated[str, Form(max_length=10)] = "",
+    shows: Annotated[str, Form(max_length=600)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
     frame: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
@@ -60,8 +63,8 @@ async def turn(
         raise HTTPException(413, "Recording too long")
     if sound is None and not (text and text.strip()):
         raise HTTPException(422, "Send audio or text")
-    sight = await frame.read(MAX_IMAGE + 1) if frame else None
-    if sight is not None and (len(sight) > MAX_IMAGE or not sight.startswith(IMAGE_HEADS["image/jpeg"])):
+    picture = await frame.read(MAX_IMAGE + 1) if frame else None
+    if picture is not None and (len(picture) > MAX_IMAGE or not picture.startswith(IMAGE_HEADS["image/jpeg"])):
         raise HTTPException(415, "Send the picture as a JPEG")
     data = TurnInput(
         user=user,
@@ -80,7 +83,9 @@ async def turn(
         step=step,
         before=before,
         shown=scene.parts(shown),
-        frame=sight,
+        frame=picture,
+        sight=sight if sight in live.KINDS else "",
+        shows=shows,
     )
     return StreamingResponse(
         _ndjson(Turn(c, data).run()),
@@ -161,6 +166,29 @@ async def _warn(c: Container, scan: Doc) -> None:
         lang = resolve(owner.get("language")).code
         name = f"{crops.label(scan['crop'], lang)}: {spoken.farm_words(lang, scan['problem'])}"
         await push.send(c, uid, name, spoken.say(lang, "near_push"), "near")
+
+
+class LiveRequest(BaseModel):
+    language: str = Field("", max_length=10)
+    handle: str = Field("", max_length=600)
+    slow: bool = False
+
+
+LIVE_LIMIT = TokenBucket(capacity=30, refill_per_second=1 / 120)
+
+
+@router.post("/call/live")
+async def call_live(body: LiveRequest, user: UserDep, c: ContainerDep) -> Doc:
+    """A pass for one live call. Without it the phone keeps to the ordinary camera call."""
+    if not LIVE_LIMIT.allow(user["id"]):
+        raise HTTPException(429, "Too many calls. Please wait a few minutes.")
+    language = body.language or user.get("language") or ""
+    try:
+        return await live.ticket(
+            c.settings.gemini_api_key, live.setup(user, c.settings.live_model, language, body.handle, body.slow)
+        )
+    except (ProviderUnavailable, ProviderNotConfigured) as error:
+        raise HTTPException(503, "The live call is not available now") from error
 
 
 @router.post("/call/look")

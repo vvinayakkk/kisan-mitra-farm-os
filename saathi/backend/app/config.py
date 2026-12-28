@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     writer_model: str = "sarvam-105b"
     gemini_model: str = "gemini-2.5-flash"
+    live_model: str = "gemini-4-live"
     sarvam_api_key: str = ""
     datagov_api_key: str = ""
     llm_model: str = "openai/gpt-oss-20b"

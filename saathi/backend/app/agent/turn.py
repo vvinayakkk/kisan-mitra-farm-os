@@ -144,6 +144,13 @@ class TurnInput:
     before: str = ""
     shown: list[str] = field(default_factory=list)
     frame: bytes | None = None
+    sight: str = ""
+    shows: str = ""
+
+
+async def _nothing() -> AsyncIterator[str]:
+    for part in ():
+        yield part
 
 
 class Turn:
@@ -252,7 +259,8 @@ class Turn:
             self.openings = [" ".join(line.split()[:4]) for line in replies[:4]]
             self.known = numbers(f"{text} {' '.join(self.data.shown)}")
             ctx.known = self.known
-            found = self._quick(ctx, bool(waiting))
+            aimed = bool(self.data.sight and self.data.frame and not self.data.step)
+            found = None if aimed and self.data.sight != "do" else self._quick(ctx, bool(waiting))
             if self.data.shown and not self.data.step and not found and self._wants_more(text):
                 async for event in self._explain(ctx, latest, sky):
                     yield event
@@ -296,8 +304,11 @@ class Turn:
         payload = {**eyes.options(model), "messages": eyes.talk(ctx, image, facts, history)}
         kind, text, buffer = "", "", SentenceBuffer()
         check: asyncio.Task[Doc] | None = None
+        if self.data.sight:
+            kind, text = self.data.sight, self.data.shows
+            check = self._check(ctx, kind, image)
         try:
-            async for delta in self.c.groq._stream_model(payload):
+            async for delta in self.c.groq._stream_model(payload) if not kind else _nothing():
                 self._mark("model")
                 text += delta
                 if not kind:
@@ -544,6 +555,12 @@ class Turn:
         results = worked or results
         lines = spoken.answer(results, self.language) or []
         facts = [r.fact for r in results if r.fact]
+        if self.data.sight:
+            # The live call words the answer itself, so it gets the plain facts at once.
+            self.known |= numbers(" ".join(facts))
+            async for event in self._say(facts or lines):
+                yield event
+            return
         telling = all(r.card["kind"] in FROM_FACTS if r.card else r.ui for r in results)
         if facts and CHANGE.search(ctx.said) and all(" Since " in fact for fact in facts):
             telling = True
