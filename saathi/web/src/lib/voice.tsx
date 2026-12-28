@@ -214,6 +214,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     let words = ''
     let voiced = false
     let changed = false
+    let finished = false
     const late = window.setTimeout(() => control.abort(), 20000)
     let said = input.text ?? ''
     let more = false
@@ -282,12 +283,14 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           voiced = true
           player.current.audio(event.index, event.audio)
         }
+        if (event.type === 'done' || event.type === 'error') finished = true
         if (event.type === 'error') {
           if (event.code === 'empty' || (event.code === 'stt_failed' && handsFree.current)) break
           if (direct) break
           add({ id: key(), kind: 'notice', text: event.code === 'stt_failed' ? latest.current.app.t.notHeard : latest.current.app.t.tryAgain })
         }
       }
+      if (!finished && !words && !changed) throw new Error('cut off')
       if (abort.current === control) abort.current = null
       const done = await work
       if (changed) { void refresh(); reloadKept() }
