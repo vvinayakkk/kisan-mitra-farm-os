@@ -61,6 +61,13 @@ THINK = re.compile(
     r"எப்படி|ஏன்|ఎలా|ఎందుకు|ಹೇಗೆ|ಏಕೆ|ಯಾಕೆ|എങ്ങനെ|എന്തുകൊണ്ട്|કેવી રીતે|કેમ|ਕਿਵੇਂ|ਕਿਉਂ|କିପରି|କେମିତି|କାହିଁକି",
     re.I,
 )
+MEANING = re.compile(
+    r"^\W*(?:please )?(?:what(?:'s| is| are)|define) (?!.*\b(?:the|my|our|price|rate|today|tomorrow|now|this|that)\b)|\bmeaning of\b|"
+    r"\bwhat (?:does|do) .+ mean|\b(?:kya|kise) (?:hota|hoti|hote|kehte|kahte)|\bmatlab kya|\bmhanje kay|\bwhy\b|"
+    r"क्या (?:होता|होती|होते)|मतलब|किसे कहते|क्यों|म्हणजे काय|म्हणजे नक्की|का असत|কাকে বলে|মানে কি|মানে কী|বলতে কি|বলতে কী|কেন|"
+    r"என்றால் என்ன|ஏன்|అంటే ఏ|ఎందుకు|ಎಂದರೇನು|ಎಂದರೆ ಏ|ಅಂದ್ರೆ ಏ|ಅಂದರೆ ಏ|ಯಾಕೆ|ಏಕೆ|എന്നാൽ എന്ത|എന്തുകൊണ്ട്|એટલે શું|ਕੀ ਹੁੰਦ|ਕਿਉਂ|କାହାକୁ କୁହ|ମାନେ କ|କାହିଁକି",
+    re.I,
+)
 HELPER = r"(?:\s+(?:देना|दीजिए|दो|दे|dena|do|de|dijiye|द्या|দিও|দেবেন|દેજો|ਦੇਣਾ|ଦିଅ))?"
 TIME = re.compile(r"(?<!\d)(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)", re.I)
 
@@ -265,6 +272,8 @@ def understand(text: str) -> list[Doc] | None:
     asked = about_app(text)
     if asked:
         return [asked]
+    if MEANING.search(text):
+        return None
     if THINK.search(text) and not has("price", text) and not has("weather", text):
         return None
     grown, amounts = crops.mentioned(text), numbers(text)

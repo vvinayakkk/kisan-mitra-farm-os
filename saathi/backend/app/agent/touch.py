@@ -147,17 +147,18 @@ ASKED = Literal["place", "way", "press", "can"]
 
 
 @tool(
-    '{about: "place"|"way"|"press"|"can"} ALWAYS for these: place = where am I, which page is this; way = where was I, which pages did I '
-    "open; press = what did I press, what did I or you just do in the app; can = what can I or you do here"
+    '{about: "place"|"way"|"press"|"can"} place = where am I; way = which pages did I open; press = what was pressed or just done; can = what can be done here'
 )
 async def where_am_i(ctx: Context, about: ASKED = "place") -> Result:
-    place = ctx.page if ctx.screen in ("chat", "voice") and ctx.page else ctx.screen
+    place = ctx.page if ctx.screen in ("chat", "voice", "call") and ctx.page else ctx.screen
     now = " ".join(filter(None, (place, ctx.crop)))
     been = trail.been(ctx.trail, now)
     pages = [trail.name(page, ctx.language) for page in been]
     parts = [part for part in ctx.seen.split("On the voice screen:")[0].split(" | ") if not part.startswith("Message")]
     items = [part for part in parts if 2 < len(part) < 60 and re.search(r"[^\W\d_]{3}", part)][1:6]
     can = offers(ctx.controls)
+    if ctx.screen == "call" and about in ("place", "can"):
+        return Result(fact=f"The farmer is on a live camera call with Mitra. Mitra can say {trail.ASKS['call']}")
     card = await ctx.save(
         "here", {"about": about, "screen": place, "crop": ctx.crop, "items": items, "can": can[:4], "been": been}
     )
@@ -165,7 +166,7 @@ async def where_am_i(ctx: Context, about: ASKED = "place") -> Result:
     use = f"This page is for: {trail.PURPOSE.get(place, '')}"
     came = f"The farmer came here from: {pages[0]}" if pages else "This is the first page opened in this visit"
     facts = {
-        "place": [here, came, use],
+        "place": [here, use],
         "way": [here, f"Before it, latest first: {', then '.join(pages)}" if pages else came],
         "press": [f"Last press: {trail.last_press(ctx.trail, ctx.language) or 'nothing was pressed in this visit'}",
                   f"Before that: {trail.describe(ctx.trail[-6:], ctx.language)}", here],
@@ -175,8 +176,7 @@ async def where_am_i(ctx: Context, about: ASKED = "place") -> Result:
 
 
 @tool(
-    "{steps: [{id, value?}], more?: bool} press buttons and fill fields listed under Controls, in order: value fills a field or picks an "
-    "option, no value presses. more true when the request needs a further step after the page changes"
+    "{steps: [{id, value?}], more?: bool} press buttons and fill fields listed under Controls, in order; more true when a further step is needed after the page changes"
 )
 async def use_screen(
     ctx: Context, steps: Annotated[list[dict[str, Any]], Field(min_length=1, max_length=20)], more: bool = False
