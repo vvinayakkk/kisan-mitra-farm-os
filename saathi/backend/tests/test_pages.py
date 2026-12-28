@@ -35,6 +35,8 @@ def test_the_words_on_a_page_button_press_that_button():
     from app.agent.turn import Turn
 
     button = {"id": "b1", "kind": "button", "label": "Protect my crop", "danger": False, "off": False}
-    ctx = SimpleNamespace(said="protect my crop", page="near", screen="near", step=0, controls=[button], crop="")
+    ctx = SimpleNamespace(
+        said="protect my crop", page="near", screen="near", step=0, controls=[button], crop="", inside={}
+    )
     found = Turn._quick(ctx, False)
     assert found.actions == [{"type": "use_screen", "steps": [{"id": "b1"}]}]

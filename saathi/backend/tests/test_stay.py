@@ -20,10 +20,10 @@ def context(said, screen="market", page="market"):
 @pytest.mark.parametrize(
     "said",
     ["explain this page to me", "explain this", "what is this page for", "इस पेज को समझाओ", "ये पेज क्या है", "हे पान समजावून सांगा",
-     "இந்தப் பக்கத்தை விளக்கு", "ఈ పేజీ వివరించు", "এই পেজটা বুঝিয়ে দাও", "how do I use this page", "यह क्या है"],
+     "இந்தப் பக்கத்தை விளக்கு", "ఈ పేజీ వివరించు", "এই পেজটা বুঝিয়ে দাও", "how do I use this page", "यह क्या है", "रुको, यह क्या है", "Stop. Explain this."],
 )  # fmt: skip
 def test_the_page_explains_itself(said):
-    assert Turn._quick(context(said), False).actions == [{"type": "start_tour"}]
+    assert Turn._quick(context(said), False).actions == [{"type": "explain_page"}]
 
 
 @pytest.mark.parametrize(
@@ -33,7 +33,7 @@ def test_the_page_explains_itself(said):
 )  # fmt: skip
 def test_a_question_is_not_a_tour(said):
     found = Turn._quick(context(said), False)
-    assert not found or found.actions != [{"type": "start_tour"}]
+    assert not found or found.actions != [{"type": "explain_page"}]
 
 
 @pytest.mark.parametrize(

@@ -116,6 +116,49 @@ def _plain(text: str) -> str:
     return text.casefold().replace("\u0901", "\u0902").replace("\u200c", "").replace("\u200d", "")
 
 
+ORDINALS = [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
+    "thirteenth",
+    "fourteenth",
+    "fifteenth",
+    "sixteenth",
+    "seventeenth",
+    "eighteenth",
+    "nineteenth",
+    "twentieth",
+]
+
+
+def _nth(words: str) -> int:
+    """The day of the month in words before the month: "third", "twenty first", "तीन"; 0 when there is none."""
+    *before, last = words.split() or [""]
+    tens = {"twenty": 20, "20": 20, "thirty": 30, "30": 30}.get(before[-1], 0) if before else 0
+    if last in ORDINALS:
+        return ORDINALS.index(last) + 1 + tens
+    if last == "thirtieth":
+        return 30
+    # Tamil, Telugu and others join endings to the number: "மூன்றுக்கு" is "to three".
+    reads = (counting._read(last[:cut]) for cut in range(len(last), max(2, len(last) - 5), -1))
+    count = next((int(read[1]) for read in reads if read and read[0] == "unit"), 0)
+    return count + tens if count < 10 else count
+
+
+def named_day(text: str) -> date | None:
+    """The one day a sentence names, today and weekdays included."""
+    return _day(clean(text), past=False)
+
+
 def _day(text: str, past: bool) -> date | None:
     if has("overmorrow", text):
         return today() + timedelta(days=-2 if past else 2)
@@ -131,9 +174,13 @@ def _day(text: str, past: bool) -> date | None:
         hit = re.search(
             rf"(?<!\d)(\d{{1,2}})(?!\d)[^\d]{{0,6}}(?:{month})|(?:{month})[^\d]{{0,4}}(\d{{1,2}})(?!\d)", plain
         )
-        if hit:
+        spelt = None if hit else re.search(rf"((?:[{LETTER}\d]+ )?[{LETTER}]+)(?: of)? (?:{month})", plain)
+        number = int(hit.group(1) or hit.group(2)) if hit else _nth(spelt.group(1)) if spelt else 0
+        if not number and (after := re.search(rf"(?:{month})[{LETTER}]* ([{LETTER}]+)", plain)):
+            number = _nth(after.group(1))
+        if number:
             with suppress(ValueError):
-                when = date(today().year, index, int(hit.group(1) or hit.group(2)))
+                when = date(today().year, index, number)
                 far = timedelta(days=60)
                 if past and when > today():
                     when = when.replace(year=when.year - 1)
@@ -176,14 +223,17 @@ def _clock(text: str) -> tuple[str, str]:
     return {"morning": "07:00", "noon": "14:00", "evening": "18:00", "night": "20:00"}.get(part, ""), text
 
 
-def _undated(text: str) -> str:
+def undated(text: str) -> str:
     """The text without weekday names and dates such as "2 January"."""
     days = "|".join(re.escape(name) for names in WEEKDAYS for name in names.split())
     months = "|".join(re.escape(name) for names in MONTHS for name in names.split() if len(name) > 3)
     after = rf"[{LETTER}\u200c\u200d]*(?:\s+(?:को|ko|दिन|ਨੂੰ|ਦਿਨ|ଦିନ|দিন|రోజు|ದಿನ|के दिन))?"
     text = re.sub(rf"(?<![{LETTER}])(?:on |next |this )?(?:{days}){after}", " ", text, flags=re.I)
     return re.sub(
-        rf"(?:on )?(?:\d{{1,2}}\s*(?:{months}){after}|(?:{months}){after}\s*\d{{1,2}})", " ", text, flags=re.I
+        rf"(?:on )?(?:the )?(?:\d{{1,2}}(?:st|nd|rd|th)?(?: of)?\s*(?:{months}){after}|(?:{months}){after}\s*\d{{1,2}})",
+        " ",
+        text,
+        flags=re.I,
     )
 
 
@@ -272,6 +322,8 @@ def understand(text: str) -> list[Doc] | None:
     asked = about_app(text)
     if asked:
         return [asked]
+    if has("whereami", text) and size <= 12:
+        return [{"type": "where_am_i"}]
     if MEANING.search(text):
         return None
     if THINK.search(text) and not has("price", text) and not has("weather", text):
@@ -286,8 +338,6 @@ def understand(text: str) -> list[Doc] | None:
         and not re.search(r"\bwhat\b|\bwhich\b|क्या|काय|কি|என்ன|ఏమి|ಏನು|എന്ത്|શું|ਕੀ|କଣ", text, re.I)
     ):
         return [{"type": "go_back"}]
-    if has("whereami", text) and size <= 12:
-        return [{"type": "where_am_i"}]
     if has("trust", text) and size <= 14:
         return [{"type": "show_trust"}]
     if has("sample", text) and size <= 12:
@@ -304,7 +354,7 @@ def understand(text: str) -> list[Doc] | None:
         return None
     if has("remind", text):
         clock, rest = _clock(text)
-        title = _title(_undated(rest))
+        title = _title(undated(rest))
         if len(title) < 3 or re.search(r"\d+\s*(?:days?|din|दिन|weeks?|hours?|minutes?|घंटे|मिनट)", text, re.I):
             return None
         when = _day(text, past=False) or today()

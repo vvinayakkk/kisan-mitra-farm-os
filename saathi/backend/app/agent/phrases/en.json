@@ -109,6 +109,8 @@
   "trust_market": "These offers are written by farmers themselves. Check the goods and the person before you pay. Entries marked sample are only examples.",
   "help": "I can tell prices, weather and schemes, and write your work and money. Say it in your own words.",
   "here_items": "It shows {items}.",
+  "here_box": "The {box} box is open on it.",
+  "here_chosen": "Chosen in it: {items}.",
   "welcome": "Happy to help.",
   "samples_gone": "All sample entries are removed.",
   "list_some": "You have {count}.",

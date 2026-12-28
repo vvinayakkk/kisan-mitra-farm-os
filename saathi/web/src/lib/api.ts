@@ -65,7 +65,7 @@ export const api = {
 }
 
 export async function* streamTurn(
-  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string; frame?: Blob | null; sight?: string; shows?: string },
+  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string; frame?: Blob | null; sight?: string; shows?: string; inside?: string; points?: string },
   signal: AbortSignal,
 ): AsyncGenerator<TurnEvent> {
   const form = new FormData()
@@ -82,6 +82,8 @@ export async function* streamTurn(
   if (input.controls) form.append('controls', input.controls)
   if (input.step) form.append('step', String(input.step))
   if (input.shown) form.append('shown', input.shown.slice(0, 3900))
+  if (input.inside) form.append('inside', input.inside.slice(0, 2900))
+  if (input.points) form.append('points', input.points.slice(0, 3900))
   if (input.trail) form.append('trail', input.trail)
   if (input.sight) form.append('sight', input.sight)
   if (input.shows) form.append('shows', input.shows.slice(0, 590))

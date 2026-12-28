@@ -13,7 +13,7 @@ LABELS = {
         "units": "tl_units", "profit": "tl_profit", "loan_cost": "tl_loan_cost",
     },
     "schemes": {"list": "", "papers": "sc_tabPapers", "applications": "sc_tabClaims", "help": "sc_tabHelp"},
-    "money": {"all": "", "dues": "mn_dues", "months": "mn_months"},
+    "money": {"all": "", "dues": "mn_dues", "months": "mn_months", "expense": "", "income": ""},
     "weather": {"work": "wx_tab_work", "week": "wx_tab_week"},
     "doctor": {"cases": "dr_tab_cases", "book": "dr_tab_book"},
     "land": {"water": "ld_water", "soil": "ld_soil"},
@@ -23,6 +23,8 @@ LABELS = {
     "market": {"price": "", "sell": "", "wait": ""},
 }  # fmt: skip
 ALSO = {
+    "money expense": "add_expense expense_box add_spending खर्च_जोड़ खर्च_डाल खर्च_लिख खर्च_जोड खर्च_टाक খরচ_যোগ செலவு_சேர் செலவை_சேர் ఖర్చు_చేర్ ఖర్చును_చేర్ ಖರ್ಚು_ಸೇರಿಸ ചെലവ്_ചേർ ખર્ચ_ઉમેર ਖਰਚ_ਜੋੜ ଖର୍ଚ୍ଚ_ଯୋଡ",
+    "money income": "add_income income_box आमदनी_जोड़ आय_जोड़ कमाई_जोड़ उत्पन्न_जोड আয়_যোগ வருமானம்_சேர் ఆదాయం_చేర్ ಆದಾಯ_ಸೇರಿಸ വരുമാനം_ചേർ આવક_ઉમેર ਆਮਦਨ_ਜੋੜ ଆୟ_ଯୋଡ",
     "money dues": "dues. udhaar उधार_खाता लेणी",
     "schemes papers": "my_papers my_documents scheme_papers कागज काग़ज़ कागद कागज़ কাগজ காகித ஆவண కాగిత ಕಾಗದ ದಾಖಲೆ കടലാസ് രേഖ કાગળ ਕਾਗਜ਼ କାଗଜ",
     "schemes applications": "applied my_applications",

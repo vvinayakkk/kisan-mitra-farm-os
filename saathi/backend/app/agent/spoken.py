@@ -55,6 +55,13 @@ def hour(language: str, value: str) -> str:
     return say(language, part, hour=shown)
 
 
+def _held(language: str, label: str, value: str) -> str:
+    """What a field holds, the way it is said: a date and a time need no name."""
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", value):
+        return _date(language, value)
+    return hour(language, value) if re.fullmatch(r"\d\d:\d\d", value) else f"{label} {value}"
+
+
 def farm_words(language: str, text: str) -> str:
     code = language.split("-")[0]
     return text if code == "en" else _farm_words(code).get(hashlib.md5(text.encode()).hexdigest()[:7], text)
@@ -229,6 +236,11 @@ def lines(card: Doc, language: str) -> list[str]:
         been = [tell("here_from", page=tell(f"page_{data['been'][0].split()[0]}"))] if data.get("been") else []
         can = [tell("here_can", items=", ".join(data["can"][:3]))] if data.get("can") else []
         shown = [tell("here_items", items=", ".join(data["items"][:4]))] if data["items"] and not can else []
+        if inside := data.get("inside"):
+            box = [tell("here_box", box=inside["box"])] if inside.get("box") else []
+            held = [_held(language, *row) for row in inside.get("fields", [])] + inside.get("picked", [])
+            chosen = held if box else inside.get("chosen", [])
+            return [first, *box, *([tell("here_chosen", items=", ".join(chosen[:4]))] if chosen else [])]
         return [first, *been, *can, *shown]
     if kind == "trust":
         top = data["rows"][0]

@@ -63,6 +63,41 @@ MaybeNumber = Annotated[float | None, BeforeValidator(_number)]
 Clock = Annotated[str | None, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
+UNNAMED = set(
+    [
+        "work",
+        "task",
+        "some work",
+        "new work",
+        "a task",
+        "new task",
+        "ad work",
+        "add work",
+        "farm work",
+        "reminder",
+        "काम",
+        "कार्य",
+        "नया काम",
+        "नवीन काम",
+        "কাজ",
+        "வேலை",
+        "పని",
+        "ಕೆಲಸ",
+        "പണി",
+        "ജോലി",
+        "કામ",
+        "ਕੰਮ",
+        "କାମ",
+    ]
+)
+
+
+def falls_on(task: Doc, day: date) -> bool:
+    by = (day - date.fromisoformat(task["day"])).days
+    every = {"daily": 1, "weekly": 7, "monthly": 30}.get(task.get("repeat") or "")
+    return by == 0 or by > 0 and bool(every) and by % every == 0
+
+
 @dataclass
 class Result:
     card: Doc | None = None
@@ -84,6 +119,7 @@ class Context:
     page: str = ""
     controls: list[Doc] = field(default_factory=list)
     trail: list[Doc] = field(default_factory=list)
+    inside: Doc = field(default_factory=dict)
     step: int = 0
     keep: bool = True
     before: str = ""
@@ -311,6 +347,9 @@ async def add_task(
     ctx: Context, title: Annotated[str, Field(min_length=2, max_length=160)], day: Day = None, time: Clock = None,
     repeat: Literal["", "daily", "weekly", "monthly"] = "", crop: AnyCrop = None,
 ) -> Result:  # fmt: skip
+    if ctx.said and title.strip(" .।").casefold() in UNNAMED:
+        # Nothing was named, so the box opens instead of a task called "Work" being saved.
+        return await open_screen(ctx, "calendar", part="add", day=day or today())
     day, time = upcoming(day or today(), time, now(), repeat)
     task = await farm.add_task(ctx.c.store, ctx.user, title, day, time, repeat=repeat, crop=crop)
     card = await ctx.save("task", task, undo=[_drop("tasks", task)])
@@ -722,9 +761,25 @@ IN_VOICE: dict[str, tuple[str, Doc]] = {
     + "|".join(f'"{s}"' for s in SCREENS)
     + ", part?: a tab or calculator inside the page ("
     + "; ".join(f"{page}: {' '.join(part)}" for page, part in parts.LABELS.items())
-    + "), crop?, more?: bool} open a page, only when the farmer says open or go to; to show something there is always another tool; more true when something must then be pressed or filled there"
+    + "), day?: YYYY-MM-DD, calendar only, crop?, more?: bool} open a page, only when the farmer says open or go to; to show something there is always another tool; more true when something must then be pressed or filled there"
 )
-async def open_screen(ctx: Context, screen: str, crop: AnyCrop = None, part: str = "", more: bool = False) -> Result:
+async def open_screen(
+    ctx: Context, screen: str, crop: AnyCrop = None, part: str = "", more: bool = False, day: Day | None = None
+) -> Result:
+    if screen == "calendar" and day:
+        work = [task["title"] for task in ctx.farm["tasks"] if falls_on(task, day)]
+        told = f"Already planned for that day: {', '.join(work[:5])}" if work else "Nothing is planned for that day"
+        return Result(
+            ui={
+                "type": "open",
+                "screen": screen,
+                "view": f"{'add:' if part == 'add' else ''}{day.isoformat()}",
+                "more": more,
+            },
+            fact=f"The box to add work on {day.isoformat()} is open; nothing is added yet. Which work should be added?"
+            if part == "add"
+            else f"The calendar is open on {day.isoformat()}. {told}",
+        )
     known = parts.LABELS.get(screen, {})
     plan = next((row for row in schemes.SCHEMES if screen == "schemes" and row["id"] == part), None)
     if plan:
@@ -742,6 +797,8 @@ async def open_screen(ctx: Context, screen: str, crop: AnyCrop = None, part: str
         return await run(
             ctx, {"type": name, **values, "crop": crop or (ctx.main_crop if name == "show_price" else None)}
         )
+    if screen == ctx.page == ctx.screen and not part and not crop and ctx.said:
+        return Result(fact=f"The {screen} page was already open and nothing changed on it")
     return Result(
         ui={"type": "open", "screen": screen, "crop": crop, "view": part, "more": more},
         fact=f"The {part.replace('_', ' ')} part of the {screen} page is open now"
@@ -1011,7 +1068,7 @@ async def speak_pace(ctx: Context, pace: Literal["slow", "normal"] = "slow") -> 
     )
 
 
-@tool("{} explain the open page: the app points at its parts and speaks")
+@tool("{} the ready-made tour of the page, only when the farmer says tour")
 async def start_tour(ctx: Context) -> Result:
     return Result(ui={"type": "tour"}, fact="")
 

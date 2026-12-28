@@ -11,7 +11,7 @@ import './styles/discover.css'
 import { registerPush, syncReminders } from './lib/notify'
 import { read, write } from './lib/storage'
 import { openDownload, useUpdates } from './lib/updates'
-import { tourOf } from './lib/tours'
+import { partsOf, tourOf } from './lib/tours'
 import { useVoice, VoiceProvider } from './lib/voice'
 import { Chat } from './screens/Chat'
 import { Home } from './screens/Home'
@@ -62,7 +62,7 @@ const seenTours = (): string[] => { const kept = read<unknown>('km.toured', []);
 
 function Shell({ welcome }: { welcome: boolean }) {
   const { t, tr, place, overlay, message, takeBack, home, go, show, touring, setTouring } = useApp()
-  const { active, begin } = useVoice()
+  const { active, begin, focus, phase } = useVoice()
   const page = overlay === 'chat' ? 'chat' : place.route
   const updates = useUpdates(active)
   const Screen = SCREENS[place.route] ?? Home
@@ -76,6 +76,15 @@ function Shell({ welcome }: { welcome: boolean }) {
     const timer = window.setTimeout(() => setTouring(true), 1200)
     return () => window.clearTimeout(timer)
   }, [Boolean(home), overlay, active, page])
+  const spot = focus.card === 'page' && phase === 'speaking' ? focus.part : -1
+  useEffect(() => {
+    const part = partsOf(page, t)[spot]
+    const node = part && [...document.querySelectorAll<HTMLElement>(part.target)].find((item) => item.getClientRects().length)
+    if (!node) return
+    node.scrollIntoView({ block: node.offsetHeight > window.innerHeight * 0.4 ? 'start' : 'center', behavior: 'smooth' })
+    node.classList.add('voice-point')
+    return () => node.classList.remove('voice-point')
+  }, [spot, page, t])
   const endTour = useCallback(() => {
     write('km.toured', [...new Set([...seenTours(), page])])
     setTouring(false)

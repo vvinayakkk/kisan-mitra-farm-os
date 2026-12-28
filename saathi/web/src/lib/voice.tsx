@@ -6,7 +6,8 @@ import { saveAccounts, saveRecords } from './files'
 import { haptic } from './haptics'
 import { Live } from './live'
 import { openLink } from './native'
-import { act, onOverlay, readControls, scroll, settle } from './screen'
+import { act, onOverlay, readControls, scroll, settle, topSheet, whatIsOpen } from './screen'
+import { partsOf } from './tours'
 import { note, readTrail } from './trail'
 import { SpeechPlayer } from './player'
 import { VoiceRecorder } from './recorder'
@@ -69,7 +70,8 @@ const key = () => `i${(counter += 1)}`
 
 /** The words the farmer can see right now, so "this" and "here" have a meaning. */
 function pageWords(): string {
-  const page = document.querySelector<HTMLElement>('.content')
+  // An open box hides the page, so its words are the ones that count.
+  const page = topSheet() ?? document.querySelector<HTMLElement>('.content')
   if (!page) return ''
   const bottom = window.innerHeight
   const parts = [...page.querySelectorAll<HTMLElement>('h1, h2, h3, b, .strong, p, small, dt, dd')].filter((node) => {
@@ -117,9 +119,11 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const dialing = useRef(false)
   const [direct, setDirect] = useState(false)
   const quiet = useRef(0)
+  /** Something else speaks, such as a tour: the mic stays off. */
+  const held = useRef(false)
   const handsFree = useRef(false)
   const ending = useRef(false)
-  const turnRef = useRef<(input: { text?: string; step?: number; before?: string; sight?: string; shows?: string }) => Promise<string>>(async () => '')
+  const turnRef = useRef<(input: { text?: string; audio?: Blob; step?: number; before?: string; sight?: string; shows?: string }) => Promise<string>>(async () => '')
   const listenRef = useRef<() => void>(() => undefined)
   const decideRef = useRef<Voice['decide']>(async () => undefined)
   const latest = useRef({ app, form, items })
@@ -235,7 +239,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       // On a call only the camera counts: nothing about the page behind it is sent.
       const around = calling
         ? { screen: 'call', page: 'call', seen: '', controls: '[]', shown: '[]', trail: '[]' }
-        : { screen: app.overlay ?? app.place.route, page: app.place.route, form, crop: app.place.crop, seen: pageWords(), controls: JSON.stringify(readControls(app.t)), shown: JSON.stringify(shownParts()), trail: readTrail() }
+        : { screen: app.overlay ?? app.place.route, page: app.place.route, form, crop: app.place.crop, seen: pageWords(), controls: JSON.stringify(readControls(app.t)), shown: JSON.stringify(shownParts()), trail: readTrail(), inside: JSON.stringify(whatIsOpen()), points: JSON.stringify(topSheet() ? [] : partsOf(app.place.route, app.t).map((part) => part.body)) }
       const stream = streamTurn({ ...input, language: app.language, speak, frame, ...around }, control.signal)
       for await (const event of stream) {
         if (run.current !== mine) return ''
@@ -262,7 +266,11 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           const { app } = latest.current
           if (!app.overlay && event.card.undo?.length && DID.has(event.card.kind)) app.toast(app.t.saved, () => decideRef.current(event.card, 'undo'))
         }
-        if (event.type === 'ui') {
+        if (event.type === 'ui' && event.action.type === 'point') {
+          // Mitra explains the page behind, so it has to be seen.
+          if (app.overlay === 'voice') app.show(null)
+          if (app.overlay !== 'chat') talk.current.card = 'page'
+        } else if (event.type === 'ui') {
           more ||= Boolean(event.action.more)
           work = work.then(async (done) => [...done, await onUi(event.action)])
         }
@@ -330,10 +338,12 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     if (ending.current) return end()
     if (next.current) { const words = next.current; next.current = ''; return tellRef.current(words) }
     setPhase('idle')
-    if (handsFree.current) window.setTimeout(() => handsFree.current && listenRef.current(), 250)
+    const mine = run.current
+    if (handsFree.current) window.setTimeout(() => handsFree.current && run.current === mine && listenRef.current(), 250)
   }, [end])
 
   const listen = useCallback(async () => {
+    if (held.current) return
     const mine = ++run.current
     player.current.reset()
     player.current.unlock()
@@ -375,6 +385,22 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       abort.current?.abort()
     }
   }, [after])
+
+  useEffect(() => {
+    if (phase !== 'speaking' || direct || !handsFree.current) return
+    let mine = 0
+    return recorder.current.overhear(player.current, () => {
+      mine = ++run.current
+      abort.current?.abort()
+      player.current.reset()
+      ending.current = false
+      next.current = ''
+      quiet.current = 0
+      setLead('')
+      setFocus({ card: '', part: -1 })
+      setPhase('listening')
+    }, (blob) => { setLevel(0); if (run.current === mine) void turnRef.current({ audio: blob }) }, setLevel)
+  }, [phase, direct])
 
   const begin = useCallback((seed?: string, hello?: string) => {
     if (active && !seed) return
@@ -514,7 +540,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const hold = useCallback(() => {
     const talking = handsFree.current
     stop()
-    return () => { if (talking && handsFree.current) listenRef.current() }
+    held.current = true
+    return () => { held.current = false; if (talking && handsFree.current) listenRef.current() }
   }, [stop])
   const clearScan = useCallback(() => setScan(null), [])
   const clear = useCallback(() => { stop(); setItems([]) }, [stop])

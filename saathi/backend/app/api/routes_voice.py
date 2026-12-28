@@ -56,6 +56,8 @@ async def turn(
     shown: Annotated[str, Form(max_length=4000)] = "",
     sight: Annotated[str, Form(max_length=10)] = "",
     shows: Annotated[str, Form(max_length=600)] = "",
+    inside: Annotated[str, Form(max_length=3000)] = "",
+    points: Annotated[str, Form(max_length=4000)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
     frame: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
@@ -87,6 +89,8 @@ async def turn(
         frame=picture,
         sight=sight if sight in live.KINDS else "",
         shows=shows,
+        inside=touch.opened(inside),
+        points=scene.parts(points),
     )
     return StreamingResponse(
         _ndjson(Turn(c, data).run()),

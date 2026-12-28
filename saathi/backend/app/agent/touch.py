@@ -29,13 +29,47 @@ def read(raw: str) -> list[Doc]:
         text = {key: str(row.get(key) or "")[:80] for key in ("label", "value", "near", "en")}
         options = [str(option)[:40] for option in (row.get("options") or [])[:30]]
         kept.append({"id": row["id"], "kind": row["kind"], **text, "options": options,
+                     "day": row["day"] if re.fullmatch(r"\d{4}-\d\d-\d\d", str(row.get("day"))) else "",
                      "on": bool(row.get("on")), "danger": bool(row.get("danger")), "off": bool(row.get("off")), "over": bool(row.get("over"))})  # fmt: skip
     return kept[:LIMIT]
 
 
+def opened(raw: str) -> Doc:
+    """What is open inside the page: the box on top with what it holds, and the tab, day or row chosen."""
+    found: object = None
+    with suppress(ValueError):
+        found = json.loads(raw) if raw else None
+    if not isinstance(found, dict):
+        return {}
+
+    def words(value: object, most: int = 60) -> str:
+        return re.sub(r"\s+", " ", str(value or "")).strip()[:most]
+
+    fields = [
+        [words(row[0], 40), words(row[1])]
+        for row in (found.get("fields") or [])[:8]
+        if isinstance(row, list) and len(row) == 2 and words(row[1])
+    ]
+    kept = {"box": words(found.get("box")), "fields": fields}
+    kept |= {key: [words(one) for one in (found.get(key) or [])[:6] if words(one)] for key in ("picked", "chosen")}
+    return {key: value for key, value in kept.items() if value}
+
+
+def inside(open_now: Doc) -> str:
+    """The same in words, for the model."""
+    parts = []
+    if "box" in open_now or "fields" in open_now:
+        held = [f"{label}: {value}" for label, value in open_now.get("fields", [])] + open_now.get("picked", [])
+        name = open_now.get("box") or "without a title"
+        parts.append(f'The box "{name}" is open on top of the page{f", holding {', '.join(held)}" if held else ""}')
+    if open_now.get("chosen"):
+        parts.append(f"Chosen on the page: {', '.join(open_now['chosen'])}")
+    return ". ".join(parts)
+
+
 def describe(controls: list[Doc]) -> str:
     def one(row: Doc) -> str:
-        extra = [f"= {row['en']}" if row.get("en") else "", f"now {row['value']}" if row["value"] else "", "chosen" if row["on"] else "", "ready once the fields before it are filled" if row["off"] else "",
+        extra = [f"= {row['en']}" if row.get("en") else "", f"day {row['day']}" if row.get("day") else "", f"now {row['value']}" if row["value"] else "", "chosen" if row["on"] else "", "ready once the fields before it are filled" if row["off"] else "",
                  f"in: {row['near']}" if row["near"] else "", f"options: {', '.join(row['options'])}" if row["options"] else ""]  # fmt: skip
         return f'{row["id"]} {row["kind"]} "{row["label"]}"' + "".join(f" ({part})" for part in extra if part)
 
@@ -90,6 +124,19 @@ def direct(said: str, controls: list[Doc]) -> Doc | None:
     if len({row["near"] for row in best}) != 1 or len(spoken) - size > MORE_WORDS:
         return None
     return {"type": "use_screen", "steps": [{"id": best[0]["id"]}]}
+
+
+def unlocked(said: str, controls: list[Doc]) -> Doc | None:
+    """ "Open the add expense box": the one safe button whose whole name of two words or more was spoken."""
+    spoken = set(_words(said))
+    if not has("open", said) or has("ask", said):
+        return None
+    rows = [
+        row for row in controls
+        if row["kind"] in ("button", "link") and not row["danger"] and not row["off"] and not row["over"]
+        and len(name := set(_words(row["label"]))) > 1 and name <= spoken and len(spoken - name) <= MORE_WORDS
+    ]  # fmt: skip
+    return {"type": "use_screen", "steps": [{"id": rows[0]["id"]}]} if len(rows) == 1 else None
 
 
 def filled(said: str, controls: list[Doc]) -> Doc | None:
@@ -160,19 +207,40 @@ async def where_am_i(ctx: Context, about: ASKED = "place") -> Result:
     if ctx.screen == "call" and about in ("place", "can"):
         return Result(fact=f"The farmer is on a live camera call with Mitra. Mitra can say {trail.ASKS['call']}")
     card = await ctx.save(
-        "here", {"about": about, "screen": place, "crop": ctx.crop, "items": items, "can": can[:4], "been": been}
+        "here",
+        {
+            "about": about,
+            "screen": place,
+            "crop": ctx.crop,
+            "items": items,
+            "can": can[:4],
+            "been": been,
+            "inside": ctx.inside,
+        },
     )
     here = f"The farmer is on this page now: {trail.name(now, ctx.language)}"
     use = f"This page is for: {trail.PURPOSE.get(place, '')}"
     came = f"The farmer came here from: {pages[0]}" if pages else "This is the first page opened in this visit"
     facts = {
-        "place": [here, use],
+        "place": [here, inside(ctx.inside), use],
         "way": [here, f"Before it, latest first: {', then '.join(pages)}" if pages else came],
         "press": [f"Last press: {trail.last_press(ctx.trail, ctx.language) or 'nothing was pressed in this visit'}",
                   f"Before that: {trail.describe(ctx.trail[-6:], ctx.language)}", here],
         "can": [here, use, f"The farmer can ask Mitra here for: {trail.ASKS.get(place, '')}. Name two or three of these as things to ask for"],
     }  # fmt: skip
     return Result(card, fact=". ".join(filter(None, facts[about])))
+
+
+def _right_day(ctx: Context, row: Doc) -> Doc:
+    """A button of another day than the one asked for is never pressed: the same button of the right day is."""
+    asked = instant.named_day(ctx.said) if row.get("day") and not has("move", ctx.said) else None
+    if not asked or row["day"] == asked.isoformat():
+        return row
+    same = [one for one in ctx.controls if one.get("day") == asked.isoformat()]
+    if not same:
+        raise LookupError(f"that button is for {row['day']}; first open_screen calendar with day {asked.isoformat()}")
+    plain = [re.sub(r"\d+", "", one["label"]).split()[:1] for one in (row, *same)]
+    return next((one for one, words in zip(same, plain[1:], strict=True) if words == plain[0]), same[0])
 
 
 @tool(
@@ -192,6 +260,7 @@ async def use_screen(
         )
         if not row:
             continue
+        row = _right_day(ctx, row)
         if row["danger"] and ctx.step:
             raise LookupError(f"'{row['label']}' cannot be undone, so it waits until the farmer says to press it")
         if row["danger"] and not (has("remove", ctx.said) or set(_words(row["label"])) & set(_words(ctx.said))):

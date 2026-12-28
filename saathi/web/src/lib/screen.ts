@@ -1,6 +1,6 @@
 import { english, type StringKey, type Strings } from './i18n'
 
-export interface Control { id: number; kind: string; label: string; en?: string; value?: string; options?: string[]; near?: string; on?: boolean; over?: boolean; danger?: boolean; off?: boolean }
+export interface Control { id: number; kind: string; label: string; en?: string; value?: string; options?: string[]; near?: string; on?: boolean; day?: string; over?: boolean; danger?: boolean; off?: boolean }
 export interface Step { id: number; value?: string }
 
 const AIM = 'button, a[href], input, select, textarea, summary, [role="button"]'
@@ -73,6 +73,8 @@ export function readControls(t: Strings = english): Control[] {
         entry.options = [...list.options].map((option) => tidy(option.text)).slice(0, 30)
       } else if (kind !== 'button' && kind !== 'link' && !box) entry.value = field.value.slice(0, 80)
       if (field.checked || node.getAttribute('aria-pressed') === 'true' || node.getAttribute('aria-expanded') === 'true' || (node.matches('summary') && (node.parentElement as HTMLDetailsElement).open)) entry.on = true
+      const day = node.closest<HTMLElement>('[data-day]')?.dataset.day
+      if (day) entry.day = day
       if (node.closest('.voice, .chat')) entry.over = true
       if (node.matches('.danger')) entry.danger = true
       if (field.disabled) entry.off = true
@@ -82,6 +84,21 @@ export function readControls(t: Strings = english): Control[] {
   const count = new Map<string, number>()
   rows.forEach((row) => count.set(row.label, (count.get(row.label) ?? 0) + 1))
   return rows.map((row) => (count.get(row.label)! > 1 ? { ...row, near: rowOf(held.get(row.id)!) } : row))
+}
+
+const shown = (node: HTMLElement) => node.getClientRects().length > 0 && !node.closest(SKIP)
+const chosenIn = (root: HTMLElement | null) => [...new Set([...root?.querySelectorAll<HTMLElement>('[aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-expanded="true"], details[open] > summary') ?? []].filter(shown).map((node) => labelOf(node).slice(0, 60)).filter(Boolean))].slice(0, 6)
+export const topSheet = () => [...document.querySelectorAll<HTMLElement>('.sheet')].at(-1)
+
+/** What is open inside the page: the box on top and what it holds, and the tab, day or row that is chosen. */
+export function whatIsOpen() {
+  const page = document.querySelector<HTMLElement>('.content')
+  const box = topSheet()
+  if (!box) return { chosen: chosenIn(page) }
+  const fields = [...box.querySelectorAll<HTMLInputElement>('input, select, textarea')].filter((node) => shown(node) && node.value && !/password|file|checkbox|radio/.test(node.type))
+    .map((node) => [labelOf(node).slice(0, 40), (node instanceof HTMLSelectElement ? tidy(node.selectedOptions[0]?.text) : node.value).slice(0, 60)])
+  const inside = new Set(chosenIn(box))
+  return { box: tidy(box.querySelector('h1, h2, h3')?.textContent || box.querySelector('[hidden]')?.textContent).slice(0, 60), fields: fields.slice(0, 8), picked: [...inside], chosen: chosenIn(page).filter((label) => !inside.has(label)) }
 }
 
 const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))

@@ -24,10 +24,12 @@ function Planner() {
   const work = useWork()
   const today = todayIso()
   const [view, setView] = useState<View>(VIEWS.find((item) => item === place.view) ?? 'week')
-  const [day, setDay] = useState(today)
-  const [open, setOpen] = useState('')
-  const [adding, setAdding] = useState(place.view === 'add' ? '07:00' : '')
-  useEffect(() => { if (VIEWS.includes(place.view as View)) setView(place.view as View); if (place.view === 'add') setAdding('07:00') }, [place])
+  const [, add, asked = ''] = /^(add:)?(\d{4}-\d\d-\d\d)$/.exec(place.view ?? '') ?? []
+  const only = work.tasks.filter((task) => fallsOn(task, asked))
+  const [day, setDay] = useState(asked || today)
+  const [open, setOpen] = useState(asked && only.length === 1 ? only[0].id : '')
+  const [adding, setAdding] = useState(place.view === 'add' || add ? '07:00' : '')
+  useEffect(() => { if (VIEWS.includes(place.view as View)) setView(place.view as View); if (place.view === 'add') setAdding('07:00'); if (asked) { setDay(asked); setAdding(add ? '07:00' : '') } }, [place])
   const days = home?.weather?.days ?? []
   const on = (date: string) => work.tasks.filter((task) => fallsOn(task, date))
   const late = work.tasks.filter((task) => task.day < today)
@@ -46,7 +48,7 @@ function Planner() {
     <Section title={day === today ? `${t.today}, ${dayText(day, language)}` : dayLong(day, language)} action={<button type="button" className="btn sm" onClick={() => setAdding('07:00')}><Plus size={17} />{t.cl_add}</button>}>
       {list.length ? list.map(line) : <button type="button" className="cl-empty" onClick={() => setAdding('07:00')}><Plus size={18} />{t.cl_nothing}</button>}
     </Section>
-    {soon.length > 0 && <Section title={t.comingUp}>{soon.map((task) => <button key={task.id} type="button" className="cl-soon" onClick={() => { setDay(task.day); setOpen(task.id) }}><span className="date-box"><b>{Number(task.day.slice(8))}</b><small>{dayText(task.day, language).replace(/[\d\s]+/g, '')}</small></span><i style={{ background: tone(task) }} /><span className="grow">{tr(task.title)}</span><small>{gap(today, task.day) === 0 ? t.today : gap(today, task.day) === 1 ? t.tomorrow : fmt(t.cl_inDays, { n: gap(today, task.day) })}</small><ChevronRight size={17} /></button>)}</Section>}
+    {soon.length > 0 && <Section title={t.comingUp}>{soon.map((task) => <button key={task.id} type="button" className="cl-soon" data-day={task.day} onClick={() => { setDay(task.day); setOpen(task.id) }}><span className="date-box"><b>{Number(task.day.slice(8))}</b><small>{dayText(task.day, language).replace(/[\d\s]+/g, '')}</small></span><i style={{ background: tone(task) }} /><span className="grow">{tr(task.title)}</span><small>{gap(today, task.day) === 0 ? t.today : gap(today, task.day) === 1 ? t.tomorrow : fmt(t.cl_inDays, { n: gap(today, task.day) })}</small><ChevronRight size={17} /></button>)}</Section>}
     {home?.weather && <Source name={home.weather.source.name} url={home.weather.source.url} asOf={home.weather.as_of} />}
     <AddWork open={Boolean(adding)} onClose={() => setAdding('')} day={day} time={adding || '07:00'} work={work} days={days} />
     {work.bar}
@@ -66,15 +68,15 @@ function Month({ day, setDay, on, tone }: { day: string; setDay: (day: string) =
   const wet = new Set(home?.weather?.days.filter(isWet).map((sky) => sky.day))
   return <div className="card month"><Head text={monthText(day, language)} back={() => shift(-1)} next={() => shift(1)} />
     <div className="month-grid head-row">{cells.slice(0, 7).map((date) => <small key={date}>{weekday(date, language)}</small>)}</div>
-    <div className="month-grid">{cells.slice(0, cells[35].slice(0, 7) === day.slice(0, 7) ? 42 : 35).map((date) => { const tasks = on(date); return <button key={date} className={`${date.slice(0, 7) === day.slice(0, 7) ? '' : 'out'} ${date === day ? 'on' : ''} ${date === todayIso() ? 'today' : ''}`} aria-pressed={date === day} aria-label={`${dayLong(date, language)}${tasks.length ? `, ${tasks.length}` : ''}`} onClick={() => setDay(date)}>{Number(date.slice(8))}<span>{wet.has(date) && <i className="rain" />}{tasks.slice(0, 3).map((task) => <i key={task.id} style={{ background: date === day ? '#fff' : tone(task) }} />)}</span></button> })}</div></div>
+    <div className="month-grid">{cells.slice(0, cells[35].slice(0, 7) === day.slice(0, 7) ? 42 : 35).map((date) => { const tasks = on(date); return <button key={date} data-day={date} className={`${date.slice(0, 7) === day.slice(0, 7) ? '' : 'out'} ${date === day ? 'on' : ''} ${date === todayIso() ? 'today' : ''}`} aria-pressed={date === day} aria-label={`${dayLong(date, language)}${tasks.length ? `, ${tasks.length}` : ''}`} onClick={() => setDay(date)}>{Number(date.slice(8))}<span>{wet.has(date) && <i className="rain" />}{tasks.slice(0, 3).map((task) => <i key={task.id} style={{ background: date === day ? '#fff' : tone(task) }} />)}</span></button> })}</div></div>
 }
 
 function Week({ day, setDay, on, onAdd, onTask, tone }: { day: string; setDay: (day: string) => void; on: (day: string) => Task[]; onAdd: (day: string) => void; onTask: (task: Task) => void; tone: (task: Task) => string }) {
   const { t, tr, language, home } = useApp()
   const monday = addDays(day, -((new Date(`${day}T12:00:00`).getDay() + 6) % 7))
   return <div className="card cl-week"><Head text={`${dayText(monday, language)} – ${dayText(addDays(monday, 6), language)}`} back={() => setDay(addDays(day, -7))} next={() => setDay(addDays(day, 7))} />
-    {Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((date) => { const sky = home?.weather?.days.find((item) => item.day === date); return <div key={date} className={`${date === day ? 'on' : ''} ${isWet(sky) ? 'wet' : ''} ${date < todayIso() ? 'past' : ''}`} role="group" aria-label={dayLong(date, language)}>
-      <button type="button" className="cl-weekday" aria-label={dayLong(date, language)} onClick={() => setDay(date)}><small>{weekday(date, language)}</small><b>{Number(date.slice(8))}</b></button>
+    {Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((date) => { const sky = home?.weather?.days.find((item) => item.day === date); return <div key={date} className={`${date === day ? 'on' : ''} ${isWet(sky) ? 'wet' : ''} ${date < todayIso() ? 'past' : ''}`} role="group" data-day={date} aria-label={dayLong(date, language)}>
+      <button type="button" className="cl-weekday" aria-pressed={date === day} aria-label={dayLong(date, language)} onClick={() => setDay(date)}><small>{weekday(date, language)}</small><b>{Number(date.slice(8))}</b></button>
       <span className="cl-sky">{sky && <><Icon name={skyArt(sky.sky)} size={18} /><small>{isWet(sky) ? `${Math.round(sky.rain)} mm` : `${Math.round(sky.max)}°`}</small></>}</span>
       <span className="cl-pills">{on(date).map((task) => <button key={task.id} type="button" style={{ '--tone': tone(task) } as React.CSSProperties} onClick={() => onTask(task)}><Icon name={taskArt(task)} size={15} /><span>{tr(task.title)}</span></button>)}</span>
       {date >= todayIso() && <button type="button" className="icon-btn" aria-label={fmt(t.cl_addOn, { day: dayText(date, language) })} onClick={() => onAdd(date)}><Plus size={18} /></button>}

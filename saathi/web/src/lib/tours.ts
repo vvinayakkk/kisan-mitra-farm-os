@@ -32,6 +32,9 @@ const TOURS: Record<string, [string, string][]> = {
 
 export const TOURED = Object.keys(TOURS)
 
+/** The parts of a page that can be seen now, for Mitra to talk about and point at. */
+export const partsOf = (page: string, t: Strings) => tourOf(page, t, '').filter(({ target }) => [...document.querySelectorAll<HTMLElement>(target)].some((node) => node.getClientRects().length))
+
 export function tourOf(page: string, t: Strings, title: string) {
   const words = t as unknown as Record<string, string>
   return (TOURS[page] ?? []).map(([target, key]) => ({ target, title, body: words[key] }))

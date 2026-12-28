@@ -12,7 +12,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import eyes, heard, instant, life, parts, prompt, scene, spoken, tools, touch
+from app.agent import eyes, heard, instant, life, parts, prompt, scene, spoken, tools, touch, trail
 from app.agent.lexicon import has, pick
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
@@ -146,6 +146,12 @@ class TurnInput:
     frame: bytes | None = None
     sight: str = ""
     shows: str = ""
+    inside: Doc = field(default_factory=dict)
+    points: list[str] = field(default_factory=list)
+
+
+ADD_WORK = "Add work"
+EXPLAIN = {"type": "explain_page"}
 
 
 async def _nothing() -> AsyncIterator[str]:
@@ -250,7 +256,7 @@ class Turn:
             ctx = tools.Context(
                 self.c, self.user, await kept, self.language, self.data.screen, text,
                 crop=self.data.crop, seen=self.data.seen, page=self.data.page, controls=self.data.controls,
-                trail=self.data.trail, step=self.data.step, before=self.data.before,
+                trail=self.data.trail, inside=self.data.inside, step=self.data.step, before=self.data.before,
             )  # fmt: skip
             waiting = self._fresh(await cards)
             ctx.past = await done
@@ -263,6 +269,9 @@ class Turn:
             found = None if aimed and self.data.sight != "do" else self._quick(ctx, bool(waiting))
             if self.data.shown and not self.data.step and not found and self._wants_more(text):
                 async for event in self._explain(ctx, latest, sky):
+                    yield event
+            elif found and found.actions[:1] == [EXPLAIN]:
+                async for event in self._walk(ctx, latest):
                     yield event
             elif found and not (self.data.frame and self._shows(found)):
                 async for event in self._instant(ctx, found, waiting):
@@ -372,6 +381,16 @@ class Turn:
         """True for "explain this in detail", false when the words bring a new subject."""
         return bool(scene.MORE.search(said)) and len(said.split()) <= 9 and not crops.mentioned(said)
 
+    async def _walk(self, ctx: tools.Context, recent: list[Doc]) -> AsyncIterator[Event]:
+        """Mitra explains the open page itself, in the same voice, pointing at each part as it speaks."""
+        points = self.data.points
+        yield {"type": "ui", "action": {"type": "point"}}
+        opened, use = touch.inside(ctx.inside), trail.PURPOSE.get(ctx.page or ctx.screen, "the farm")
+        self.known |= numbers(f"{ctx.seen} {opened}")
+        talk = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
+        async for event in self._told(scene.walk(ctx, points, opened, use, talk), len(points)):
+            yield event
+
     async def _explain(
         self, ctx: tools.Context, recent: list[Doc], sky: asyncio.Task[Doc | None]
     ) -> AsyncIterator[Event]:
@@ -380,27 +399,35 @@ class Turn:
         facts, _ = prompt.context(ctx, sky.result() if sky.done() else None, None, None)
         self.known |= numbers(facts)
         talk = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
-        payload = {
-            "messages": scene.explain(ctx, self.data.shown, facts, talk), "temperature": 0.6, "max_completion_tokens": 900,
-        }  # fmt: skip
+        async for event in self._told(scene.explain(ctx, self.data.shown, facts, talk), len(self.data.shown)):
+            yield event
+
+    async def _told(self, messages: list[Doc], parts: int) -> AsyncIterator[Event]:
         model = self.c.settings.llm_model
-        payload = {"model": model, **payload, **prompt.model_options(model)}
+        payload = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0.6,
+            "max_completion_tokens": 900,
+            **prompt.model_options(model),
+        }
         rest, part = "", 0
         with suppress(ProviderUnavailable):
             async for delta in self._worded(payload):
                 rest += delta
                 *lines, rest = rest.split("\n")
                 for line in lines:
-                    part = self._part(line, part)
+                    part = self._part(line, part, parts)
                     async for event in self._say(self._sentences(line), part):
                         yield event
-        async for event in self._say(self._sentences(rest), self._part(rest, part)):
+        async for event in self._say(self._sentences(rest), self._part(rest, part, parts)):
             yield event
 
-    def _part(self, line: str, now: int) -> int:
+    @staticmethod
+    def _part(line: str, now: int, most: int) -> int:
         found = scene.TAG.search(line)
         number = int(found[1]) if found else now
-        return number if 0 < number <= len(self.data.shown) else now
+        return number if 0 < number <= most else now
 
     @staticmethod
     def _sentences(line: str) -> list[str]:
@@ -420,13 +447,17 @@ class Turn:
         if "bill" in (ctx.page, ctx.screen) and not heard.MONEY.search(ctx.said) and (told := heard.slip(ctx.said)):
             return instant.Match("work", [told])
         if Turn._about_page(ctx):
-            return instant.Match("work", [{"type": "start_tour"}])
+            return instant.Match("work", [{"type": "start_tour"} if scene.TOUR.search(ctx.said) else EXPLAIN])
+        if day := Turn._calendar_day(ctx):
+            return instant.Match("work", [day])
         if here := life.asked(ctx):
             return instant.Match("work", [here])
         pressed = (
             None
             if instant.about_app(ctx.said)
-            else touch.filled(ctx.said, ctx.controls) or touch.direct(ctx.said, ctx.controls)
+            else touch.filled(ctx.said, ctx.controls)
+            or touch.direct(ctx.said, ctx.controls)
+            or touch.unlocked(ctx.said, ctx.controls)
         )
         inside = None if pressed or instant.about_app(ctx.said) else Turn._inside(ctx)
         if inside:
@@ -455,6 +486,29 @@ class Turn:
             return False
         named = pick(2, said)
         return ctx.page in named if named else not any(has(word, said) for word in SUBJECTS)
+
+    @staticmethod
+    def _calendar_day(ctx: tools.Context) -> Doc | None:
+        """ "Open 3 January": the day itself decides, never a guess at a button."""
+        here = ctx.page == "calendar"
+        # "Third Jan" is often heard as "third jam".
+        said = re.sub(r"\bjam\b", "jan", ctx.said, flags=re.I) if here else ctx.said
+        if len(said.split()) > 10 or any(
+            has(word, said) for word in ("ask", "move", "remove", "remind", "spent", "sold", "price")
+        ):
+            return None
+        rest = set(touch._words(instant.undated(instant.clean(said))))
+        labels = [set(touch._words(row["label"])) for row in ctx.controls if ADD_WORK in (row.get("en"), row["label"])]
+        add = here and any(label <= rest and len(rest) - len(label) < 4 for label in labels)
+        # Only a date and nothing else, with no box waiting for one, means that day.
+        bare = len(said.split()) < 4 and "box" not in ctx.inside and instant.undated(said) != said
+        pages = [page for page in pick(2, said) if page not in ("calendar", "crops")]
+        if pages and not add or not (add or bare or has("open", said) if here else has("page", said)):
+            return None
+        day = instant.named_day(said)
+        if not day or not here and not (re.search(r"\d", instant.clean(said)) or "calendar" in pick(2, said)):
+            return None
+        return {"type": "open_screen", "screen": "calendar", "day": day.isoformat(), **({"part": "add"} if add else {})}
 
     @staticmethod
     def _inside(ctx: tools.Context) -> instant.Match | None:
@@ -486,7 +540,8 @@ class Turn:
             return None
         finally:
             self._mark("stt")
-        return result.text.strip()
+        # "Add" is often heard as "ad", which means nothing on a farm.
+        return re.sub(r"\b([Aa])d\b(?!\.)", r"\1dd", result.text.strip())
 
     async def _sky(self) -> Doc | None:
         if not self.user.get("lat"):
@@ -505,7 +560,9 @@ class Turn:
     @staticmethod
     def _stay(ctx: tools.Context, action: Doc) -> Doc | None:
         """The screen changes only when the farmer asks for it; otherwise the answer is told where they are."""
-        if action["type"] == "start_tour" and not scene.about_page(ctx.said, True):
+        if action["type"] == "start_tour" and not scene.TOUR.search(ctx.said):
+            action = EXPLAIN
+        if action["type"] == "explain_page" and (ctx.step or not scene.about_page(ctx.said, True)):
             return None
         if action["type"] != "open_screen" or ctx.step or action.get("more") or any(has(w, ctx.said) for w in OPENS):
             return action
@@ -669,7 +726,10 @@ class Turn:
                     yield event
             if fixed:
                 results = failed = [*(r for r in results if r not in failed), *fixed]
-        if any(result.fact == "explain" for result in results):
+        if any(result.fact == "explain page" for result in results):
+            async for event in self._walk(ctx, recent):
+                yield event
+        elif any(result.fact == "explain" for result in results):
             async for event in self._explain(ctx, recent, sky):
                 yield event
         elif not results and not self.spoken:
