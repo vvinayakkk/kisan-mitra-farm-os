@@ -29,6 +29,26 @@ PURPOSE = {
     "play": "watch the 3D characters move, sounds",
     "price": "one crop's price today, its trend, mandis near you, where to sell",
 }
+ASKS = {
+    "home": "today's work, any crop's price, the weather, a photo check of a sick plant",
+    "market": "the price of any crop, the best mandi to sell at, an alert when a price goes above a figure",
+    "land": "mark land on the map, how the soil or slope is, how the crop will look on a later day",
+    "mark": "find the farmer's place on the map, add a corner, clear and start again",
+    "doctor": "take a photo of a leaf, what a spot or insect is, how much spray for one tank",
+    "exchange": "put a crop up for sale, find a tractor on rent, find workers nearby, make an offer",
+    "schemes": "which schemes fit the farmer, compare two schemes, tick a paper as ready, mark one as applied",
+    "weather": "whether to spray today, when rain comes, whether to water this week",
+    "crops": "start a crop, what to do at this stage, compare two crops",
+    "calendar": "add work for a day, show the week or month, mark work as done, move late work to today",
+    "forms": "open a form, fill it by talking, make the PDF",
+    "diary": "write a note, find an old note, when a crop was last sprayed",
+    "money": "add an expense or a sale, show the profit, set a budget, note who owes money",
+    "alerts": "set a price alert, change it, pause it",
+    "tools": "how much fertiliser or seed, a loan instalment, change bigha to acres, pump cost",
+    "profile": "change the name, village, land or crops, change the language",
+    "play": "make the character dance, turn it around, change it",
+    "price": "how the price moved this month, where to sell, an alert for this crop",
+}
 WORDS = {
     "page": "opened {text}", "tap": 'the farmer pressed "{text}"', "voice": 'Mitra pressed "{text}" for the farmer',
     "set": "filled {text}", "opened": 'the box "{text}" opened', "said": 'the app showed "{text}"',

@@ -116,13 +116,16 @@ def named(said: str, controls: list[Doc]) -> Doc | None:
     return {"type": "use_screen", "steps": [{"id": rows[0]["id"]}]}
 
 
+NOT_TASKS = {"Not sure", "Previous month", "Next month"}
+
+
 def offers(controls: list[Doc], most: int = 6) -> list[str]:
     """What the open page can do, from its own buttons: plain words, each once."""
     labels = [
         row["label"]
         for row in controls
         if row["kind"] in ("button", "link") and not row["over"] and not row["off"] and not row["danger"]
-        and 1 < len(row["label"].split()) < 7 and not re.search(r"[\d?]", row["label"])
+        and 1 < len(row["label"].split()) < 7 and not re.search(r"[\d?]", row["label"]) and (row.get("en") or row["label"]) not in NOT_TASKS
     ]  # fmt: skip
     return list(dict.fromkeys(labels))[:most]
 
@@ -166,7 +169,7 @@ async def where_am_i(ctx: Context, about: ASKED = "place") -> Result:
         "way": [here, f"Before it, latest first: {', then '.join(pages)}" if pages else came],
         "press": [f"Last press: {trail.last_press(ctx.trail, ctx.language) or 'nothing was pressed in this visit'}",
                   f"Before that: {trail.describe(ctx.trail[-6:], ctx.language)}", here],
-        "can": [here, use, f"Buttons Mitra can press here when told: {', '.join(can)}" if can else ""],
+        "can": [here, use, f"The farmer can ask Mitra here for: {trail.ASKS.get(place, '')}. Name two or three of these as things to ask for"],
     }  # fmt: skip
     return Result(card, fact=". ".join(filter(None, facts[about])))
 
@@ -212,6 +215,8 @@ async def use_screen(
         raise LookupError("that button is not on this page")
     only_press = len(clean) == 1 and "value" not in clean[0] and len(_words(ctx.said)) <= 7 and not more
     looks_again = not only_press and direct(ctx.said, ctx.controls) is None
+    name = told[0].removeprefix("pressed ") if only_press else ""
     return Result(
-        ui={"type": "act", "steps": clean, "more": looks_again}, fact="Just now on the page: " + ", ".join(told)
+        ui={"type": "act", "steps": clean, "more": looks_again, "name": name},
+        fact="Just now on the page: " + ", ".join(told),
     )

@@ -211,3 +211,15 @@ def test_a_field_is_filled_by_its_name():
 def test_the_page_moves_without_the_model(said, to):
     assert instant.match(said, False).actions == [{"type": "scroll", "to": to}]
     assert instant.match("go to the market page", False).actions[0]["type"] == "open_screen"
+
+
+def test_page_help_names_tasks_not_leftover_buttons():
+    row = {"kind": "button", "over": False, "off": False, "danger": False}
+    rows = [{**row, "label": "पक्का नहीं", "en": "Not sure"}, {**row, "label": "Add work"}]
+    assert touch.offers(rows) == ["Add work"]
+    assert trail.ASKS.keys() == trail.PURPOSE.keys()
+
+
+def test_a_pressed_button_is_told_in_one_plain_line():
+    result = SimpleNamespace(card=None, ui={"type": "act", "name": "Dance"}, fact="Just now on the page: pressed Dance")
+    assert spoken.answer([result], "en-IN") == ["Done: Dance."]

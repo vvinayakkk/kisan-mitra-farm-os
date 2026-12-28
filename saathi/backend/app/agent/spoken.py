@@ -266,6 +266,8 @@ def answer(results: list, language: str) -> list[str] | None:
             if not words:
                 return None
             (saved if result.card["kind"] in SAVED and result.card["status"] == "done" else told).append(words)
+        elif result.ui and result.ui.get("name"):
+            opened.append(say(language, "pressed", name=result.ui["name"]))
         elif result.ui and result.ui["type"] in UI:
             speaks = result.ui.get("language", language) if result.ui["type"] == "language" else language
             opened.append(say(speaks, UI[result.ui["type"]]))

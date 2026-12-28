@@ -400,7 +400,10 @@ class Turn:
             facts = [f"{fact.split(':')[0]}, how it moved. Since {fact.split(' Since ')[1]}" for fact in facts]
             facts.append("Say how far it moved from then to now; if asked why, give the likely reason as a usual one")
         plain = [
-            r.card["status"] == "undone" if r.card else (r.ui or {}).get("type") in ("back", "scroll") for r in results
+            r.card["status"] == "undone"
+            if r.card
+            else (r.ui or {}).get("type") in ("back", "scroll") or bool((r.ui or {}).get("name"))
+            for r in results
         ]
         if lines and all(plain):
             async for event in self._say(lines):

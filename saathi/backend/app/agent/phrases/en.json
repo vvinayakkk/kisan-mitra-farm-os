@@ -135,5 +135,6 @@
  "here_from": "Before this you were on {page}.",
  "here_can": "Here you can ask me for {items}.",
  "back": "Went back.",
- "kept": "Done, I have saved it."
+ "kept": "Done, I have saved it.",
+ "pressed": "Done: {name}."
 }
