@@ -9,7 +9,7 @@ from app.services.market import Market
 from app.store import Doc, DocumentStore
 
 VEHICLES = (("pickup", 15, 16), ("tempo", 40, 24), ("truck", 100, 36))
-LEAST, REACH, DRIVE = 700, 40, 250
+LEAST, REACH = 700, 40
 
 
 def hire(quintals: float, km: float) -> tuple[str, int, int]:
@@ -81,9 +81,8 @@ def goal(market: Market, user: Doc, crop: str, mandi: str = "") -> Doc | None:
     here = (user["lat"], user["lon"]) if user.get("lat") else None
     if mandi and (found := market.quotes(crop, near=here, place=mandi, limit=1)):
         return found[0]
-    rows = market.quotes(crop, near=here, limit=60, sort="net" if here else "high")
-    near = [row for row in rows if (row.get("km") or 0) <= DRIVE]
-    return next(iter(near or market.quotes(crop, near=here, limit=1)), None)
+    found = market.outlook(crop, here, user.get("state") or "")
+    return found["best"] if found else None
 
 
 async def create(

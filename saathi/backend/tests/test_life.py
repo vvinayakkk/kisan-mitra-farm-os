@@ -82,6 +82,9 @@ class Market:
             }
         ]
 
+    def outlook(self, crop, *_):
+        return {"best": self.quotes(crop)[0]}
+
     def history(self, crop, **_):
         return [
             {
