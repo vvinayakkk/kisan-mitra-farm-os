@@ -545,6 +545,11 @@ async def check_symptoms(ctx: Context, problem: str, crop: AnyCrop = None) -> Re
 
 @tool("{crop?} open the camera to photograph and check a sick plant")
 async def open_camera(ctx: Context, crop: AnyCrop = None) -> Result:
+    if ctx.page in ("label", "bill"):
+        return Result(
+            ui={"type": "scan"},
+            fact=f"The {'packet' if ctx.page == 'label' else 'bill'} scanner is open. Hold the printed side in the frame; it takes the photo by itself",
+        )
     return Result(
         await ctx.save("camera", {"crop": crop}),
         fact="The camera is open and no photo is taken yet. The farmer should hold one sick leaf close to it in daylight; it takes the photo by itself in five seconds",

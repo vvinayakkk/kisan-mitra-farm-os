@@ -12,14 +12,14 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import instant, life, parts, prompt, scene, spoken, tools, touch, words
+from app.agent import eyes, instant, life, parts, prompt, scene, spoken, tools, touch, words
 from app.agent.lexicon import has
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
 from app.core.ids import new_id
 from app.domain import crops
 from app.providers.errors import ProviderNotConfigured, ProviderUnavailable
-from app.services import farm, weather
+from app.services import doctor, farm, weather
 from app.services.container import Container
 from app.store import Doc
 from app.voice.languages import resolve
@@ -75,6 +75,8 @@ DOSE = re.compile(
     r"ಮಿ\.?ಲೀ|ಮಿಲಿ|ಗ್ರಾಂ|മില്ലി|മി\.?ലി|ഗ്രാം|મિલી|મિ\.?લી|ગ્રામ|ਮਿਲੀ|ਗ੍ਰਾਮ|ମିଲି|ଗ୍ରାମ)(?!\w)",
     re.I,
 )
+POINTS = {"check_symptoms", "check_label", "check_bill", "open_camera", "crop_talk", "add_task", "add_diary", "walk_pin", "post_listing", "show_crop", "remember", "use_screen", "press"}  # fmt: skip
+SEEN = re.compile(r"\s*\[?(say|do|sick|label|bill)\]\s*", re.I)
 LEADS: dict[str, deque[str]] = defaultdict(lambda: deque(maxlen=8))
 LEAD_AFTER = 1.9
 DRAWING_LIMIT = 6.0
@@ -119,6 +121,7 @@ class TurnInput:
     step: int = 0
     before: str = ""
     shown: list[str] = field(default_factory=list)
+    frame: bytes | None = None
 
 
 class Turn:
@@ -232,8 +235,11 @@ class Turn:
             if self.data.shown and not self.data.step and not found and self._wants_more(text):
                 async for event in self._explain(ctx, latest, sky):
                     yield event
-            elif found:
+            elif found and not (self.data.frame and self._shows(found)):
                 async for event in self._instant(ctx, found, waiting):
+                    yield event
+            elif self.data.frame and not self.data.step:
+                async for event in self._see(ctx, latest, waiting, sky):
                     yield event
             else:
                 async for event in self._think(ctx, latest, waiting, sky):
@@ -253,6 +259,82 @@ class Turn:
                 if not job.done():
                     job.cancel()
             await asyncio.gather(*jobs, *self.voices, return_exceptions=True)
+
+    async def _see(
+        self,
+        ctx: tools.Context,
+        recent: list[Doc],
+        waiting: Doc | None,
+        sky: asyncio.Task[Doc | None],
+    ) -> AsyncIterator[Event]:
+        """One question on the camera call. The first line says which work it needs, the rest is spoken at once."""
+        image = self.data.frame or b""
+        facts, _ = prompt.context(ctx, sky.result() if sky.done() else None, None, None)
+        self.known |= numbers(facts)
+        history = [row for row in reversed(recent[:HISTORY]) if row.get("text")]
+        model = self.c.settings.vision_model
+        payload = {**eyes.options(model), "messages": eyes.talk(ctx, image, facts, history)}
+        kind, text, buffer = "", "", SentenceBuffer()
+        check: asyncio.Task[Doc] | None = None
+        try:
+            async for delta in self.c.groq._stream_model(payload):
+                self._mark("model")
+                text += delta
+                if not kind:
+                    tag = SEEN.match(text)
+                    if not tag and len(text) < 14:
+                        continue
+                    kind, text = (tag[1].lower(), text[tag.end() :]) if tag else ("say", text)
+                    if kind != "do":
+                        yield {"type": "sight", "kind": kind}
+                    check = self._check(ctx, kind, image)
+                    delta = text
+                if kind in ("label", "bill"):
+                    break
+                if kind != "do":
+                    async for event in self._say(buffer.feed(delta)):
+                        yield event
+        except ProviderUnavailable:
+            kind = kind or "do"
+        if kind == "do":
+            ctx.seen = f"The camera shows ('this' means it): {text.strip()[:300]}. {ctx.seen}"[:1900]
+            async for event in self._think(ctx, recent, waiting, sky):
+                yield event
+            return
+        async for event in self._say(buffer.flush()):
+            yield event
+        self.pictured = True
+        if not check:
+            return
+        try:
+            found = await check
+        except ProviderUnavailable:
+            return
+        if kind == "sick":
+            if found["plant"]:
+                await doctor.keep(ctx.c.store, self.user, found)
+            yield {"type": "scan", "scan": found}
+        elif found.get(kind):
+            yield {"type": "card", "card": await ctx.save(kind, found)}
+            async for event in self._say(found["say"]):
+                yield event
+        elif not self.spoken and found.get("seen"):
+            async for event in self._say([found["seen"]]):
+                yield event
+
+    @staticmethod
+    def _shows(found: instant.Match) -> bool:
+        """Work whose words may point at the picture, such as "note this"."""
+        return any(action["type"] in POINTS for action in found.actions)
+
+    def _check(self, ctx: tools.Context, kind: str, image: bytes) -> asyncio.Task[Doc] | None:
+        if kind == "sick":
+            model = self.c.settings.vision_model
+            return asyncio.create_task(
+                doctor.examine(self.c.groq, model, image, "image/jpeg", resolve(self.language), ctx.crop or None)
+            )
+        reader = {"label": eyes.label, "bill": eyes.bill}.get(kind)
+        return asyncio.create_task(reader(ctx, image)) if reader else None
 
     @staticmethod
     def _wants_more(said: str) -> bool:
@@ -314,6 +396,10 @@ class Turn:
             return instant.Match("work", [pressed])
         if ctx.controls and has("press", ctx.said) and not instant.about_app(ctx.said):
             return None
+        if "bill" in (ctx.page, ctx.screen) and len(instant.numbers(ctx.said)) > 1:
+            return None
+        if ctx.page in life.PAGE_WORK and (own := touch.named(ctx.said, ctx.controls)):
+            return instant.Match("work", [own])
         found = instant.match(ctx.said, waiting)
         if found or ctx.screen in ("voice", "chat"):
             return found
@@ -592,6 +678,10 @@ class Turn:
                 if a["type"] == "post_listing" and crops.resolve(str(a.get("item"))) else a
                 for a in unique
             ]  # fmt: skip
+        if "bill" in (ctx.page, ctx.screen) and not re.search(
+            r"account|khata|खात|खाता|খাত|கணக்கு|ఖాతా|ಖಾತೆ|അക്കൗണ്ട്|ખાત|ਖਾਤ|ଖାତା", ctx.said, re.I
+        ):
+            unique = [life.slip(ctx.said, a) if a.get("type") == "add_money" else a for a in unique]
         names = {action.get("type") for action in unique}
         forced = [action for action in instant.rescue(ctx.said) if action["type"] in FORCED]
         if names & {"post_listing", "add_money", "price_alert", "remove", "whatsapp"}:

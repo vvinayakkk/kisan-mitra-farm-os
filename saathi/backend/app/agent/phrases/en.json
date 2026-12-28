@@ -318,5 +318,9 @@
  "page_truck": "the shared truck page",
  "page_family": "the family page",
  "page_school": "the farm school page",
- "near_push": "Seen in a field near you. Look at your crop today."
+ "near_push": "Seen in a field near you. Look at your crop today.",
+ "sl_stage_work": "Work to do now: {work}.",
+ "sl_signs": "Look for these signs: {signs}.",
+ "sl_do": "If you see it, do this first: {work}.",
+ "sl_later": "To keep it away next season: {work}."
 }

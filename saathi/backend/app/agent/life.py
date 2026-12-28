@@ -3,6 +3,7 @@
 import asyncio
 import re
 from datetime import datetime, timedelta
+from itertools import permutations
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -11,7 +12,6 @@ from app.agent import instant, parts
 from app.agent.lexicon import has
 from app.agent.manage import pick
 from app.agent.spoken import _date as date_word
-from app.agent.spoken import day as day_word
 from app.agent.spoken import farm_words, mandi, money, say
 from app.agent.tools import AnyCrop, Context, Crop, Day, MaybeNumber, Money, Result, _drop, tool
 from app.core.clock import iso_now, now
@@ -121,6 +121,18 @@ async def show_losses(ctx: Context) -> Result:
     return await _card(ctx, "loss", view, [_tell(ctx, key, crop=name, hours=max(0, int(view["left"])))])
 
 
+def slip(said: str, action: Doc) -> Doc:
+    """A sale told on the bill page is a slip to check: which number is the quantity, the rate and the money paid."""
+    told = [value for value, *_ in instant.numbers(instant.clean(said))][:4]
+    crop = (crops.mentioned(said) or [crops.resolve(str(action.get("crop") or ""))])[0]
+    if not crop or len(told) < 2:
+        return action
+    for quantity, rate, paid in permutations(told, 3):
+        if quantity < rate and 0.5 <= paid / (quantity * rate or 1) <= 1.05:
+            return {"type": "check_bill", "crop": crop, "quantity": quantity, "rate": rate, "paid": paid}
+    return {"type": "check_bill", "crop": crop, "quantity": min(told[:2]), "rate": max(told[:2])}
+
+
 def bill_lines(ctx: Context, bill: Doc) -> list[str]:
     flags = {row["kind"]: row for row in bill["flags"]}
     lines = [_tell(ctx, "bl_sum", amount=money(flags["sum"]["amount"])) if "sum" in flags else _tell(ctx, "bl_fine")]
@@ -175,7 +187,9 @@ def label_lines(ctx: Context, found: Doc) -> list[str]:
     for flag in found["flags"]:
         if flag["kind"] in ("banned", "limited"):
             kind = "never" if flag["kind"] == "limited" and flag["level"] == "stop" else flag["kind"]
-            lines.append(_tell(ctx, f"lb_{kind}", name=flag["name"], rule=farm_words(ctx.language, flag["text"])))
+            lines.append(
+                _tell(ctx, f"lb_{kind}", name=flag["name"], rule=farm_words(ctx.language, flag["text"]).rstrip(".। "))
+            )
         elif flag["kind"] in ("expired", "expiring", "crop_not"):
             lines.append(_tell(ctx, f"lb_{flag['kind']}", days=flag.get("days")))
     return lines[:3] or [_tell(ctx, "lb_fine" if found.get("photo") else "lb_clear", name=found.get("name"))]
@@ -193,7 +207,14 @@ async def check_label(
         if crop
         else list(dict.fromkeys([row["crop"] for row in ctx.farm["crops"]] + (ctx.user.get("crops") or [])))
     )
-    found = labels.check({"name": name, "active": [name], "kind": "pesticide"}, grown)
+    if named := crops.resolve(name):
+        scanned = await keepsake.every(ctx.c.store, ctx.user, "labels")
+        if not scanned:
+            raise LookupError(f"{name} is a crop; ask for the pesticide's name or open the packet scanner")
+        last = scanned[0]
+        found = labels.check({**last, "kind": last.get("kind") or "pesticide"}, [named])
+    else:
+        found = labels.check({"name": name, "active": [name], "kind": "pesticide"}, grown)
     if not found["flags"]:
         found["level"] = "fine"
     return await _card(ctx, "label", found, label_lines(ctx, found))
@@ -239,7 +260,12 @@ def trader_line(language: str, game: Doc, reason: str = "") -> str:
 
 
 async def haggle_step(
-    ctx: Context, crop: str | None = None, price: float | None = None, reason: str = "", accept: bool = False
+    ctx: Context,
+    crop: str | None = None,
+    price: float | None = None,
+    reason: str = "",
+    accept: bool = False,
+    who: str = "",
 ) -> tuple[Doc, Doc]:
     """Start a new game, or answer in the one that is going on."""
     game = await keepsake.one(ctx.c.store, ctx.user, "haggle", "now")
@@ -249,7 +275,12 @@ async def haggle_step(
         if not fair:
             raise LookupError(f"no price for {chosen} today")
         best = (game or {}).get("best", 0)
-        game = {**haggle.start(chosen, fair["price"], fair["name"], fair["day"]), "best": best}
+        game = {
+            **haggle.start(
+                chosen, fair["price"], fair["name"], fair["day"], who=who or (game or {}).get("who") or "sharp"
+            ),
+            "best": best,
+        }
         reason = ""
         if price:
             game = haggle.answer(game, price)
@@ -267,7 +298,7 @@ async def haggle_step(
 
 
 @tool(
-    '{crop?, price?: what the farmer asks, reason?: "quality"|"other_mandi"|"wait"|"bulk", accept?: bool} practise bargaining with a pretend trader; '
+    '{crop?, price?: what the farmer asks, reason?: "quality"|"other_mandi"|"wait"|"bulk", accept?: bool, trader?: "kind"|"sharp"|"tough" only when a new game should have that trader} practise bargaining with a pretend trader; '
     "also every next offer while the bargaining is going on"
 )
 async def bargain(
@@ -276,12 +307,13 @@ async def bargain(
     price: MaybeNumber = None,
     reason: Literal["quality", "other_mandi", "wait", "bulk", "none", ""] = "",
     accept: bool = False,
+    trader: Literal["kind", "sharp", "tough", ""] = "",
 ) -> Result:
     heard = next((name for name, words in REASON.items() if words.search(ctx.said)), "")
     going = "haggle" in (ctx.page, ctx.focus) and reason != "none"
     found = heard or (reason if going else "")
     said = instant.numbers(instant.clean(ctx.said))
-    game, step = await haggle_step(ctx, crop, price if said else None, found, accept)
+    game, step = await haggle_step(ctx, crop, price if said else None, found, accept, trader)
     lines = [game["line"]]
     if game["done"] == "deal":
         lines.append(_tell(ctx, "hg_score", score=game["score"], fair=f"₹{money(game['fair'])}"))
@@ -391,11 +423,28 @@ PICTURED = {
 }  # fmt: skip
 GOING_ON = {"haggle": "haggle", "walk": "walk", "lesson": "school"}
 SKY = re.compile(r"satellite|सैटेलाइट|सेटेलाइट|उपग्रह|উপগ্রহ|স্যাটেলাইট|செயற்கைக்கோள்|சாட்டிலைட்|ఉపగ్రహ|శాటిలైట్|ಉಪಗ್ರಹ|ಸ್ಯಾಟಲೈಟ್|ഉപഗ്രഹ|സാറ്റലൈറ്റ്|ઉપગ્રહ|સેટેલાઇટ|ਸੈਟੇਲਾਈਟ|ଉପଗ୍ରହ|ସାଟେଲାଇଟ", re.I)  # fmt: skip
-CLOSE = re.compile(r"\bnear(?:by| me| us| my)?\b|around (?:me|us|here)|close to (?:me|us)|neighbou?r|आस.?पास|आसपास|पड़ोस|जवळपास|जवळ|আশেপাশে|কাছে|அருகில்|பக்கத்தில்|దగ్గర|చుట్టుపక్కల|ಹತ್ತಿರ|ಅಕ್ಕಪಕ್ಕ|അടുത്ത്|സമീപ|આસપાસ|નજીક|ਨੇੜੇ|ਆਸ.?ਪਾਸ|ପାଖ|ଆଖପାଖ", re.I)  # fmt: skip
+CLOSE = re.compile(r"\bnear(?:by| me| us| my)?\b|around (?:me|us|here)|close to (?:me|us|my)|neighbou?r|आस.?पास|आसपास|पड़ोस|जवळपास|जवळ|আশেপাশে|কাছে|அருகில்|பக்கத்தில்|దగ్గర|చుట్టుపక్కల|ಹತ್ತಿರ|ಅಕ್ಕಪಕ್ಕ|അടുത്ത്|സമീപ|આસપાસ|નજીક|ਨੇੜੇ|ਆਸ.?ਪਾਸ|ପାଖ|ଆଖପାଖ", re.I)  # fmt: skip
 ILL = re.compile(r"disease|illness|infection|\bpests?\b|रोग|बीमारी|बिमारी|রোগ|நோய்|తెగులు|వ్యాధి|ರೋಗ|രോഗ|રોગ|ਬਿਮਾਰੀ|ਰੋਗ|ରୋଗ", re.I)  # fmt: skip
 
+VIDEO = re.compile(r"(?:video|camera|live)\W?(?: ?call| chat)|v[iy]deo call|वी?डि?यो ?कॉ?ल|व्हिडि[ओय]ो? ?कॉल|वीडियो ?कॉल|कैमरा ?कॉल|ভিডিও ?কল|வீடியோ ?(?:கால்|அழைப்பு)|వీడియో ?కాల్|ವಿ[ಡೀಡಿ]*ಯೋ ?(?:ಕಾಲ್|ಕರೆ)|വീഡിയോ ?(?:കോൾ|കോള്)|વી?િ?ડિ?ય[ોો] ?કૉ?ૉ?લ|વીડિયો ?કૉલ|વિડિયો ?કોલ|ਵੀਡੀਓ ?ਕਾਲ|ଭିଡିଓ ?କଲ", re.I)  # fmt: skip
 NEWS = re.compile(r"\bnews\b|\bradio\b|खबर|ख़बर|समाचार|रेडियो|बातम्या|খবর|রেডিও|செய்தி|ரேடியோ|వార్త|రేడియో|ಸುದ್ದಿ|ರೇಡಿಯೋ|വാർത്ത|റേഡിയോ|સમાચાર|રેડિયો|ਖ਼ਬਰ|ਖਬਰ|ਰੇਡੀਓ|ଖବର|ରେଡିଓ", re.I)  # fmt: skip
 MARKS = re.compile(r"\bmark|measure|corner|निशान|चिन्ह|नाप|कोन|दाखव", re.I)
+
+
+PAGE_WORK = {
+    "bill": "check_bill: numbers of a sale told here are a mandi slip to check, not money to write down, unless the farmer asks to write it in the accounts; open_camera scans a slip here",
+    "health": "field_health: which side is weak, how green the field is, how it changed",
+    "family": "invite_family adds a person, change_family opens or closes a door or stops sharing",
+    "near": "disease_near, or add_task to protect the crop",
+    "label": "check_label for a spoken name; open_camera scans a packet here",
+    "claim": "report_loss",
+    "truck": "show_trucks finds a truck, share_truck opens a new one, join_truck joins one",
+    "school": "lesson",
+    "haggle": "bargain",
+    "walk": "walk and walk_pin",
+    "story": "season_story and look_back",
+    "radio": "farm_radio",
+}
 
 
 def focus(card: Doc) -> str:
@@ -414,9 +463,21 @@ def asked(ctx: Context) -> Doc | None:
         return {"type": "disease_near"}
     if SKY.search(ctx.said) and ctx.page != "health" and not parts.asked(ctx.said) and not MARKS.search(ctx.said):
         return {"type": "field_health"}
+    if VIDEO.search(ctx.said) and len(ctx.said.split()) < 12:
+        return {"type": "video_call"}
     if NEWS.search(ctx.said) and ctx.page != "radio" and not has("open", ctx.said):
         return {"type": "farm_radio"}
     return None
+
+
+# ---- the camera call
+
+
+@tool(
+    "{} open a live video call: the farmer shows a plant, packet, bill, insect or machine to the camera and talks about it"
+)
+async def video_call(ctx: Context) -> Result:
+    return Result(ui={"type": "open", "screen": "call"}, fact="The camera call is open")
 
 
 # ---- radio, talking crop, satellite and nearby disease
@@ -632,16 +693,26 @@ async def invite_family(
 
 
 @tool(
-    '{name, sees?: list of "work"|"crops"|"money"|"land", stop?: bool} change what a family member sees, or stop sharing with them'
+    '{name, open?: list of "work"|"crops"|"money"|"land", close?: list of the same, stop?: true only to end all sharing} open or close what a family member sees, or stop sharing with them'
 )
-async def change_family(ctx: Context, name: str, sees: list[SEE] | None = None, stop: bool = False) -> Result:
+async def change_family(
+    ctx: Context,
+    name: str,
+    open: list[SEE] | None = None,
+    close: list[SEE] | None = None,
+    sees: list[SEE] | None = None,
+    stop: bool = False,
+) -> Result:
     rows = (await family.view(ctx.c.store, ctx.user))["members"]
     found = next(iter(pick(rows, name)), None)
-    if not found or not stop and sees is None:
+    shut = close and set(found["sees"] if found else ()) <= set(close)
+    doors = (open or close or sees) and not (stop and shut)
+    if not found or not stop and not doors:
         raise LookupError(f"no family member called {name}, or nothing to change")
-    before, _ = await family.change(ctx.c.store, ctx.user, found["id"], list(sees or []), end=stop)
+    seen = [door for door in [*(sees or found["sees"]), *(open or [])] if door not in (close or [])]
+    before, _ = await family.change(ctx.c.store, ctx.user, found["id"], seen, end=stop and not doors)
     view = await family.view(ctx.c.store, ctx.user)
-    line = _tell(ctx, "fm_end" if stop else "fm_sees", name=found["name"])
+    line = _tell(ctx, "fm_end" if stop and not doors else "fm_sees", name=found["name"])
     return await _card(ctx, "family", view, [line], [{"collection": "links", "id": found["id"], "before": before}])
 
 
@@ -740,12 +811,14 @@ async def _answer(ctx: Context, at: Doc, row: Doc, answer: str) -> Result:
 @tool("{crop?} look back at own sales: what waiting some weeks would have paid, and the dearest month", lookup=True)
 async def look_back(ctx: Context, crop: AnyCrop = None) -> Result:
     found = replay.season(ctx.c.market, ctx.user, ctx.farm["entries"], crop)
+    if crop and not found["rows"]:
+        found = replay.season(ctx.c.market, ctx.user, ctx.farm["entries"], None)
     if not found["rows"]:
         return await _card(ctx, "replay", found, [_tell(ctx, "rp_none")])
     row = found["missed"] or found["rows"][0]
     values = {
         "crop": crops.label(row["crop"], ctx.language),
-        "day": day_word(ctx.language, row["day"]),
+        "day": date_word(ctx.language, row["day"]),
         "rate": f"₹{money(row['rate'])}",
     }
     lines = [
