@@ -13,10 +13,25 @@ from app.api.deps import ContainerDep, UserDep
 from app.core.clock import iso_now, today
 from app.domain import crops
 from app.services import doctor, exchange, farm, forms, land, push, schemes, users, weather
+from app.services.life import trucks
 from app.store import Doc
 
 router = APIRouter(prefix="/v1", tags=["farm"])
-OWNED = ("fields", "crops", "tasks", "entries", "alerts", "forms", "scans", "cards", "messages", "kept", "devices")
+OWNED = (
+    "fields",
+    "crops",
+    "tasks",
+    "entries",
+    "alerts",
+    "forms",
+    "scans",
+    "cards",
+    "messages",
+    "kept",
+    "photos",
+    "satellite",
+    "devices",
+)
 
 
 class Point(BaseModel):
@@ -179,6 +194,7 @@ def _kept_id(user: Doc, kind: str, key: str) -> str:
 async def kept(kind: str, user: UserDep, c: ContainerDep) -> list[Doc]:
     """Small things a screen keeps for the farmer: papers, dues, land marks, plans."""
     rows = await c.store.find("kept", user_id=user["id"], limit=500)
+    rows.sort(key=lambda row: row.get("at") or "")
     return [{**row["value"], "key": row["key"], "at": row.get("at")} for row in rows if row["kind"] == kind]
 
 
@@ -419,7 +435,13 @@ async def export(user: UserDep, c: ContainerDep) -> Doc:
 
 @router.delete("/me")
 async def erase(user: UserDep, c: ContainerDep) -> dict[str, bool]:
-    for name in (*OWNED, "listings", "offers"):
+    for link in await c.store.find("links", limit=1000):
+        if user["id"] in (link["user_id"], link.get("member_id")):
+            await c.store.delete("links", link["id"])
+    for pool in await c.store.find("pools", limit=1000):
+        if any(row["user_id"] == user["id"] for row in pool["members"]):
+            await trucks.leave(c.store, user, pool["id"])
+    for name in (*OWNED, "listings", "offers", "pools"):
         while rows := await c.store.find(name, user_id=user["id"], limit=200):
             await asyncio.gather(*(c.store.delete(name, row["id"]) for row in rows))
     await c.store.delete("users", user["id"])

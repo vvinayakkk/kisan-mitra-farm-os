@@ -9,7 +9,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, ORJSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import routes_app, routes_auth, routes_farm, routes_market, routes_voice
+from app.api import routes_app, routes_auth, routes_farm, routes_life, routes_market, routes_voice
 from app.config import Settings, get_settings
 from app.core import http
 from app.services.container import Container, build_container
@@ -52,7 +52,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app.add_middleware(
         CORSMiddleware, allow_origins=["https://localhost", *origins], allow_methods=["*"], allow_headers=["*"]
     )
-    for module in (routes_auth, routes_voice, routes_market, routes_app, routes_farm):
+    for module in (routes_auth, routes_voice, routes_market, routes_app, routes_life, routes_farm):
         app.include_router(module.router)
 
     @app.get("/v1/health")
