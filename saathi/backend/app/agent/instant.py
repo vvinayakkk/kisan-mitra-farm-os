@@ -9,6 +9,7 @@ from app.agent import words
 from app.agent.lexicon import JOIN, LETTER, MONTHS, WEEKDAYS, has, pick, tables
 from app.core.clock import today
 from app.domain import crops, geo
+from app.services import schemes
 from app.store import Doc
 
 LONGEST = 16
@@ -145,7 +146,7 @@ FORMS = {
     "tractor": "machinery",
 }
 UNDO = re.compile(
-    r"^\s*(?:undo|undo (?:that|it)|(?:undo|remove|delete|cancel) (?:the |my )?last(?: (?:one|thing|entry|task|work|action))?|पिछला (?:वाला )?(?:हटाओ|हटा दो|रद्द करो)|आखिरी (?:वाला )?(?:हटाओ|हटा दो)|take (?:it|that) back|वापस लो|वापस करो|wapas lo|hatao|हटाओ|रद्द करो|काढून टाका|परत घ्या|"
+    r"^\s*(?:undo|undo (?:that|it)|(?:undo|remove|delete|cancel) (?:the |my )?last(?: (?:one|thing|entry|task|work|action))?|पिछला (?:वाला )?(?:हटाओ|हटा दो|रद्द करो)|आखिरी (?:वाला )?(?:हटाओ|हटा दो)|take (?:it|that|this) back|(?:इसे|यह|उसे|ये) (?:वापस )?(?:हटा दो|हटाओ|रद्द करो|वापस लो)|(?:हे|ते) (?:परत घ्या|काढून टाका|रद्द करा)|वापस लो|वापस करो|wapas lo|hatao|हटाओ|रद्द करो|काढून टाका|परत घ्या|"
     r"মুছে দাও|ফিরিয়ে নাও|திரும்ப எடு|நீக்கு|వెనక్కి తీసుకో|తీసేయ్|ಹಿಂದೆ ತೆಗೆದುಕೋ|ತೆಗೆದುಹಾಕು|തിരിച്ചെടുക്കൂ|പാછું લો|પાછું લો|ਵਾਪਸ ਲਓ|ਹਟਾਓ|ଫେରାଇ ନିଅ)\s*[.!।]*\s*$",
     re.I,
 )
@@ -346,15 +347,35 @@ def money(text: str) -> Doc | None:
     return _money(text, numbers(text), crops.mentioned(text))
 
 
+def about_app(text: str) -> Doc | None:
+    """A question about the app itself: what can be done here, what was pressed, which pages were open."""
+    if len(text.split()) > 12 or has("price", text):
+        return None
+    kinds = (("canhere", "can"), ("lastpress", "press"), ("way", "way"))
+    about = next((about for word, about in kinds if has(word, text)), None)
+    return {"type": "where_am_i", "about": about} if about else None
+
+
 def understand(text: str) -> list[Doc] | None:
     """Actions for one plain clause, or None when it needs real thought."""
     size = len(text.split())
     if not size or size > LONGEST or has("listing", text) and not has("page", text):
         return None
+    asked = about_app(text)
+    if asked:
+        return [asked]
     if THINK.search(text) and not has("price", text) and not has("weather", text):
         return None
     grown, amounts = crops.mentioned(text), numbers(text)
     one = {"crop": grown[0]} if len(grown) == 1 else {}
+    if (
+        has("back", text)
+        and size <= 5
+        and not has("whereami", text)
+        and not THINK.search(text)
+        and not re.search(r"\bwhat\b|\bwhich\b|क्या|काय|কি|என்ன|ఏమి|ಏನು|എന്ത്|શું|ਕੀ|କଣ", text, re.I)
+    ):
+        return [{"type": "go_back"}]
     if has("whereami", text) and size <= 12:
         return [{"type": "where_am_i"}]
     if has("trust", text) and size <= 14:
@@ -390,8 +411,16 @@ def understand(text: str) -> list[Doc] | None:
         return None
     if has("open", text) and not grown and size <= 7 and not amounts:
         found = pick(2, text)
-        if found == ["land"] and size > 5:
+        if found == ["land"] and size > 5 or found == ["tools"] and size > 3 or has("part", text):
             return None
+        about = pick(3, text)
+        if found == ["forms"] and len(about) == 1 and about[0] in FORMS:
+            return [{"type": "fill_form", "form": FORMS[about[0]]}]
+        if found == ["schemes"] or not found and has("scheme", text):
+            name = schemes.named(text) or (
+                schemes.named(about[0].replace("income support", "pm kisan")) if about else ""
+            )
+            return [{"type": "open_screen", "screen": "schemes", "part": name}]
         return [{"type": "open_screen", "screen": found[0]}] if len(found) == 1 else None
     if grown and amounts and (has("alert", text) or has("if", text)) and (has("above", text) or has("below", text)):
         side = "below" if has("below", text) else "above"
@@ -432,6 +461,8 @@ def understand(text: str) -> list[Doc] | None:
     if has("form", text) and not amounts and size <= 12:
         wanted = next((FORMS[name] for name in pick(3, text) if name in FORMS), None)
         return [{"type": "fill_form", "form": wanted}] if wanted else None
+    if has("scheme", text) and has("mark", text):
+        return None
     if has("scheme", text):
         needs = pick(3, text)
         return [{"type": "find_scheme", "query": needs[0] if needs else ""}] if len(needs) <= 1 and size <= 12 else None
@@ -505,6 +536,11 @@ def match(text: str, waiting: bool) -> Match | None:
     if actions and {action["type"] for action in actions} == {"show_price"} and has("weather", text):
         actions = [*actions, {"type": "show_weather"}]
     return Match("work", actions) if actions else None
+
+
+def several(text: str) -> bool:
+    """More than one thing is asked in the sentence."""
+    return len([part for part in CLAUSE.split(clean(text)) if part and part.strip()]) > 1
 
 
 def rescue(text: str) -> list[Doc]:

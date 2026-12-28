@@ -130,5 +130,10 @@
  "paper": "The paper is ready. Save it as PDF and sign it.",
  "call": "Opening the phone for {name}.",
  "price_day": "This price is from {day}.",
- "sell_total": "For {qty} quintals you keep about {total} rupees after transport."
+ "sell_total": "For {qty} quintals you keep about {total} rupees after transport.",
+ "page_play": "the playground",
+ "here_from": "Before this you were on {page}.",
+ "here_can": "Here you can ask me for {items}.",
+ "back": "Went back.",
+ "kept": "Done, I have saved it."
 }

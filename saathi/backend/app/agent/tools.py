@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BeforeValidator, Field, SkipValidation, ValidationError, validate_call
 
-from app.agent import lexicon
+from app.agent import lexicon, parts
 from app.agent.lexicon import has
 from app.core.clock import now, today
 from app.core.ids import new_id
@@ -21,7 +21,7 @@ from app.store import Doc
 
 SCREENS = (
     "home", "market", "land", "crops", "calendar", "diary", "money", "weather", "doctor", "schemes", "forms",
-    "exchange", "alerts", "tools", "profile", "chat", "mark",
+    "exchange", "alerts", "tools", "profile", "chat", "mark", "play",
 )  # fmt: skip
 
 
@@ -82,6 +82,7 @@ class Context:
     seen: str = ""
     page: str = ""
     controls: list[Doc] = field(default_factory=list)
+    trail: list[Doc] = field(default_factory=list)
     step: int = 0
     keep: bool = True
     before: str = ""
@@ -697,19 +698,33 @@ IN_VOICE: dict[str, tuple[str, Doc]] = {
 @tool(
     "{screen: "
     + "|".join(f'"{s}"' for s in SCREENS)
-    + ", crop?, more?: bool} open a page, only when the farmer says open or go to; to show something there is always another tool; more true when something must then be pressed or filled there"
+    + ", part?: a tab or calculator inside the page ("
+    + "; ".join(f"{page}: {' '.join(part)}" for page, part in parts.LABELS.items())
+    + "), crop?, more?: bool} open a page, only when the farmer says open or go to; to show something there is always another tool; more true when something must then be pressed or filled there"
 )
-async def open_screen(ctx: Context, screen: str, crop: AnyCrop = None, view: str = "", more: bool = False) -> Result:
+async def open_screen(ctx: Context, screen: str, crop: AnyCrop = None, part: str = "", more: bool = False) -> Result:
+    known = parts.LABELS.get(screen, {})
+    plan = next((row for row in schemes.SCHEMES if screen == "schemes" and row["id"] == part), None)
+    if plan:
+        return Result(
+            ui={"type": "open", "screen": screen, "view": part, "more": more},
+            fact=f"{plan['name']} is open on the schemes page. It gives: {plan['amount'] or plan['benefit']}",
+        )
+    if screen not in SCREENS or part not in known:
+        found = parts.find(ctx.said, ctx.page) if screen not in SCREENS or parts.asked(ctx.said) else None
+        screen, part = found or (screen, "")
     if screen not in SCREENS:
         raise LookupError("no such page")
-    if ctx.screen in ("voice", "chat") and screen in IN_VOICE and not more and not has("page", ctx.said):
+    if ctx.screen in ("voice", "chat") and screen in IN_VOICE and not more and not part and not has("page", ctx.said):
         name, values = IN_VOICE[screen]
         return await run(
             ctx, {"type": name, **values, "crop": crop or (ctx.main_crop if name == "show_price" else None)}
         )
     return Result(
-        ui={"type": "open", "screen": screen, "crop": crop, "view": view, "more": more},
-        fact=f"The {screen} page is open now",
+        ui={"type": "open", "screen": screen, "crop": crop, "view": part, "more": more},
+        fact=f"The {part.replace('_', ' ')} part of the {screen} page is open now"
+        if part
+        else f"The {screen} page is open now",
     )
 
 
@@ -737,6 +752,9 @@ def look_of(user: Doc) -> str:
 )
 async def set_friend(ctx: Context, friend: str = "", scarf: bool | None = None) -> Result:
     if ctx.user.get("friend") not in FRIENDS:
+        if scarf is not None and not friend:
+            await users.update(ctx.c.store, ctx.user, {"scarf": scarf})
+            return Result(ui={"type": "scarf", "scarf": scarf}, fact=f"My red scarf is {'on' if scarf else 'off'} now")
         raise LookupError("I have only this one look")
     if friend.casefold() == "all":
         return Result(
@@ -823,13 +841,6 @@ async def whatsapp(ctx: Context, text: Annotated[str, Field(min_length=1, max_le
     digits = f"91{digits}" if len(digits) == 10 else digits
     card = await ctx.save("whatsapp", {"text": text, "phone": digits if len(digits) >= 11 else ""})
     return Result(card, fact="Message is ready in WhatsApp; the farmer must press send")
-
-
-@tool("{} tell the farmer which page is open and what is on it")
-async def where_am_i(ctx: Context) -> Result:
-    parts = [] if ctx.screen in ("chat", "voice") else ctx.seen.split(" | ")
-    items = [part for part in parts if 2 < len(part) < 60 and re.search(r"[^\W\d_]{3}", part)][1:6]
-    return Result(await ctx.save("here", {"screen": ctx.screen, "crop": ctx.crop, "items": items}))
 
 
 @tool(
@@ -925,7 +936,15 @@ async def undo_last(ctx: Context) -> Result:
     card = next((row for row in rows if row.get("undo") and row["status"] == "done"), None)
     if not card:
         raise LookupError("nothing to undo")
-    return Result(await undo(ctx.c, card), fact="Taken back")
+    data = card["data"]
+    about = [
+        str(data[key])
+        for key in ("what", "category", "crop", "title", "name", "who", "item", "amount", "limit", "price")
+        if data.get(key)
+    ]
+    return Result(
+        await undo(ctx.c, card), fact=f"Undone as asked, it no longer counts: {card['kind']} {', '.join(about)}"
+    )
 
 
 @tool("{} start the guided tour of the app")

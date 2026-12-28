@@ -3,10 +3,11 @@
 import json
 import re
 from contextlib import suppress
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
+from app.agent import instant, trail
 from app.agent.lexicon import has
 from app.agent.tools import Context, Result, tool
 from app.store import Doc
@@ -25,16 +26,16 @@ def read(raw: str) -> list[Doc]:
     for row in rows if isinstance(rows, list) else []:
         if not (isinstance(row, dict) and isinstance(row.get("id"), int) and row.get("kind") in KINDS):
             continue
-        text = {key: str(row.get(key) or "")[:80] for key in ("label", "value", "near")}
+        text = {key: str(row.get(key) or "")[:80] for key in ("label", "value", "near", "en")}
         options = [str(option)[:40] for option in (row.get("options") or [])[:30]]
         kept.append({"id": row["id"], "kind": row["kind"], **text, "options": options,
-                     "on": bool(row.get("on")), "danger": bool(row.get("danger")), "off": bool(row.get("off"))})  # fmt: skip
+                     "on": bool(row.get("on")), "danger": bool(row.get("danger")), "off": bool(row.get("off")), "over": bool(row.get("over"))})  # fmt: skip
     return kept[:LIMIT]
 
 
 def describe(controls: list[Doc]) -> str:
     def one(row: Doc) -> str:
-        extra = [f"now {row['value']}" if row["value"] else "", "chosen" if row["on"] else "", "ready once the fields before it are filled" if row["off"] else "",
+        extra = [f"= {row['en']}" if row.get("en") else "", f"now {row['value']}" if row["value"] else "", "chosen" if row["on"] else "", "ready once the fields before it are filled" if row["off"] else "",
                  f"in: {row['near']}" if row["near"] else "", f"options: {', '.join(row['options'])}" if row["options"] else ""]  # fmt: skip
         return f'{row["id"]} {row["kind"]} "{row["label"]}"' + "".join(f" ({part})" for part in extra if part)
 
@@ -45,6 +46,19 @@ def steps_done(before: str) -> str:
     """The finished steps in words, without control numbers, misses or repeats."""
     steps = [re.sub(r" \(\d+\)$", "", step.strip()) for step in before.split(";")]
     return "; ".join(dict.fromkeys(step for step in steps if step and not step.startswith("control ")))
+
+
+def unset(ctx: Context) -> str:
+    """Figures the farmer said that no field on the page holds yet."""
+    held = {number for row in ctx.controls for number in _figures(row["value"])} | _figures(ctx.before)
+    left = sorted(_figures(ctx.said) - held)
+    if not left or not any(row["kind"] in ("number", "field") for row in ctx.controls):
+        return ""
+    return f"No field holds {', '.join(f'{one:g}' for one in left)} yet: set it now in the field it belongs to with use_screen, before any answer. "
+
+
+def _figures(text: str) -> set[float]:
+    return {value for value, *_ in instant.numbers(instant.clean(text))}
 
 
 def _words(text: str) -> list[str]:
@@ -78,6 +92,85 @@ def direct(said: str, controls: list[Doc]) -> Doc | None:
     return {"type": "use_screen", "steps": [{"id": best[0]["id"]}]}
 
 
+def filled(said: str, controls: list[Doc]) -> Doc | None:
+    """ "Set land in acres to 6": one figure, and one number field whose whole name was spoken."""
+    spoken, figures = _words(said), _figures(said)
+    if len(figures) != 1 or has("ask", said):
+        return None
+    rows = [
+        row for row in controls
+        if row["kind"] in ("number", "field") and not row["off"]
+        and any(len(name := _words(row.get(key) or "")) > 1 and set(name) <= set(spoken) for key in ("label", "en"))
+    ]  # fmt: skip
+    if len({row["label"] for row in rows}) != 1 or len(spoken) - len(_words(rows[0]["label"])) > MORE_WORDS + 3:
+        return None
+    return {"type": "use_screen", "steps": [{"id": rows[0]["id"], "value": f"{figures.pop():g}"}]}
+
+
+def named(said: str, controls: list[Doc]) -> Doc | None:
+    """The whole sentence is the label of one safe button on the page."""
+    spoken = _words(said)
+    rows = [row for row in controls if row["kind"] in ("button", "link") and _words(row["label"]) == spoken]
+    if len(spoken) < 2 or len(rows) != 1 or rows[0]["danger"] or rows[0]["off"]:
+        return None
+    return {"type": "use_screen", "steps": [{"id": rows[0]["id"]}]}
+
+
+def offers(controls: list[Doc], most: int = 6) -> list[str]:
+    """What the open page can do, from its own buttons: plain words, each once."""
+    labels = [
+        row["label"]
+        for row in controls
+        if row["kind"] in ("button", "link") and not row["over"] and not row["off"] and not row["danger"]
+        and 1 < len(row["label"].split()) < 7 and not re.search(r"[\d?]", row["label"])
+    ]  # fmt: skip
+    return list(dict.fromkeys(labels))[:most]
+
+
+@tool("{} go back: closes the open box, or returns to the page before")
+async def go_back(ctx: Context) -> Result:
+    pages = trail.been(ctx.trail, " ".join(filter(None, (ctx.page or ctx.screen, ctx.crop))))
+    return Result(
+        ui={"type": "back"}, fact=f"Went back{f'; the page before was {trail.name(pages[0])}' if pages else ''}"
+    )
+
+
+@tool('{to?: "down"|"up"|"top"|"bottom"} move the open page to see more of it')
+async def scroll(ctx: Context, to: str = "down") -> Result:
+    return Result(ui={"type": "scroll", "to": to if to in ("up", "top", "bottom") else "down"}, fact="The page moved")
+
+
+ASKED = Literal["place", "way", "press", "can"]
+
+
+@tool(
+    '{about: "place"|"way"|"press"|"can"} ALWAYS for these: place = where am I, which page is this; way = where was I, which pages did I '
+    "open; press = what did I press, what did I or you just do in the app; can = what can I or you do here"
+)
+async def where_am_i(ctx: Context, about: ASKED = "place") -> Result:
+    place = ctx.page if ctx.screen in ("chat", "voice") and ctx.page else ctx.screen
+    now = " ".join(filter(None, (place, ctx.crop)))
+    been = trail.been(ctx.trail, now)
+    pages = [trail.name(page, ctx.language) for page in been]
+    parts = [part for part in ctx.seen.split("On the voice screen:")[0].split(" | ") if not part.startswith("Message")]
+    items = [part for part in parts if 2 < len(part) < 60 and re.search(r"[^\W\d_]{3}", part)][1:6]
+    can = offers(ctx.controls)
+    card = await ctx.save(
+        "here", {"about": about, "screen": place, "crop": ctx.crop, "items": items, "can": can[:4], "been": been}
+    )
+    here = f"The farmer is on this page now: {trail.name(now, ctx.language)}"
+    use = f"This page is for: {trail.PURPOSE.get(place, '')}"
+    came = f"The farmer came here from: {pages[0]}" if pages else "This is the first page opened in this visit"
+    facts = {
+        "place": [here, came, use],
+        "way": [here, f"Before it, latest first: {', then '.join(pages)}" if pages else came],
+        "press": [f"Last press: {trail.last_press(ctx.trail, ctx.language) or 'nothing was pressed in this visit'}",
+                  f"Before that: {trail.describe(ctx.trail[-6:], ctx.language)}", here],
+        "can": [here, use, f"Buttons Mitra can press here when told: {', '.join(can)}" if can else ""],
+    }  # fmt: skip
+    return Result(card, fact=". ".join(filter(None, facts[about])))
+
+
 @tool(
     "{steps: [{id, value?}], more?: bool} press buttons and fill fields listed under Controls, in order: value fills a field or picks an "
     "option, no value presses. more true when the request needs a further step after the page changes"
@@ -86,7 +179,7 @@ async def use_screen(
     ctx: Context, steps: Annotated[list[dict[str, Any]], Field(min_length=1, max_length=20)], more: bool = False
 ) -> Result:
     by_id = {row["id"]: row for row in ctx.controls}
-    by_label = {row["label"].casefold(): row for row in reversed(ctx.controls)}
+    by_label = {row[key].casefold(): row for key in ("en", "label") for row in reversed(ctx.controls) if row.get(key)}
     clean, told = [], []
     for step in steps:
         row = (
@@ -98,6 +191,8 @@ async def use_screen(
             continue
         if row["danger"] and ctx.step:
             raise LookupError(f"'{row['label']}' cannot be undone, so it waits until the farmer says to press it")
+        if row["danger"] and not (has("remove", ctx.said) or set(_words(row["label"])) & set(_words(ctx.said))):
+            raise LookupError(f"'{row['label']}' was not asked for")
         value = step.get("value")
         fills = row["kind"] not in ("button", "link") and value is not None
         finished = (

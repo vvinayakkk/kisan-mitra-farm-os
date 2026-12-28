@@ -216,7 +216,10 @@ def lines(card: Doc, language: str) -> list[str]:
     if kind == "here":
         page = tell(f"page_{data['screen']}")
         first = tell("here", page=f"{page}, {crop}" if crop else page)
-        return [first, *([tell("here_items", items=", ".join(data["items"][:4]))] if data["items"] else [])]
+        been = [tell("here_from", page=tell(f"page_{data['been'][0].split()[0]}"))] if data.get("been") else []
+        can = [tell("here_can", items=", ".join(data["can"][:3]))] if data.get("can") else []
+        shown = [tell("here_items", items=", ".join(data["items"][:4]))] if data["items"] and not can else []
+        return [first, *been, *can, *shown]
     if kind == "trust":
         top = data["rows"][0]
         if top["topic"] == "prices":
@@ -230,6 +233,8 @@ def lines(card: Doc, language: str) -> list[str]:
         return [tell("swaps", count=len(data["rows"])) if data["rows"] else tell("no_swaps")]
     if kind == "loan":
         return [tell("loan", amount=money(data["emi"]), interest=money(data["interest"]))]
+    if kind == "kept":
+        return [tell("kept")]
     simple = {"diary": "diary", "done": "done", "whatsapp": "whatsapp"}
     return [tell(simple[kind])] if kind in simple else []
 
@@ -237,6 +242,8 @@ def lines(card: Doc, language: str) -> list[str]:
 UI = {
     "open_camera": "camera",
     "open": "open",
+    "back": "back",
+    "scroll": "open",
     "language": "language",
     "friend": "friend",
     "profile": "profile",

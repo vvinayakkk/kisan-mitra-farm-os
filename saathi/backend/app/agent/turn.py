@@ -12,7 +12,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.agent import instant, prompt, scene, spoken, tools, touch, words
+from app.agent import instant, parts, prompt, scene, spoken, tools, touch, words
 from app.agent.lexicon import has
 from app.agent.splitter import ReplySplitter
 from app.core.clock import now
@@ -30,20 +30,31 @@ MAX_ACTIONS = 14
 HISTORY = 8
 WAITING_SECONDS = 900
 JUNK = re.compile(r"\\n|[*#`]|\{.*|\[\s*\{.*|\"?actions\"?\s*:.*", re.S)
-REPEATABLE = {"open_screen", "whatsapp", "undo", "show_visual"} | tools.LOOKUPS
-SAVES = {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
+REPEATABLE = {
+    "open_screen",
+    "use_screen",
+    "where_am_i",
+    "go_back",
+    "scroll",
+    "whatsapp",
+    "undo",
+    "show_visual",
+} | tools.LOOKUPS
+KEEPS = {"track_scheme", "have_paper", "add_due", "pay_due", "set_budget", "set_stock", "change_alert"}
+SAVES = KEEPS | {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
 TOLD = {
     "whatsapp", "post_listing", "remove", "change_task", "make_offer", "answer_offer", "call", "show_paper", "download",
-    "open_camera", "use_screen", "open_screen", "set_friend",
+    "open_camera", "use_screen", "open_screen", "set_friend", "where_am_i", "go_back", "scroll", "compare_schemes",
+    *KEEPS,
 }  # fmt: skip
-FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact"}
+FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact", "here", "kept"}
 CHANGE = re.compile(
     r"\bwhy\b|\b(?:changed?|trend|history|fall(?:ing)?|fell|drop(?:ped|ping)?|ris(?:e|ing)|rose|moved)\b|क्यों|बदला|बदली|गिर|बढ़|का कसा|"
     r"का (?:कमी|वाढ|उतर)|बदलला|কেন|বদল|ஏன்|மாறி|எப்படி மாற|ఎందుకు|మారి|ಯಾಕೆ|ಏಕೆ|ಬದಲಾ|എന്തുകൊണ്ട്|മാറി|કેમ|બદલા|ਕਿਉਂ|ਬਦਲ|କାହିଁକି|ବଦଳ",
     re.I,
 )
 BARE = {"type": "update_profile"}
-WORK_WORDS = ("remove", "whatsapp", "listing", "press", "move", "look")
+WORK_WORDS = ("mark", "due", "remove", "whatsapp", "listing", "press", "move", "look")
 FORCED = {
     "start_crop",
     "show_price",
@@ -99,6 +110,7 @@ class TurnInput:
     seen: str = ""
     page: str = ""
     controls: list[Doc] = field(default_factory=list)
+    trail: list[Doc] = field(default_factory=list)
     step: int = 0
     before: str = ""
     shown: list[str] = field(default_factory=list)
@@ -198,8 +210,9 @@ class Turn:
                 yield {"type": "error", "code": "empty"}
                 return
             ctx = tools.Context(
-                self.c, self.user, await kept, self.language, self.data.screen, text, self.data.crop, self.data.seen,
-                self.data.page, self.data.controls, self.data.step, self.data.before,
+                self.c, self.user, await kept, self.language, self.data.screen, text,
+                crop=self.data.crop, seen=self.data.seen, page=self.data.page, controls=self.data.controls,
+                trail=self.data.trail, step=self.data.step, before=self.data.before,
             )  # fmt: skip
             waiting = self._fresh(await cards)
             latest = self._latest(await recent)
@@ -279,10 +292,44 @@ class Turn:
         """Work that needs no model to decide. Page steps in progress and page fields always do."""
         if ctx.step:
             return None
-        pressed = touch.direct(ctx.said, ctx.controls)
+        pressed = (
+            None
+            if instant.about_app(ctx.said)
+            else touch.filled(ctx.said, ctx.controls) or touch.direct(ctx.said, ctx.controls)
+        )
+        inside = None if pressed or instant.about_app(ctx.said) else Turn._inside(ctx)
+        if inside:
+            return inside
         if pressed:
             return instant.Match("work", [pressed])
-        return None if ctx.controls and has("press", ctx.said) else instant.match(ctx.said, waiting)
+        if ctx.controls and has("press", ctx.said) and not instant.about_app(ctx.said):
+            return None
+        found = instant.match(ctx.said, waiting)
+        if found or ctx.screen in ("voice", "chat"):
+            return found
+        same = touch.named(ctx.said, ctx.controls)
+        return instant.Match("work", [same]) if same else None
+
+    @staticmethod
+    def _inside(ctx: tools.Context) -> instant.Match | None:
+        """A tab or calculator opened by its name. Anything more in the sentence is done once it is open."""
+        found = parts.find(ctx.said, ctx.page or ctx.screen) if parts.asked(ctx.said) else None
+        if not found:
+            return None
+        more = bool(instant.numbers(ctx.said)) or instant.several(ctx.said)
+        grown = crops.mentioned(ctx.said)
+        return instant.Match(
+            "work",
+            [
+                {
+                    "type": "open_screen",
+                    "screen": found[0],
+                    "part": found[1],
+                    "crop": grown[0] if grown else None,
+                    "more": more,
+                }
+            ],
+        )
 
     async def _hear(self) -> str | None:
         if self.data.text is not None:
@@ -352,6 +399,13 @@ class Turn:
             telling = True
             facts = [f"{fact.split(':')[0]}, how it moved. Since {fact.split(' Since ')[1]}" for fact in facts]
             facts.append("Say how far it moved from then to now; if asked why, give the likely reason as a usual one")
+        plain = [
+            r.card["status"] == "undone" if r.card else (r.ui or {}).get("type") in ("back", "scroll") for r in results
+        ]
+        if lines and all(plain):
+            async for event in self._say(lines):
+                yield event
+            return
         if lines and not telling and any(spoken.plainly(r.card) for r in results if r.card):
             async for event in self._say(lines):
                 yield event

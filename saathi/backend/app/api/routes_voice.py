@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.agent import scene, spoken, tools, touch
+from app.agent import trail as steps
 from app.agent.turn import Turn, TurnInput
 from app.api.deps import ContainerDep, UserDep, VoiceUserDep
 from app.core.ids import new_id
@@ -48,6 +49,7 @@ async def turn(
     controls: Annotated[str, Form(max_length=40000)] = "",
     step: Annotated[int, Form(ge=0, le=6)] = 0,
     before: Annotated[str, Form(max_length=1500)] = "",
+    trail: Annotated[str, Form(max_length=6000)] = "",
     shown: Annotated[str, Form(max_length=4000)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
@@ -69,6 +71,7 @@ async def turn(
         seen=seen,
         page=page if f"page_{page}" in spoken.table("en") else "",
         controls=touch.read(controls),
+        trail=steps.read(trail),
         step=step,
         before=before,
         shown=scene.parts(shown),
