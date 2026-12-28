@@ -81,7 +81,7 @@ export const trader: Maker = {
     const heap = kit.group([-1.02, 1, 0.9])
     const pile = kit.group([1.05, 1, 0.9])
     const coins = Array.from({ length: 14 }, (_, i) => kit.shape(new THREE.CylinderGeometry(0.2, 0.2, 0.055, 22), kit.plain('#eeb93b', GOLD), [(i % 2) * 0.44 - 0.22, 0, 0], pile))
-    const tag = kit.words('', [0, 3.35, 0.4], 0.5, kit.root, { ink: '#365333' })
+    const tag = kit.words('', [1.25, 2.95, 0.2], 0.4, kit.root, { ink: '#365333' })
     let game: any = {}
     let [crop, mood, share, moved, talk] = ['', 70, 0, -9, 0]
     let clock = 0

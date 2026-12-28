@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { LifeStage, Maker } from './stage'
 
-export type SceneName = 'bill' | 'trader' | 'truck' | 'river' | 'health' | 'radar' | 'path' | 'loss' | 'radio' | 'talking' | 'home' | 'school' | 'packet' | 'season'
+export type SceneName = 'bill' | 'trader' | 'truck' | 'river' | 'health' | 'radar' | 'path' | 'loss' | 'radio' | 'talking' | 'home' | 'school' | 'packet' | 'season' | 'stroll'
 
 const load = async (name: SceneName): Promise<[typeof LifeStage, Maker]> => {
   const [{ LifeStage }, trade, field, village] = await Promise.all([import('./stage'), import('./trade'), import('./field'), import('./village')])
+  if (name === 'stroll') return [LifeStage, (await import('./stroll')).stroll]
   return [LifeStage, ({ ...trade, ...field, ...village } as unknown as Record<SceneName, Maker>)[name]]
 }
 

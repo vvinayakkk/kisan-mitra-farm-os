@@ -21,6 +21,8 @@ const toon = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7
 export class Kit {
   readonly root = new THREE.Group()
   readonly targets: THREE.Object3D[] = []
+  /** The box on the page, for scenes that change their own sky. */
+  host: HTMLElement | null = null
   private bits: { mesh: THREE.Mesh; speed: THREE.Vector3; age: number }[] = []
   private textures = new Set<THREE.Texture>()
 
@@ -186,6 +188,7 @@ export class LifeStage {
     Object.assign(this.controls, { enableDamping: true, enablePan: false, enableZoom: false, minPolarAngle: 0.35, maxPolarAngle: 1.5, autoRotate: Boolean(maker.spin) && !calm, autoRotateSpeed: 0.8 })
     // The page still scrolls when the finger moves up or down over the picture.
     this.renderer.domElement.style.touchAction = 'pan-y'
+    this.kit.host = host
     this.act = maker.make(this.kit)
     this.act.set(state)
     this.size = new ResizeObserver(() => this.fit())
