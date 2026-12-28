@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 import orjson
-from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -13,7 +13,9 @@ from app.api.deps import ContainerDep, UserDep, VoiceUserDep
 from app.core.ids import new_id
 from app.domain import crops
 from app.providers.errors import ProviderUnavailable
-from app.services import doctor, farm
+from app.services import doctor, farm, push
+from app.services.container import Container
+from app.services.life import around
 from app.store import Doc
 from app.voice.greetings import greeting
 from app.voice.languages import resolve
@@ -148,10 +150,20 @@ async def decide(card_id: str, step: str, user: UserDep, c: ContainerDep) -> Doc
     raise HTTPException(404, "Unknown step")
 
 
+async def _warn(c: Container, scan: Doc) -> None:
+    """Farmers within 30 km who grow the same crop hear that a disease is near, without a name or a place."""
+    for uid in await around.neighbours(c.store, scan):
+        owner = await c.store.get("users", uid) or {}
+        lang = resolve(owner.get("language")).code
+        name = f"{crops.label(scan['crop'], lang)}: {spoken.farm_words(lang, scan['problem'])}"
+        await push.send(c, uid, name, spoken.say(lang, "near_push"), "near")
+
+
 @router.post("/doctor/photo")
 async def photo(
     user: VoiceUserDep,
     c: ContainerDep,
+    later: BackgroundTasks,
     image: Annotated[UploadFile, File()],
     crop: Annotated[str, Form(max_length=30)] = "",
     language: Annotated[str, Form()] = "",
@@ -176,6 +188,8 @@ async def photo(
     if user.get("lat"):
         scan |= {"lat": round(user["lat"], 1), "lon": round(user["lon"], 1), "district": user.get("district")}
     await c.store.put("scans", scan)
+    if scan.get("problem"):
+        later.add_task(_warn, c, scan)
     return {**found, "id": scan["id"], "day": scan.get("created_at")}
 
 
