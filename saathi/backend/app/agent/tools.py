@@ -616,7 +616,7 @@ async def helpline(ctx: Context, topic: str = "") -> Result:
 
 
 @tool(
-    '{kind: "sell"|"buy"|"rent"|"labour"|"transport"|"barter", item, quantity?, unit?, price?, per?, want?: item wanted in barter, note?} post a listing for other farmers; write item, unit and want in plain English so every farmer can read them'
+    '{kind: "sell"|"buy"|"rent"|"labour"|"transport"|"barter", item, quantity?, unit?, price?, per?, want?: item wanted in barter, note?} post a listing for other farmers (a crop load going to the mandi together with others is share_truck, never this); write item, unit and want in plain English so every farmer can read them'
 )
 async def post_listing(
     ctx: Context, kind: Literal["sell", "buy", "rent", "labour", "transport", "barter"],

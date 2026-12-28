@@ -390,3 +390,25 @@ def test_a_mandi_stuck_on_a_wrong_price_gives_way_to_the_state():
     assert bills.average(stuck, "onion", None, "Maharashtra", day)["price"] == 2190
     stuck.own = 2500
     assert bills.average(stuck, "onion", None, "Maharashtra", day)["name"] == "Kalyan"
+
+
+def test_other_work_is_not_taken_as_the_next_step():
+    def heard(page, said):
+        ctx = replace(context(Box()), said=said, focus=page)
+        return life.haggling(ctx) or life.walking(ctx) or life.answering(ctx)
+
+    for page, said in (
+        ("haggle", "share a truck for 12 quintal onion"),
+        ("haggle", "I spent 500 on seed"),
+        ("haggle", "ok add a task for the pump tomorrow"),
+        ("walk", "remind me to remove the weeds tomorrow"),
+        ("school", "sold 2 quintal onion"),
+    ):
+        assert not heard(page, said), said
+    for page, said in (
+        ("haggle", "2600 दो"),
+        ("haggle", "ok I accept"),
+        ("walk", "yellow leaves here"),
+        ("school", "2"),
+    ):
+        assert heard(page, said), said

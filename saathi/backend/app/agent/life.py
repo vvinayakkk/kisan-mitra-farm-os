@@ -290,17 +290,38 @@ async def bargain(
     return await _card(ctx, "haggle", {k: v for k, v in game.items() if k != "log"}, lines, [step])
 
 
+ELSEWHERE = (
+    "spent",
+    "sold",
+    "remind",
+    "tomorrow",
+    "open",
+    "ask",
+    "quintal",
+    "weather",
+    "alert",
+    "diary",
+    "sowed",
+    "remove",
+)
+
+
+def _still(ctx: Context, page: str) -> bool:
+    """The farmer is on this page, or its last card is still open and the words are not about other work."""
+    return ctx.page == page or ctx.focus == page and not any(has(kind, ctx.said) for kind in ELSEWHERE)
+
+
 def haggling(ctx: Context) -> Doc | None:
     """An offer or a reason spoken on the bargaining page needs no model to be understood."""
-    if "haggle" not in (ctx.page, ctx.focus) or len(ctx.said.split()) > 24:
+    if not _still(ctx, "haggle") or len(ctx.said.split()) > (24 if ctx.page == "haggle" else 12):
         return None
     text = instant.clean(ctx.said)
-    if DEAL.search(text) and not instant.numbers(text):
+    if DEAL.search(text) and not instant.numbers(text) and (ctx.page == "haggle" or len(text.split()) <= 4):
         return {"type": "bargain", "accept": True}
     amounts = [value for value, *_ in instant.numbers(text) if value >= 50]
     why = next((name for name, words in REASON.items() if words.search(text)), "")
     crop = (crops.mentioned(text) or [None])[0]
-    if not amounts and not why and not crop or has("price", text) and not amounts:
+    if not amounts and not why and not (crop and ctx.page == "haggle") or has("price", text) and not amounts:
         return None
     return {"type": "bargain", "price": max(amounts, default=None), "reason": why, "crop": crop}
 
@@ -340,7 +361,7 @@ OVER = re.compile(
 
 def walking(ctx: Context) -> Doc | None:
     """On the walk page, what the farmer sees becomes a pin at once."""
-    if "walk" not in (ctx.page, ctx.focus) or len(ctx.said.split()) > 24 or has("ask", ctx.said) or "?" in ctx.said:
+    if not _still(ctx, "walk") or len(ctx.said.split()) > 24 or has("ask", ctx.said) or "?" in ctx.said:
         return None
     if OVER.search(ctx.said):
         return {"type": "walk", "do": "finish"}
@@ -351,7 +372,7 @@ def walking(ctx: Context) -> Doc | None:
 def answering(ctx: Context) -> Doc | None:
     """On the school page a bare number, or "the second one", answers the question."""
     text = instant.clean(ctx.said)
-    if "school" not in (ctx.page, ctx.focus) or len(text.split()) > 5:
+    if not _still(ctx, "school") or len(text.split()) > 5:
         return None
     found = re.search(r"(?<!\d)[1-3](?!\d)", text)
     number = found[0] if found else next((n for n, words in PLACE.items() if words.search(ctx.said)), "")
@@ -539,7 +560,9 @@ async def show_trucks(ctx: Context) -> Result:
     )
 
 
-@tool("{crop, quantity: quintals, day?, mandi?} start a shared truck so nearby farmers sell together")
+@tool(
+    '{crop, quantity: quintals, day?, mandi?} start a shared truck to the mandi: "share a truck for 12 quintal onion", "let us send our crop together"; not a market post'
+)
 async def share_truck(
     ctx: Context, crop: Crop, quantity: Money = 10, day: Day | None = None, mandi: str = ""
 ) -> Result:
