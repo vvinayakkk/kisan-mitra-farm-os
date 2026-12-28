@@ -57,7 +57,7 @@ export function useKept<T extends Json = Json>(kind: string) {
     try { await api.put(`/kept/${kind}/${key}`, { value }); await reload(); return key } catch { toast(t.tryAgain); return null }
   }
   const drop = async (key: string) => { try { await api.del(`/kept/${kind}/${key}`); await reload() } catch { toast(t.tryAgain) } }
-  return { rows: data ?? [], loaded: data !== null, save, drop }
+  return { rows: data ?? [], loaded: data !== null, save, drop, reload }
 }
 
 export function CropSelect({ value, onChange, own, all }: { value: string; onChange: (value: string) => void; own: string[]; all: string[] }) {

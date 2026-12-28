@@ -119,5 +119,7 @@ export type TurnEvent =
   | { type: 'text'; index: number; text: string; part?: number }
   | { type: 'lead'; text: string; audio: string | null }
   | { type: 'audio'; index: number; audio: string | null }
+  | { type: 'sight'; kind: string }
+  | { type: 'scan'; scan: Scan }
   | { type: 'error'; code: string }
   | { type: 'done'; timings: Record<string, number> }

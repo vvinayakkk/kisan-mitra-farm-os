@@ -4,7 +4,7 @@ export interface Control { id: number; kind: string; label: string; en?: string;
 export interface Step { id: number; value?: string }
 
 const AIM = 'button, a[href], input, select, textarea, summary, [role="button"]'
-const SKIP = '.voice-orb, .voice-fab, .mini-voice, .sidebar, .toast'
+const SKIP = '.voice-orb, .voice-fab, .mini-voice, .sidebar, .toast, .crop-says'
 const LIMIT = 100
 const held = new Map<number, HTMLElement>()
 

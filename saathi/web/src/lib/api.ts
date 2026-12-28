@@ -54,6 +54,7 @@ export const api = {
   greetingUrl: (language: string, first = false) => `${BASE}/v1/voice/greeting?language=${language}&first=${first}`,
   speak: async (text: string, language: string) =>
     URL.createObjectURL(await (await request('/voice/speak', { method: 'POST', body: JSON.stringify({ text, language }) })).blob()),
+  form: async <T = Json>(path: string, body: FormData): Promise<T> => (await request(path, { method: 'POST', body })).json(),
   photo: async (image: Blob, crop: string, language: string) => {
     const form = new FormData()
     form.append('image', image, 'leaf.jpg')
@@ -64,12 +65,13 @@ export const api = {
 }
 
 export async function* streamTurn(
-  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string },
+  input: { audio?: Blob; text?: string; language: string; speak: boolean; screen: string; form?: string; crop?: string; seen?: string; page?: string; controls?: string; step?: number; before?: string; shown?: string; trail?: string; frame?: Blob | null },
   signal: AbortSignal,
 ): AsyncGenerator<TurnEvent> {
   const form = new FormData()
   if (input.audio) form.append('audio', input.audio, 'talk')
   else form.append('text', input.text ?? '')
+  if (input.frame) form.append('frame', input.frame, 'frame.jpg')
   form.append('language', input.language)
   form.append('speak', String(input.speak))
   form.append('screen', input.screen)

@@ -1,4 +1,4 @@
-import { MessageCircle, Mic, MicOff, Minimize2, PhoneOff } from 'lucide-react'
+import { MessageCircle, Mic, MicOff, Minimize2, PhoneOff, Video } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { FarmCard } from '../components/Cards'
 import { DayAhead } from '../components/DayAhead'
@@ -58,6 +58,7 @@ export function Voice() {
         </div>
         <div className="voice-controls">
           <button className={`round ${phase === 'listening' ? 'sage' : ''}`} onClick={tap} aria-label={status} aria-pressed={phase === 'listening'}>{phase === 'idle' ? <MicOff size={22} /> : <Mic size={22} />}</button>
+          <button className="round" onClick={() => show('call')} aria-label={t.cl_title}><Video size={22} /></button>
           <button className="round big clay" onClick={end} aria-label={t.endTalk}><PhoneOff size={26} /></button>
           <button className="round" onClick={() => show('chat')} aria-label={t.chat}><MessageCircle size={22} /></button>
         </div>

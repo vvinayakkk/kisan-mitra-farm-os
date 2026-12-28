@@ -20,12 +20,13 @@ import { Voice } from './screens/Voice'
 import { useApp, type Route } from './state'
 
 const Arrival = lazy(() => import('./screens/Arrival').then((module) => ({ default: module.Arrival })))
+const Call = lazy(() => import('./screens/Call').then((module) => ({ default: module.Call })))
 const Playground = lazy(() => import('./screens/Playground'))
 /** Each area loads on its own, so the app opens fast; the rest is fetched while the farmer reads the first screen. */
 const areas = {
   market: () => import('./screens/Market'), farm: () => import('./screens/Farm'), crops: () => import('./screens/Crops'), books: () => import('./screens/Books'), weather: () => import('./screens/Weather'),
   doctor: () => import('./screens/Doctor'), schemes: () => import('./screens/Schemes'), exchange: () => import('./screens/Exchange'), more: () => import('./screens/More'), tools: () => import('./screens/Tools'),
-  trade: () => import('./screens/life/Trade'), fields: () => import('./screens/life/Land'), people: () => import('./screens/life/People'),
+  walk: () => import('./screens/life/Walk'), trade: () => import('./screens/life/Trade'), fields: () => import('./screens/life/Land'), people: () => import('./screens/life/People'),
 }
 const screen = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((module) => ({ default: module[name] })))
 const SCREENS: Record<Route, React.ComponentType> = {
@@ -33,7 +34,7 @@ const SCREENS: Record<Route, React.ComponentType> = {
   diary: screen(areas.books, 'Diary'), money: screen(areas.books, 'Money'), weather: screen(areas.weather, 'Weather'), doctor: screen(areas.doctor, 'Doctor'), schemes: screen(areas.schemes, 'Schemes'), forms: screen(areas.schemes, 'Forms'),
   exchange: screen(areas.exchange, 'Exchange'), alerts: screen(areas.more, 'Alerts'), tools: screen(areas.tools, 'Tools'), profile: screen(areas.more, 'Profile'), play: Playground,
   claim: screen(areas.fields, 'Claim'), bill: screen(areas.trade, 'Bill'), haggle: screen(areas.trade, 'Haggle'), label: screen(areas.fields, 'Label'), health: screen(areas.fields, 'Health'), near: screen(areas.fields, 'Near'),
-  walk: screen(areas.fields, 'Walk'), radio: screen(areas.people, 'Radio'), talk: screen(areas.people, 'Talk'), story: screen(areas.people, 'Story'), truck: screen(areas.trade, 'Truck'), family: screen(areas.people, 'Family'), school: screen(areas.people, 'School'),
+  walk: screen(areas.walk, 'Walk'), radio: screen(areas.people, 'Radio'), talk: screen(areas.people, 'Talk'), story: screen(areas.people, 'Story'), truck: screen(areas.trade, 'Truck'), family: screen(areas.people, 'Family'), school: screen(areas.people, 'School'),
 }
 
 export function App() {
@@ -81,6 +82,7 @@ function Shell({ welcome }: { welcome: boolean }) {
       <div className="content"><Crash key={`${place.route}${place.crop ?? ''}${place.route === 'forms' ? place.view : ''}`}><Suspense fallback={<div className="page"><Loading /></div>}><Screen /></Suspense></Crash></div></div>
       {(active || place.route !== 'home') && <MiniVoice arriving={bare} />}
       {overlay === 'voice' && <Voice />}
+      {overlay === 'call' && <Suspense fallback={null}><Call /></Suspense>}
       {overlay === 'chat' && <Chat />}
       {message && <div className="toast" role="status">{message}</div>}
       {touring && !overlay && place.route === 'home' && <Tour steps={steps} onDone={() => { write('km.toured', true); setTouring(false) }} />}
