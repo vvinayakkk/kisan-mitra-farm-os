@@ -747,11 +747,11 @@
   .voice-fab .fab-text, .voice-fab .fab-mic { display: none; }
 }
 
-.chat-start { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 9px; }
-.chat-start .chip { max-width: 100%; height: auto; min-height: 40px; white-space: normal; text-align: start; }
-.feature-hub { width: 100%; max-width: 440px; margin: 0 auto; padding: 18px 0 20px; text-align: center; }
+.feature-hub { width: 100%; max-width: 440px; margin: auto; padding: 12px 0; text-align: center; }
 .feature-hub h2 { margin: 0 auto 18px; font-size: clamp(20px, 5.7vw, 27px); line-height: 1.2; }
 .feature-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .feature-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; max-width: 100%; padding: 5px 12px 5px 9px; border: 1px solid var(--forest); border-radius: 17px; background: var(--bg); color: var(--ink); font-size: 13.5px; font-weight: 550; line-height: 1.2; text-align: start; overflow-wrap: anywhere; }
 .feature-chips button:active { background: var(--mist); }
+.feature-hub > .link { justify-content: center; margin: 14px auto 0; }
+.feature-hub .sheet .feature-chips { padding: 6px 0 12px; }
 .feature-icon { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 1px solid var(--sage); border-radius: 50%; color: var(--forest); }

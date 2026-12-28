@@ -1,6 +1,8 @@
-import { BarChart3, Bell, BookOpen, Calculator, CalendarCheck2, CloudSun, FileText, Handshake, Landmark, Map, Radar, ReceiptIndianRupee, Satellite, ScanBarcode, ScanSearch, ShieldAlert, Sprout, Truck, UserRound, Wallet } from 'lucide-react'
+import { BarChart3, Bell, BookOpen, Calculator, CalendarCheck2, CloudSun, FileText, Grid2X2, Handshake, Landmark, Map, Radar, ReceiptIndianRupee, Satellite, ScanBarcode, ScanSearch, ShieldAlert, Sprout, Truck, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import type { Strings } from '../lib/i18n'
 import { useApp, type Route } from '../state'
+import { Sheet } from './Sheet'
 
 /** The few things a farmer comes for. Everything else is a row on the page it belongs to. */
 export const FEATURES = [
@@ -41,11 +43,16 @@ export function FeatureHub() {
     <button type="button" key={id} onClick={() => go(id)}><span><Icon size={21} aria-hidden /></span>{t[title]}</button>)}</nav>
 }
 
-/** The same eight as chips, for the chat. */
-export function FeatureChips() {
+/** The start of the chat: the eight as chips in the middle of the screen, and every helper under More. */
+export function FeatureChips({ children }: { children?: ReactNode }) {
   const { t, go } = useApp()
+  const [more, setMore] = useState(false)
+  const chip = (id: Route, Icon: LucideIcon, title: keyof Strings) => <button type="button" key={id} onClick={() => { setMore(false); go(id) }}><span className="feature-icon"><Icon size={16} aria-hidden /></span>{t[title]}</button>
   return <section className="feature-hub" aria-label={t.featureTitle}><h2>{t.featureTitle}</h2>
-    <div className="feature-chips">{FEATURES.map(([id, Icon, title]) => <button type="button" key={id} onClick={() => go(id)}><span className="feature-icon"><Icon size={16} aria-hidden /></span>{t[title]}</button>)}</div></section>
+    <div className="feature-chips">{FEATURES.map(([id, Icon, title]) => chip(id, Icon, title))}
+      <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more}><span className="feature-icon"><Grid2X2 size={15} aria-hidden /></span>{t.tabMore}</button></div>
+    {children}
+    <Sheet open={more} onClose={() => setMore(false)} label={t.tabMore}><div className="feature-chips">{Object.entries(INSIDE).map(([id, [, Icon, title]]) => chip(id as Route, Icon, title))}</div></Sheet></section>
 }
 
 /** The smaller helpers of a page, as plain rows at its end. */

@@ -655,3 +655,5 @@
 .home-next { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; width: 100%; padding: 10px; border-radius: 12px; background: var(--sand); font-size: 12px; margin-top: 12px; text-align: start; }
 .home-next span:first-child { flex: 1; font-weight: 700; }
 @keyframes launch-sakhi { from { opacity:0; transform:translateY(28px) scale(.84); } }
+
+.sheet:focus { outline: none; }

@@ -36,12 +36,9 @@ export function Chat() {
           <button className="icon-btn" onClick={() => { show('voice'); begin() }} aria-label={t.talkToMitra}><AudioLines size={21} /></button>
         </div>
         <div className="chat-log" ref={log} aria-live="polite" aria-relevant="additions">
-          {empty && phase === 'idle' && <div className="chat-start">
-            <FeatureChips />
-            <div className="eyebrow">{t.trySaying}</div>
-            {[t.ask1, t.ask2, t.ask3, t.ask4].map((text) => <button key={text} className="chip" onClick={() => submit(text)}>{text}</button>)}
+          {empty && phase === 'idle' && <FeatureChips>
             {past.length > 0 && <button type="button" className="link" onClick={() => setOld(true)}><History size={16} />{t.oldTalks}</button>}
-          </div>}
+          </FeatureChips>}
           {old && past.map((item, i) => item.role === 'user' ? <div key={i} className="msg-user past">{item.text}</div> : <div key={i} className="msg-ai past">{who}<div>{item.text}</div></div>)}
           {items.map((item) => {
             if (item.kind === 'card') return <FarmCard key={item.id} card={item.card} />
