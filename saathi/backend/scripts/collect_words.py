@@ -33,6 +33,7 @@ def strings() -> list[str]:
     for form in forms.FORMS.values():
         found += [form["title"], form["to"], form["declare"], *form["attach"], *(f["label"] for f in form["fields"])]
     found += sorted({crop["category"] for crop in crops})
+    found += [row["rule"] for row in json.loads((domain / "pesticides.json").read_text(encoding="utf-8"))["restricted"]]
     found += ["kg", "quintal", "tonne", "bag", "litre", "piece", "hour", "day", "acre", "dozen", "crate"]
     found += ["Water", "Seed", "Fertiliser", "Labour", "Tractor", "Straw", "Milk", "Fodder", "Tractor with driver"]
     found += ["clay", "clay loam", "sandy clay loam", "sandy", "sandy loam", "loam", "Home field", *SAMPLE_WORK]

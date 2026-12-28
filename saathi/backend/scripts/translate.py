@@ -15,7 +15,7 @@ NAMES = {
 }  # fmt: skip
 MODELS = os.environ.get("MODELS", "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-flash-lite-latest").split(",")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
-SIZE = 50
+SIZE = int(os.environ.get("SIZE", "50"))
 
 
 BLOCK = {"hi": 9, "mr": 9, "bn": 9.5, "pa": 10, "gu": 10.5, "od": 11, "ta": 11.5, "te": 12, "kn": 12.5, "ml": 13}
