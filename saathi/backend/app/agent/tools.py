@@ -447,10 +447,20 @@ async def show_money(ctx: Context, crop: AnyCrop = None, days: int = 365, catego
         + (
             "; spent on " + ", ".join(f"{row['name']} {rupees(row['amount'])}" for row in totals["categories"][:6])
             if top
-            else "; nothing recorded yet"
-        ),
+            else "; no expense noted"
+        )
+        + earned_by_crop(ctx.farm["entries"] if not crop else []),
         lookup=True,
     )
+
+
+def earned_by_crop(entries: list[Doc]) -> str:
+    earned: dict[str, float] = {}
+    for row in entries:
+        if row.get("kind") == "income" and row.get("amount") and row.get("crop"):
+            earned[row["crop"]] = earned.get(row["crop"], 0) + row["amount"]
+    ranked = sorted(earned.items(), key=lambda pair: -pair[1])[:5]
+    return "; income by crop: " + ", ".join(f"{crop} {rupees(amount)}" for crop, amount in ranked) if ranked else ""
 
 
 @tool("{crop, sown: YYYY-MM-DD, acres?} start a crop: makes the full work calendar")
@@ -946,6 +956,23 @@ async def show_profile(ctx: Context) -> Result:
     data = _about(ctx.user, [])
     return Result(
         await ctx.save("profile", data), fact=f"Profile: {data['known']}; still empty: {data['missing']}", lookup=True
+    )
+
+
+@tool('{what: "age"|"name"|"village"|"land"|"date"|"time"} one plain fact about the farmer or today', lookup=True)
+async def tell(ctx: Context, what: Literal["age", "name", "village", "land", "date", "time"]) -> Result:
+    user, moment = ctx.user, now()
+    place = ", ".join(str(user[key]) for key in ("village", "district", "state") if user.get(key))
+    facts = {
+        "age": user.get("age") and f"You are {user['age']} years old",
+        "name": user.get("name") and f"Your name is {user['name']}",
+        "village": place and f"You live in {place}",
+        "land": user.get("land_acres") and f"You have {user['land_acres']:g} acres of land",
+        "date": f"Today is {moment:%A} {moment.day} {moment:%B %Y}",
+        "time": f"It is {moment:%-I:%M %p} now",
+    }
+    return Result(
+        fact=facts[what] or f"You have not told me your {what} yet; tell me and I will remember it", lookup=True
     )
 
 

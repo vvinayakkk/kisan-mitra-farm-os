@@ -22,7 +22,7 @@ from app.agent.tools import (
 )  # fmt: skip
 from app.core.clock import today
 from app.domain import crops, geo
-from app.services import doctor, exchange, forms, push, schemes
+from app.services import doctor, exchange, farm, forms, push, schemes
 from app.services.life.labels import sound
 from app.store import Doc
 
@@ -95,14 +95,29 @@ def _told(row: Doc) -> str:
 
 
 @tool(
-    '{what: "tasks"|"diary"|"money"|"alerts"|"crops"|"listings"|"checks"|"disease_nearby", day?, to?: last day of a span, query?: only a word they name} list what is saved; checks = old photo checks',
+    '{what: "tasks"|"diary"|"money"|"alerts"|"crops"|"listings"|"checks"|"disease_nearby"|"dues", day?, to?: last day of a span, query?: only a word they name} list what is saved; checks = old photo checks, dues = udhaar left with people',
     lookup=True,
 )
 async def show_list(
-    ctx: Context, what: Literal["tasks", "diary", "money", "alerts", "crops", "listings", "checks", "disease_nearby"],
+    ctx: Context, what: Literal["tasks", "diary", "money", "alerts", "crops", "listings", "checks", "disease_nearby", "dues"],
     day: Day | None = None, to: Day | None = None, query: str = "",
 ) -> Result:  # fmt: skip
-    store, uid, kept = ctx.c.store, ctx.user["id"], ctx.farm
+    kept = ctx.farm
+    if what == "dues":
+        # The sum left is told as it is in the book, never worked out by the model.
+        rows = farm.dues(kept.get("kept") or [])
+        heard_words = [sound(word) for word in ctx.said.split()]
+        rows = [row for row in rows if any(word.startswith(sound(row["who"])) for word in heard_words)] or rows
+        told = "; ".join(
+            f"{row['who']} owes you {rupees(row['left'])}"
+            if row["get"]
+            else f"you owe {row['who']} {rupees(row['left'])}"
+            for row in rows[:5]
+        )
+        return Result(
+            fact=f"Still to be paid now: {told}" if told else "Nobody owes you anything and you owe nobody", lookup=True
+        )
+    store, uid = ctx.c.store, ctx.user["id"]
     if what == "listings":
         rows = await store.find("listings", user_id=uid, status="open", limit=50)
     elif what == "checks":

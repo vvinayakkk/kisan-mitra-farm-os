@@ -103,6 +103,16 @@ async def add_entry(
     )  # fmt: skip
 
 
+def dues(kept: list[Doc]) -> list[Doc]:
+    """Open udhaar with what is left after every payment."""
+    rows = []
+    for due in (row["value"] for row in kept if row["kind"] == "dues"):
+        left = due["amount"] - sum(part["amount"] for part in due.get("paid") or [])
+        if not due.get("done") and left > 0:
+            rows.append({"who": due["who"], "left": left, "get": due.get("way") == "get"})
+    return rows
+
+
 def ledger(entries: list[Doc], *, days: int = 365, crop: str | None = None, category: str | None = None) -> Doc:
     since = (today() - timedelta(days=days)).isoformat()
     rows = [e for e in entries if e.get("amount") and e["day"] >= since and (not crop or e.get("crop") == crop)]
