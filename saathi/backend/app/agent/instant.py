@@ -85,7 +85,7 @@ LOOKS = {
 }
 PAID_BACK = re.compile(
     r"\b(?:paid|gave|given|returned|pays)\b.*\bback\b|\breturned\b|\bpaid (?:me|him|her|them)\b|लौटा|लौटाए|वापस (?:किए|कर|दि|दे)|परत (?:के|दि|दे|मिळ)|ফেরত|திருப்பி|తిరిగి ఇచ్చ|ಹಿಂತಿರುಗಿ|ವಾಪಸ್|തിരികെ|"
-    r"તે? ?પાછા|પરત|ਵਾਪਸ|ਮੋੜ|ଫେରାଇ|ଫେରସ୍ତ",
+    r"પાછા|પાછો|પરત|ਵਾਪਸ|ਮੋੜ|ଫେରାଇ|ଫେରସ୍ତ",
     re.I,
 )
 AHEAD = re.compile(
@@ -100,8 +100,50 @@ PAST = re.compile(
     r"\b(?:did|have|has|was|were|had) (?:i|we)\b|\blast time\b|\bi (?:did|sprayed|gave)\b|(?:किया|डाला|दिया|छिड़का) था|कब (?:किया|डाला|दिया)|(?:केली|केलं|मारली|टाकल)|করেছিলাম|দিয়েছিলাম|செய்தேன்|அடித்தேன்|చేశాను|కొట్టాను|ಮಾಡಿದ್ದೆ|ಹೊಡೆದ|ചെയ്ത|અગાઉ|કર્યું હતું|ਕੀਤਾ ਸੀ|କରିଥିଲି",
     re.I,
 )
+COUNT = re.compile(
+    r"\bhow many (?:\w+ )?(?:tasks?|works?|jobs?|reminders?)\b|कितने (?:काम|रिमाइंडर)|किती (?:काम|कामं|कामे|रिमाइंडर)|(?:কতগুলো|কয়টা|কত) (?:কাজ|রিমাইন্ডার)|எத்தனை (?:வேலை|நினைவூட்ட)|ఎన్ని (?:పనులు|రిమైండర్)|"
+    r"ಎಷ್ಟು (?:ಕೆಲಸ|ರಿಮೈಂಡರ್)|എത്ര (?:ജോലി|റിമൈൻഡർ)|કેટલા(?:ં)? (?:કામ|રિમાઇન્ડર)|ਕਿੰਨੇ (?:ਕੰਮ|ਰਿਮਾਈਂਡਰ)|କେତେ(?:ଟି|ଟା)? (?:କାମ|ରିମାଇଣ୍ଡର)",
+    re.I,
+)
+MINE = (
+    (
+        "age",
+        r"\bhow old (?:am|are) (?:i|me)\b|\bmy age\b|मेरी (?:उम्र|उमर|आयु)|(?:माझं|माझे|माझा) वय|என் வயது|எனக்கு (?:என்ன|எத்தனை) வயது|నా వయ(?:సు|స్సు)|আমার বয়স|મારી (?:ઉંમર|ઉમર)|ನನ್ನ ವಯಸ್ಸು|എന്റെ വയസ്സ്|എന്റെ പ്രായം|ਮੇਰੀ ਉਮਰ|ମୋ(?:ର)? ବୟସ|मैं कितने साल",
+    ),
+    (
+        "name",
+        r"\bmy name\b|\bwho am i\b|मेरा नाम|(?:माझं|माझे) नाव|मी कोण आहे|मैं कौन हूँ|என் பெயர்|నా పేరు|আমার নাম|મારું નામ|ನನ್ನ ಹೆಸರ|എന്റെ പേര|ਮੇਰਾ ਨਾਮ|ਮੇਰਾ ਨਾਂ|ମୋ(?:ର)? ନା(?:ମ|ଁ)",
+    ),
+    (
+        "village",
+        r"\bmy village\b|\bwhere do i live\b|मेरा (?:गाँव|गांव)|(?:माझं|माझे) गाव|என் (?:ஊர்|கிராமம்)|నా (?:ఊరు|గ్రామం)|আমার গ্রাম|મારું ગામ|ನನ್ನ (?:ಊರು|ಹಳ್ಳಿ|ಗ್ರಾಮ)|എന്റെ (?:ഗ്രാമം|നാട്)|ਮੇਰਾ ਪਿੰਡ|ମୋ(?:ର)? ଗାଁ",
+    ),
+    (
+        "land",
+        r"\bhow much land (?:do )?i (?:have|own)?|\bhow much land do i|(?:मेरे पास|मेरी) (?:कितनी|कितना) (?:ज़मीन|जमीन)|माझ्याकडे किती (?:जमीन|शेती)|(?:என்னிடம்|எனக்கு) எவ்வளவு நிலம்|నా దగ్గర ఎంత (?:భూమి|పొలం)|আমার কত জমি|મારી પાસે કેટલી જમીન|ನನ್ನ ಬಳಿ ಎಷ್ಟು (?:ಜಮೀನು|ಭೂಮಿ)|എനിക്ക് എത്ര (?:ഭൂമി|സ്ഥലം)|ਮੇਰੇ ਕੋਲ ਕਿੰਨੀ ਜ਼ਮੀਨ|ମୋ(?:ର)? କେତେ ଜମି",
+    ),
+    (
+        "time",
+        r"\bwhat(?: is|'s)? (?:the )?time\b(?! (?:should|to|is good|do|will))|कितने बजे हैं|(?:समय|टाइम) क्या (?:है|हुआ)|किती वाजले|மணி என்ன|టైమ్ ఎంత|సమయం ఎంత|কয়টা বাজে|કેટલા વાગ્યા|ಸಮಯ ಎಷ್ಟು|സമയം എത്ര|ਕਿੰਨੇ ਵਜੇ ਹਨ|କେତେଟା ବାଜିଛି",
+    ),
+    (
+        "date",
+        r"\bwhat(?: is|'s)? (?:the |today'?s )?date\b(?! (?:of|for))|\bwhat day is (?:it|today)\b|आज (?:कौन सा दिन|क्या (?:तारीख|दिन)|कौन सी तारीख|तारीख क्या)|आज (?:कोणता वार|किती तारीख|तारीख काय)|இன்று என்ன (?:தேதி|கிழமை)|ఈరోజు (?:ఏ రోజు|తేదీ ఎంత|ఏ తేదీ)|আজ (?:কত তারিখ|কী বার|কি বার)|આજે (?:કઈ તારીખ|કયો વાર|શું તારીખ)|ಇಂದು (?:ಯಾವ ದಿನ|ದಿನಾಂಕ)|ഇന്ന് (?:എന്ത് ദിവസം|തീയതി|ഏത് ദിവസം)|ਅੱਜ (?:ਕੀ ਤਾਰੀਖ|ਕਿਹੜਾ ਦਿਨ|ਕਿਹੜੀ ਤਾਰੀਖ)|ଆଜି (?:କେତେ ତାରିଖ|କେଉଁ ଦିନ|କି ବାର)",
+    ),
+)
+MINE_ASKED = tuple((what, re.compile(words, re.I)) for what, words in MINE)
+# "My age is 22" tells it; only a question about it is answered.
+ASKS_IT = re.compile(
+    r"^\W*(?:(?:and|so|ok|mitra|hey|please)\W+)*(?:what|who|how|where|which|tell|say|do you|can you|now)\b|क्या|कितन|कौन|बताओ|बताइए|काय|किती|कोण|सांग|என்ன|எவ்வளவு|எத்தனை|சொல்|ఏమి|ఏంటి|ఎంత|ఏది|ఏ |చెప్ప|কী|কি|কত|কোন|কয়|বলো|"
+    r"શું|કેટલ|કઈ|કયું|કયો|કહો|ಏನು|ಎಷ್ಟು|ಯಾವ|ಹೇಳ|ಹೆಸರೇನು|എന്ത|എത്ര|ഏത|പറ|ਕੀ|ਕਿੰਨ|ਕਿਹੜ|ਦੱਸ|କଣ|କ'ଣ|କେତେ|କେଉଁ|କି |କୁହ",
+    re.I,
+)
+ASKED_PAST = re.compile(
+    r"^(?:and |so )?(?:did|have|when did|what did|what have|which .* did) (?:i|we)\b|(?:कब|क्या|कौन सी).*(?:छिड़की|छिड़का|डाली|मारी)|(?:कधी|काय).*(?:फवारल|मारल|केली)",
+    re.I,
+)
 RECALL = re.compile(
-    r"\bremind me (?:what|which|when|of my|about my (?:work|tasks?|reminders?)\b)|"
+    r"\bremind me (?:what|which|when(?!.*\b(?:price|rate)\b)|of my|about my (?:work|tasks?|reminders?)\b)|"
     # "Do I have anything to do tomorrow", said without the word work or reminder.
     r"^(?:do|did|will|is|are|have|any).*\b(?:anything|something|nothing)\b(?! wrong| else to grow)(?: to do| planned| due| pending| left)?(?: (?:today|tomorrow|this week|on \w+day))?$|"
     r"कुछ (?:काम |भी )?करना (?:है|होगा|पड़ेगा)|काही (?:काम )?(?:करायच|करायचं|करायचे)|(?:किছু|কিছু) করতে হবে|ஏதாவது (?:வேலை|செய்ய)|ఏదైనా పని|ఏమైనా (?:పని|చేయాల)|"
@@ -251,9 +293,18 @@ QUESTION_WORDS = set(
 )
 
 
+ASKED_WHEN = re.compile(
+    r"^\W*(?:and |so |ok )*(?:when|what|which|who)\b(?! if| about)(?!.*\bcan you\b).*\b(?:remind|reminding|reminded)\b|कब याद दिला|कधी आठवण|কখন মনে করি|எப்போது நினைவூட்ட|ఎప్పుడు గుర్తు చేస్త|"
+    r"ಯಾವಾಗ ನೆನಪಿಸ|എപ്പോൾ ഓർമ്മിപ്പിക്ക|ક્યારે યાદ કરાવ|ਕਦੋਂ ਯਾਦ ਕਰਾ|କେବେ ମନେ ପକାଇ",
+    re.I,
+)
+
+
 def heard_question(title: str) -> bool:
     """True for a title such as "Tell me about" or "What": words of a question, with no work in them."""
     said = re.findall(rf"[{LETTER}]+", title.casefold())
+    if ASKED_WHEN.search(title):
+        return True
     return all(word in QUESTION_WORDS for word in said)
 
 
@@ -509,6 +560,9 @@ def about_app(text: str) -> Doc | None:
 
 def understand(text: str) -> list[Doc] | None:
     """Actions for one plain clause, or None when it needs real thought."""
+    if ASKED_PAST.search(text) and has("spray", text) and not has("remind", text) and not numbers(text):
+        # "Did I spray" is in the diary; the spray hours are for the work ahead.
+        return [{"type": "show_list", "what": "diary"}]
     found = _understand(text)
     if not found or not {action["type"] for action in found} <= LOOKS:
         return found
@@ -525,12 +579,16 @@ def _understand(text: str) -> list[Doc] | None:
     asked = about_app(text)
     if asked:
         return [asked]
+    if size <= 8 and ASKS_IT.search(text) and not numbers(text):
+        wanted = [what for what, words in MINE_ASKED if words.search(text)]
+        if len(wanted) == 1:
+            return [{"type": "tell", "what": wanted[0]}]
     if has("whereami", text) and size <= 12:
         return [{"type": "where_am_i"}]
-    if (has("reminder", text) or RECALL.search(text)) and not (
+    if (has("reminder", text) or RECALL.search(text) or COUNT.search(text)) and not (
         MAKING.search(text)
         or any(has(word, text) for word in ("unlock", "remove", "move", "share", "sample", "not"))
-        or re.search(r"what is an? |what happens|\bhow\b", text, re.I)
+        or re.search(r"what is an? |what happens|\bhow\b(?! many| much| long)", text, re.I)
     ):
         when = _day(text, past=False)
         look = {"type": "show_list", "what": "tasks", **({"day": when.isoformat()} if when else {})}
@@ -567,6 +625,8 @@ def _understand(text: str) -> list[Doc] | None:
     if has("remove", text) or has("share", text) or has("move", text):
         return None
     if has("remind", text) and amounts and has("spent", text):
+        return None
+    if ASKED_WHEN.search(text):
         return None
     if has("remind", text) and (has("if", text) or has("not", text) and not re.search(r"forget|भूल|विसर", text, re.I)):
         return None
@@ -728,7 +788,14 @@ def _shared(clauses: list[str], found: list[list[Doc] | None]) -> list[list[Doc]
     return found
 
 
+CALLED = re.compile(
+    r"^\W*(?:(?:hey|ok|hello|hi|अरे|हे)\s+)?(?:mitra|मित्र|मित्रा|மித்ரா|మిత్ర|মিত্র|મિત્ર|ಮಿತ್ರ|മിത്ര|ਮਿੱਤਰ|ମିତ୍ର)\s*[,!.।]+\s*(?=\S)",
+    re.I,
+)
+
+
 def match(text: str, waiting: bool) -> Match | None:
+    text = CALLED.sub("", text)
     reply = words.answer(text)
     if waiting and reply is not None:
         return Match("yes" if reply else "no")

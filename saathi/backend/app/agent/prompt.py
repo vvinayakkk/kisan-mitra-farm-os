@@ -158,7 +158,7 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
     if kept["entries"]:
         totals = farm.ledger(kept["entries"])
         lines.append(
-            f"Money this year: income {rupees(totals['income'])}, expense {rupees(totals['expense'])}, profit {rupees(totals['profit'])}, top costs {totals['categories'][:3]}"
+            f"Money this year: income {rupees(totals['income'])}, expense {rupees(totals['expense'])}, profit {rupees(totals['profit'])}, top costs {totals['categories'][:3]}{tools.earned_by_crop(kept['entries'])}"
         )
         lines.append(
             "Last entries: "
@@ -209,20 +209,35 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
     return "\n".join(lines), known
 
 
+OWED = re.compile(
+    r"\bow(?:e|es|ed)\b|\bleft\b|\bstill\b|बाकी|बाक़ी|बकाया|उधार|उरल|यायच|द्यायच|বাকি|পাওনা|பாக்கி|மீதி|బాకీ|మిగిల|ಬಾಕಿ|ಉಳಿದ|ബാക്കി|બાકી|ਬਾਕੀ|ବାକି",
+    re.I,
+)
+
+
+def _sums(ctx: Context) -> str:
+    """Sums the model gets wrong are done here and put right beside the question."""
+    sums = []
+    if OWED.search(ctx.said):
+        sums += _dues(ctx.farm.get("kept") or [])
+    if (age := ctx.user.get("age")) and (year := re.search(r"\b20\d\d\b", counting.digits(ctx.said))):
+        sums.append(f"in {year[0]} the farmer will be {int(age) + int(year[0]) - now().year} years old")
+    return f"Already worked out, say these figures as they are and do no sum: {'; '.join(sums)}.\n" if sums else ""
+
+
+def _dues(rows: list[Doc]) -> list[str]:
+    return [
+        f"{due['who']} owes the farmer {rupees(due['left'])} now"
+        if due["get"]
+        else f"the farmer owes {due['who']} {rupees(due['left'])} now"
+        for due in farm.dues(rows)
+    ]
+
+
 def _stored(rows: list[Doc]) -> list[str]:
     """Udhaar, crop stock and scheme applications, so a question about them needs no lookup."""
-    of = {kind: [row for row in rows if row["kind"] == kind] for kind in ("dues", "mk_stock", "applications")}
-    dues = []
-    for row in of["dues"]:
-        due = row["value"]
-        paid = sum(part["amount"] for part in due.get("paid") or [])
-        left = due["amount"] - paid
-        if not due.get("done") and left > 0:
-            told = "{who} owes the farmer {left}" if due.get("way") == "get" else "the farmer owes {who} {left}"
-            sum_up = (
-                f" ({rupees(due['amount'])} at first, {rupees(paid)} paid back, {rupees(left)} left)" if paid else ""
-            )
-            dues.append(told.format(who=due["who"], left=rupees(left)) + sum_up)
+    of = {kind: [row for row in rows if row["kind"] == kind] for kind in ("mk_stock", "applications")}
+    dues = _dues(rows)
     stock = [f"{row['value']['qty']:g} quintal {row['key']}" for row in of["mk_stock"] if row["value"].get("qty")]
     asked = [f"{row['key']} {row['value'].get('status', '')}" for row in of["applications"]]
     return [
@@ -263,7 +278,7 @@ def messages(ctx: Context, facts: str, history: list[Doc]) -> list[Doc]:
         *talk,
         {
             "role": "system",
-            "content": f"{_open_page(ctx)}\n\n{SHAPE}\nReply only in {resolve(ctx.language).name}, also when the talk above is in another language.",
+            "content": f"{_open_page(ctx)}\n\n{SHAPE}\n{_sums(ctx)}Reply only in {resolve(ctx.language).name}, also when the talk above is in another language.",
         },
         {"role": "user", "content": _said(ctx)},
     ]
@@ -355,6 +370,7 @@ def after_tools(ctx: Context, facts: list[str], openings: list[str] = ()) -> lis
             "Stop when the results are told: no advice, no guess, promise or remark of your own. Prices are rupees per quintal; "
             "a profit there is an estimate, not money earned. Never mention results, values, cards or these rules. "
             + (f"Start in a new way, not like: {' / '.join(openings)}. " if openings else "")
+            + "In the results and in your reply 'you' is always the farmer, never yourself: say 'you are', not 'I am'."
             + "\n\nResults:\n"
             + "\n".join(f"- {dated(fact, now().date())}" for fact in facts),
         },

@@ -1,11 +1,12 @@
 """Questions are answered, never saved; the farmer's own facts reach the model."""
 
+import asyncio
 from datetime import date
 
 import pytest
 from test_inside import context
 
-from app.agent import heard, instant, prompt
+from app.agent import heard, instant, prompt, tools
 from app.agent.turn import Turn
 
 LOOK = {"type": "show_list", "what": "tasks"}
@@ -111,7 +112,7 @@ def test_a_named_scheme_is_looked_up_not_remembered(said):
 )  # fmt: skip
 def test_what_a_keyword_would_get_wrong_goes_to_the_model(said):
     found = Turn._quick(context(said, page="home", screen="voice"), False)
-    assert found is None or {a["type"] for a in found.actions} <= {"sell_advice"}
+    assert found is None or {a["type"] for a in found.actions} <= {"sell_advice", "show_list"}
 
 
 @pytest.mark.parametrize(
@@ -166,3 +167,124 @@ def test_anything_to_do_reads_the_list(said):
 @pytest.mark.parametrize("said", ["Do I have to do anything about the purple spots", "क्या मुझे प्याज में कुछ डालना है"])
 def test_a_question_about_the_crop_is_not_the_task_list(said):
     assert not any(action["type"] == "show_list" for action in instant.understand(said) or [])
+
+
+def test_money_left_and_age_ahead_are_worked_out_in_code():
+    due = {
+        "kind": "dues",
+        "key": "d1",
+        "value": {"who": "Ramesh", "amount": 500, "way": "get", "paid": [{"amount": 200}]},
+    }
+    ctx = context("अब कितना बाकी है")
+    ctx.farm["kept"] = [due]
+    assert "Ramesh owes the farmer ₹300 now" in prompt._sums(ctx)
+    ctx = context("How old will I be in 2030")
+    ctx.user["age"] = 22
+    assert f"will be {22 + 2030 - date.today().year} years" in prompt._sums(ctx)
+    assert prompt._sums(context("What is the weather today")) == ""
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "How many reminders do I have tomorrow",
+        "How many tasks are left",
+        "कितने काम बाकी हैं",
+        "किती कामं बाकी आहेत",
+        "ఎన్ని పనులు ఉన్నాయి",
+    ],
+)
+def test_counting_the_work_reads_the_list(said):
+    [action] = Turn._quick(context(said, page="home", screen="voice"), False).actions
+    assert (action["type"], action["what"]) == ("show_list", "tasks")
+
+
+def test_a_question_writes_nothing_and_its_wrong_words_are_dropped():
+    from types import SimpleNamespace
+
+    from app.agent.splitter import ReplySplitter
+
+    split = ReplySplitter()
+    split.feed('{"actions":[{"type":"pay_due","who":"Ramesh","amount":200}]}###\nरमेश से अब 100 रुपये बाकी हैं।')
+    turn = Turn.__new__(Turn)
+    turn.data, turn.misread = SimpleNamespace(form="", shown=""), False
+    turn.done_before, turn.did = [], []
+    work, _ = turn._start(context("अब कितना बाकी है", page="home", screen="voice"), split, set())
+    assert not work and turn.misread
+
+
+@pytest.mark.parametrize("kind", ["pay_due", "change_last", "add_due", "add_money", "finish_task"])
+def test_no_writing_tool_is_run_by_a_question(kind):
+    from app.agent.turn import WRITES
+
+    assert kind in WRITES
+
+
+@pytest.mark.parametrize("said", ["When will you remind me", "What did you remind me about", "कब याद दिलाओगे", "કયારે"])
+def test_asking_when_the_reminder_comes_makes_none(said):
+    assert not any(action["type"] == "add_task" for action in instant.understand(said) or [])
+
+
+def test_money_paid_back_in_gujarati_is_left_to_the_model():
+    assert instant.understand("રમેશે 100 રૂપિયા પાછા આપ્યા") is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["How much does Ramesh still owe", "अब रमेश पर कितना बाकी है", "रमेशकडे किती बाकी आहे", "ரமேஷ் எவ்வளவு பாக்கி", "రమేష్ ఎంత బాకీ", "রমেশের কত বাকি", "રમેશ પાસે કેટલા બાકી",
+     "ರಮೇಶ್ ಎಷ್ಟು ಬಾಕಿ", "രമേഷ് എത്ര ബാക്കി", "ਰਮੇਸ਼ ਦਾ ਕਿੰਨਾ ਬਾਕੀ ਹੈ", "ରମେଶ କେତେ ବାକି"],
+)  # fmt: skip
+def test_money_left_is_read_from_the_book(said):
+    due = {
+        "kind": "dues",
+        "key": "d1",
+        "value": {"who": "Ramesh", "amount": 500, "way": "get", "paid": [{"amount": 200}]},
+    }
+    ctx = context(said, page="home", screen="voice")
+    ctx.farm["kept"] = [due]
+    assert Turn._dues_meant(ctx, [])
+    result = asyncio.run(tools.run(ctx, {"type": "show_list", "what": "dues"}))
+    assert result.fact == "Still to be paid now: Ramesh owes you ₹300"
+
+
+def test_money_left_follows_the_talk_and_leaves_other_things_alone():
+    ctx = context("How much is left now", page="home", screen="voice")
+    ctx.farm["kept"] = [{"kind": "dues", "key": "d1", "value": {"who": "Ramesh", "amount": 500, "way": "get"}}]
+    assert Turn._dues_meant(ctx, ["Ramesh gave you ₹200 back"])
+    assert not Turn._dues_meant(ctx, ["You sold 5 quintal"])
+    ctx.said = "How many tasks are left"
+    assert not Turn._dues_meant(ctx, ["Ramesh gave you ₹200 back"])
+
+
+def test_a_past_spray_is_in_the_diary():
+    assert instant.understand("Did I spray anything") == [{"type": "show_list", "what": "diary"}]
+
+
+@pytest.mark.parametrize(
+    "said", ["I sprayed neem oil on onion today", "मैंने आज नीम का छिड़काव किया", "We sprayed the wheat yesterday"]
+)
+def test_telling_about_a_spray_does_not_open_the_diary(said):
+    assert not any(action["type"] == "show_list" for action in instant.understand(said) or [])
+
+
+@pytest.mark.parametrize(
+    ("said", "what"),
+    [("How old am I", "age"), ("what is my age", "age"), ("Mitra, how old am I now", "age"), ("what is my name", "name"), ("which village am I from", None), ("where do I live", "village"),
+     ("how much land do I have", "land"), ("what is the date", "date"), ("what day is it today", "date"), ("what time is it", "time"),
+     ("मेरी उम्र क्या है", "age"), ("मैं कितने साल का हूँ", "age"), ("माझं वय किती आहे", "age"), ("என் வயது என்ன", "age"), ("నా వయసు ఎంత", "age"), ("আমার বয়স কত", "age"),
+     ("મારી ઉંમર કેટલી છે", "age"), ("ನನ್ನ ವಯಸ್ಸು ಎಷ್ಟು", "age"), ("എന്റെ വയസ്സ് എത്ര", "age"), ("ਮੇਰੀ ਉਮਰ ਕਿੰਨੀ ਹੈ", "age"), ("ମୋର ବୟସ କେତେ", "age"),
+     ("my age is 23", None), ("मेरी उम्र 25 साल है", None), ("My name is Suresh", None), ("मेरा नाम सुरेश है", None), ("How old will I be in 2030", None),
+     ("what time should I spray", None), ("what is the date of harvest", None)],
+)  # fmt: skip
+def test_plain_facts_about_the_farmer_need_no_model(said, what):
+    found = Turn._quick(context(said, page="home", screen="voice"), False)
+    told = [action["what"] for action in found.actions if action["type"] == "tell"] if found else []
+    assert told == ([what] if what else [])
+
+
+def test_the_age_told_is_the_one_saved():
+    ctx = context("How old am I")
+    ctx.user["age"] = 22
+    assert asyncio.run(tools.run(ctx, {"type": "tell", "what": "age"})).fact == "You are 22 years old"
+    ctx.user.pop("age")
+    assert "not told me your age" in asyncio.run(tools.run(ctx, {"type": "tell", "what": "age"})).fact

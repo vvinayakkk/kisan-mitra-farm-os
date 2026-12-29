@@ -21,6 +21,7 @@ from app.domain import crops
 from app.providers.errors import ProviderNotConfigured, ProviderUnavailable
 from app.services import doctor, farm, schemes, weather
 from app.services.container import Container
+from app.services.life.labels import sound
 from app.store import Doc
 from app.voice.languages import resolve
 from app.voice.sentences import SentenceBuffer
@@ -48,6 +49,22 @@ LIFE = {
 SAVES = (
     KEEPS | LIFE | {"add_money", "add_task", "add_harvest", "add_diary", "price_alert", "start_crop", "update_profile"}
 )
+# A question may look anything up but writes none of these.
+WRITES = SAVES | {
+    "post_listing",
+    "remember",
+    "add_due",
+    "pay_due",
+    "set_stock",
+    "change_alert",
+    "change_last",
+    "finish_task",
+    "report_loss",
+    "track_scheme",
+    "have_paper",
+    "share_truck",
+    "join_truck",
+}
 TOLD = {
     "whatsapp", "post_listing", "remove", "change_task", "make_offer", "answer_offer", "call", "show_paper", "download",
     "open_camera", "use_screen", "open_screen", "set_friend", "undo_last", "change_last", "never_mind", "speak_pace", "fill_form", "where_am_i", "go_back", "scroll", "compare_schemes",
@@ -192,6 +209,7 @@ class Turn:
         self.language = resolve(data.language).code
         self.began = time.perf_counter()
         self.marks: dict[str, int] = {}
+        self.misread = False
         self.spoken: list[str] = []
         self.voices: list[asyncio.Task[bytes | None]] = []
         self.sent = 0
@@ -295,6 +313,8 @@ class Turn:
             found = None if puzzled or aimed and self.data.sight != "do" else self._quick(ctx, bool(waiting))
             if not found and not puzzled and not self.data.frame and (scheme := self._scheme_meant(text, latest)):
                 found = instant.Match("work", [{"type": "find_scheme", "query": scheme}])
+            if not found and not puzzled and not self.data.frame and self._dues_meant(ctx, replies):
+                found = instant.Match("work", [{"type": "show_list", "what": "dues"}])
             if puzzled:
                 self.known |= numbers(replies[0])
                 async for event in self._told(scene.simpler(ctx, replies[0]), 0):
@@ -506,6 +526,8 @@ class Turn:
         if ctx.page in life.PAGE_WORK and (own := touch.named(ctx.said, ctx.controls)):
             return instant.Match("work", [own])
         found = instant.match(ctx.said, waiting)
+        if found and heard.only_asks(ctx.said) and any(action["type"] in WRITES for action in found.actions):
+            return None
         if found or ctx.screen in OVER:
             return found
         same = touch.named(ctx.said, ctx.controls)
@@ -693,7 +715,7 @@ class Turn:
             history = []
         model = self.c.settings.llm_model
         payload = {
-            "model": model, "messages": prompt.messages(ctx, facts, history), "temperature": 0.2,
+            "model": model, "messages": prompt.messages(ctx, facts, history), "temperature": 0.0,
             "max_completion_tokens": 1200, **prompt.model_options(model),
         }  # fmt: skip
         splitter, buffer = ReplySplitter(), SentenceBuffer()
@@ -710,6 +732,8 @@ class Turn:
                     started = True
                     work, speak_after = self._start(ctx, splitter, known)
                     self._mark("actions")
+                    if claimed := not work and self.misread:
+                        break
                     if speak_after:
                         break
                 if chunk and not speak_after:
@@ -803,6 +827,22 @@ class Turn:
         return not ctx.step and not asks and kinds <= {"show_steps"} and any(has(w, ctx.said) for w in WORK_WORDS)
 
     @staticmethod
+    def _dues_meant(ctx: tools.Context, replies: list[str]) -> bool:
+        """ "How much is left now": money still due with somebody named here or just before."""
+        said = ctx.said
+        if ctx.step or not prompt.OWED.search(said) or not heard.only_asks(said) or len(said.split()) > 9:
+            return False
+        if (
+            crops.mentioned(said)
+            or any(has(word, said) for word in ("remind", "reminder", "spray", "water", "sell"))
+            or instant.COUNT.search(said)
+        ):
+            return False
+        names = [sound(due["who"]) for due in farm.dues(ctx.farm.get("kept") or [])]
+        near = [sound(word) for word in " ".join([said, *replies[:1]]).split()]
+        return any(name and word.startswith(name) for name in names for word in near)
+
+    @staticmethod
     def _scheme_meant(said: str, recent: list[Doc]) -> str:
         """ "Which papers will I need": the scheme talked about last, so its real papers and steps are told."""
         if not SCHEME_ASK.search(said) or len(said.split()) > 10 or not heard.only_asks(said) or crops.mentioned(said):
@@ -819,7 +859,11 @@ class Turn:
         )
 
     async def _second_try(self, payload: Doc) -> ReplySplitter | None:
-        note = "Your last answer had no working action. Give the action that does what the farmer asked."
+        note = (
+            "The farmer only asks something. Everything before is already saved, so save nothing again. Use no saving action and answer from the context."
+            if self.misread
+            else "Your last answer had no working action. Give the action that does what the farmer asked."
+        )
         again = {
             **payload,
             "messages": [*payload["messages"][:-1], {"role": "system", "content": note}, payload["messages"][-1]],
@@ -840,7 +884,10 @@ class Turn:
             :MAX_ACTIONS
         ]
         if heard.only_asks(ctx.said) and not ctx.step and not self.data.form:
-            actions = [row for row in actions if row["type"] not in SAVES | {"post_listing", "remember"}]
+            asked = [row for row in actions if row["type"] not in WRITES]
+            # The words that came with a dropped save talk about that save, so they are not said either.
+            self.misread = bool(actions) and not asked
+            actions = asked
         if ctx.said.isascii() and not self.data.shown:
             # A medicine the farmer did not name is not looked up on their behalf.
             actions = [
@@ -1045,7 +1092,9 @@ class Turn:
             async for event in self._say(rest):
                 yield event
         if len(self.spoken) == begun:
-            async for event in self._say(plain or [spoken.say(self.language, "busy")]):
+            async for event in self._say(
+                plain or (facts if self.language.startswith("en") else [spoken.say(self.language, "busy")])
+            ):
                 yield event
 
     async def _worded(self, payload: Doc) -> AsyncIterator[str]:
