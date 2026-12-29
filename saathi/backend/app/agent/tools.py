@@ -300,6 +300,14 @@ async def sell_advice(ctx: Context, crop: Crop, quantity: MaybeNumber = None) ->
     found = ctx.c.market.outlook(crop, ctx.here, ctx.user.get("state") or "", ctx.rate)
     if not found:
         return Result(fact=f"No recent {crop} prices")
+    if not quantity:
+        # "All the onion I have" is what is noted as stored at home.
+        stock = (
+            row["value"].get("qty")
+            for row in ctx.farm.get("kept") or []
+            if (row["kind"], row["key"]) == ("mk_stock", crop)
+        )
+        quantity = next(stock, None)
     card = await ctx.save(
         "sell", {**found, "quantity": quantity or 10, "asked": bool(quantity), "source": _source(ctx, found["as_of"])}
     )
@@ -309,6 +317,11 @@ async def sell_advice(ctx: Context, crop: Crop, quantity: MaybeNumber = None) ->
         + (f", {best['km']} km, {rupees(best['net'])} left" if "net" in best else "")
         + f"; nearest {near['name']} {rupees(near['modal'])}. Past-price reading: {found['advice']}"
         + (f", month change {found['month_change']}%" if found["month_change"] is not None else "")
+        + (
+            f". {quantity:g} quintal would bring about {rupees(best.get('net', best['modal']) * quantity)} after transport"
+            if quantity
+            else ""
+        )
         + ". This is from past prices, not a promise."
     )
     return Result(card, fact=fact, lookup=True)
@@ -348,6 +361,8 @@ async def add_task(
     repeat: Literal["", "daily", "weekly", "monthly"] = "", crop: AnyCrop = None,
 ) -> Result:  # fmt: skip
     if ctx.said and title.strip(" .।").casefold() in UNNAMED:
+        if ctx.screen in ("voice", "chat") and (lexicon.has("reminder", ctx.said) or lexicon.has("remind", ctx.said)):
+            return Result(fact="What should I remind you about?")
         # Nothing was named, so the box opens instead of a task called "Work" being saved.
         return await open_screen(ctx, "calendar", part="add", day=day or today())
     day, time = upcoming(day or today(), time, now(), repeat)
@@ -429,7 +444,11 @@ async def show_money(ctx: Context, crop: AnyCrop = None, days: int = 365, catego
         fact=f"Spent on {category} alone: {rupees(totals['expense'])}"
         if category
         else f"Income {rupees(totals['income'])}, expense {rupees(totals['expense'])}, profit {rupees(totals['profit'])}"
-        + (f"; most spent on {top['name']}" if top else "; nothing recorded yet"),
+        + (
+            "; spent on " + ", ".join(f"{row['name']} {rupees(row['amount'])}" for row in totals["categories"][:6])
+            if top
+            else "; nothing recorded yet"
+        ),
         lookup=True,
     )
 
@@ -450,11 +469,16 @@ async def start_crop(ctx: Context, crop: Crop, sown: Day = None, acres: MaybeNum
 @tool("{crop?} stage of a growing crop and what to do now", lookup=True)
 async def show_crop(ctx: Context, crop: AnyCrop = None) -> Result:
     grown = [c for c in ctx.farm["crops"] if not crop or c["crop"] == crop]
-    if grown:
-        doc = grown[0]
+
+    def told(doc: Doc) -> str:
         stage = doc["stages"][doc["stage"]]
-        fact = f"{doc['crop']} day {doc['age']} of {doc['days']}, stage {stage['name']}. Work now: {', '.join(stage['work'])}. Harvest near {doc['harvest']}"
-        return Result(await ctx.save("crop", doc), fact=fact, lookup=True)
+        return f"{doc['crop']} day {doc['age']} of {doc['days']}, stage {stage['name']}. Work now: {', '.join(stage['work'])}. Harvest near {doc['harvest']}"
+
+    if len(grown) > 1 and not crop:
+        listed = await TOOLS["show_list"](ctx, "crops")
+        return Result(listed.card, fact=f"{len(grown)} crops growing: " + "; ".join(map(told, grown[:4])), lookup=True)
+    if grown:
+        return Result(await ctx.save("crop", grown[0]), fact=told(grown[0]), lookup=True)
     if not crop:
         raise LookupError("no crop is running; ask which crop and sowing date")
     info = crops.BY_ID[crop]
@@ -525,9 +549,11 @@ def sky_line(data: Doc) -> str:
     current = data["now"]
     ahead = "; ".join(
         f"{d['day']} {d['min']:.0f}-{d['max']:.0f}C {d['sky']} rain {d['rain']:.0f}mm ({d['chance']}%)"
-        for d in data["days"][:4]
+        for d in data["days"][:7]
     )
-    return f"Now {current['temp']:.0f}C {current['sky']}, wind {current['wind']:.0f} km/h, humidity {current['humidity']}%. {ahead}"
+    gone = (data.get("past") or [None])[-1]
+    before = f" {gone['day']} had {gone['rain']:.0f}mm rain." if gone else ""
+    return f"Now {current['temp']:.0f}C {current['sky']}, wind {current['wind']:.0f} km/h, humidity {current['humidity']}%.{before} {ahead}"
 
 
 @tool("{} best hours to spray", lookup=True)
@@ -537,7 +563,7 @@ async def spray_time(ctx: Context) -> Result:
     card = await ctx.save(
         "spray", {"windows": windows, "hours": data["hours"][:36], "source": data["source"], "as_of": data["as_of"]}
     )
-    listed = "; ".join(f"{w['from'][5:16].replace('T', ' ')} to {w['to'][11:16]}" for w in windows[:2])
+    listed = "; ".join(f"{w['from'][:16].replace('T', ' ')} to {w['to'][11:16]}" for w in windows[:3])
     return Result(
         card, fact=f"Good spray hours: {listed}" if windows else "No safe spray hours in the next two days", lookup=True
     )
@@ -545,6 +571,10 @@ async def spray_time(ctx: Context) -> Result:
 
 @tool("{crop?} does the field need water today", lookup=True)
 async def water_need(ctx: Context, crop: AnyCrop = None) -> Result:
+    if crop and all(c["crop"] != crop for c in ctx.farm["crops"]):
+        info = crops.BY_ID[crop]
+        fact = f"{crop} is not growing here; it needs about {info['water_mm']} mm of water over its {info['days']} days"
+        return Result(await ctx.save("guide", {"crop": crop, "info": info}), fact=fact, lookup=True)
     data = await _sky(ctx)
     grown = next((c for c in ctx.farm["crops"] if not crop or c["crop"] == crop), None)
     acres = float((grown or {}).get("acres") or ctx.user.get("land_acres") or 1)
@@ -622,6 +652,11 @@ async def find_scheme(ctx: Context, query: str = "") -> Result:
     rows = schemes.listing(ctx.user, query=query)[:4]
     rows = rows or schemes.listing(ctx.user)[:4]
     card = await ctx.save("schemes", {"query": query, "rows": rows})
+    one = next((r for r in schemes.SCHEMES if r["id"] == query), None)
+    if one:
+        details = {key: "; ".join(one[key]) for key in ("eligibility", "documents", "steps") if one.get(key)}
+        fact = f"{one['name']}: {one['benefit']} " + " ".join(f"{key}: {text}." for key, text in details.items())
+        return Result(card, fact=fact + (f" Help line {one['helpline']}" if one.get("helpline") else ""), lookup=True)
     fact = "; ".join(
         f"{r['name']}: {r['benefit']}" + (f" (help {r['helpline']})" if r.get("helpline") else "") for r in rows[:2]
     )
@@ -876,9 +911,11 @@ async def update_profile(
     changes = {key: value for key, value in changes.items() if value not in (None, "", [])}
     if not changes:
         raise LookupError("no detail was named")
+    before = {**ctx.user}
     await users.update(ctx.c.store, ctx.user, changes)
+    back = [{"collection": "users", "id": ctx.user["id"], "before": before}]
     return Result(
-        await ctx.save("profile", _about(ctx.user, list(changes))),
+        await ctx.save("profile", _about(ctx.user, list(changes)), undo=back),
         ui={"type": "profile", "profile": users.public(ctx.user)},
         fact=f"Saved in the profile: {changes}",
     )

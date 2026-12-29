@@ -14,12 +14,13 @@ KINDS = ("expense", "income", "work", "harvest", "note")
 
 async def snapshot(store: DocumentStore, user: Doc) -> Doc:
     uid = user["id"]
-    fields, growing, tasks, entries, alerts = await asyncio.gather(
+    fields, growing, tasks, entries, alerts, kept = await asyncio.gather(
         store.find("fields", user_id=uid, limit=20),
         store.find("crops", user_id=uid, status="growing", limit=20),
         store.find("tasks", user_id=uid, status="open", limit=200),
         store.find("entries", user_id=uid, limit=300),
         store.find("alerts", user_id=uid, status="active", limit=30),
+        store.find("kept", user_id=uid, limit=500),
     )
     return {
         "fields": fields,
@@ -27,6 +28,7 @@ async def snapshot(store: DocumentStore, user: Doc) -> Doc:
         "tasks": sorted(tasks, key=lambda task: (task["day"], task.get("time") or "99")),
         "entries": sorted(entries, key=lambda entry: (entry["day"], entry.get("created_at", "")), reverse=True),
         "alerts": alerts,
+        "kept": kept,
     }
 
 

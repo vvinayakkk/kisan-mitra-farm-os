@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field
 
-from app.agent import heard
+from app.agent import heard, instant
 from app.agent.tools import (
     Clock,
     Context,
@@ -31,7 +31,13 @@ ACRES = {
     "square metre": 0.000247105,
 }  # fmt: skip
 PLACED = {"bigha_up": "bigha in Uttar Pradesh", "bigha_wb": "bigha in West Bengal"}
-LISTED = {"diary": "past diary entries of finished work", "money": "past income and expense entries"}
+WEEK = re.compile(r"\bweek\b|हफ्त|हफ़्त|सप्ताह|आठवड|সপ্তাহ|(?<![\u0900-\u0d7f])(?:வார|వార|ವಾರ)|ആഴ്ച|અઠવાડ|ਹਫ਼ਤ|ਹਫਤ|ସପ୍ତାହ", re.I)
+NEXT = re.compile(r"\bnext\b|अगले|पुढच|আগামী|அடுத்த|వచ్చే|ಮುಂದಿನ|അടുത്ത|આવતા|ਅਗਲ|ଆସନ୍ତା", re.I)
+LISTED = {
+    "tasks": "open reminders and works, still to be done",
+    "diary": "past diary entries of finished work",
+    "money": "past income and expense entries",
+}
 HOME = {
     "task": "tasks", "entry": "entries", "alert": "alerts", "crop": "crops", "listing": "listings", "land": "fields",
 }  # fmt: skip
@@ -89,12 +95,12 @@ def _told(row: Doc) -> str:
 
 
 @tool(
-    '{what: "tasks"|"diary"|"money"|"alerts"|"crops"|"listings"|"checks"|"disease_nearby", day?, query?: only a word they name} list what is saved; checks = old photo checks',
+    '{what: "tasks"|"diary"|"money"|"alerts"|"crops"|"listings"|"checks"|"disease_nearby", day?, to?: last day of a span, query?: only a word they name} list what is saved; checks = old photo checks',
     lookup=True,
 )
 async def show_list(
     ctx: Context, what: Literal["tasks", "diary", "money", "alerts", "crops", "listings", "checks", "disease_nearby"],
-    day: Day | None = None, query: str = "",
+    day: Day | None = None, to: Day | None = None, query: str = "",
 ) -> Result:  # fmt: skip
     store, uid, kept = ctx.c.store, ctx.user["id"], ctx.farm
     if what == "listings":
@@ -107,7 +113,14 @@ async def show_list(
         rows = [row for row in kept["entries"] if bool(row.get("amount")) == (what == "money")]
     else:
         rows = kept[what]
-    if day:
+    if ctx.said and WEEK.search(ctx.said):
+        first = today() + timedelta(days=7 - today().weekday()) if NEXT.search(ctx.said) else today()
+        day, to = first, first + timedelta(days=6)
+    elif ctx.said and day and not to and not instant.named_day(ctx.said) and what != "tasks":
+        day = None
+    if day and to and to > day:
+        rows = [row for row in rows if day.isoformat() <= str(row.get("day") or "") <= to.isoformat()]
+    elif day:
         late = what == "tasks" and day == today()
         rows = [row for row in rows if row.get("day") == day.isoformat() or late and row["day"] < day.isoformat()]
     rows = pick(rows, query) if query else rows
@@ -115,7 +128,13 @@ async def show_list(
         "list",
         {"what": what, "day": day.isoformat() if day else "", "total": len(rows), "rows": [*map(_row, rows[:8])]},
     )
-    return Result(card, fact=f"{len(rows)} {LISTED.get(what, what)}: " + "; ".join(map(_told, rows[:5])), lookup=True)
+    return Result(
+        card,
+        fact=f"{len(rows)} {LISTED.get(what, what)} in all"
+        + (", the first: " if len(rows) > 5 else ": ")
+        + ("; ".join(map(_told, rows[:5])) or "none"),
+        lookup=True,
+    )
 
 
 @tool('{title, day?: YYYY-MM-DD, time?: "HH:MM"} move an open reminder or task')

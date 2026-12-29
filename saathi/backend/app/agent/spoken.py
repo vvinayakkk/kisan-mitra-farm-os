@@ -275,7 +275,7 @@ UI = {
 PROBLEMS = {
     "ask for a photo": "photo",
     "farm place is not known": "no_place", "weather service": "offline_sky", "no crop is running": "no_crop",
-    "nothing to undo": "no_undo", "no crop fits sowing": "no_grow",
+    "nothing to undo": "no_undo", "no crop fits sowing": "no_grow", "what should i remind": "remind_what",
 }  # fmt: skip
 
 

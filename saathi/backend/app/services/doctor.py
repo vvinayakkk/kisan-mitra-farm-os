@@ -166,6 +166,16 @@ LOCAL = {
 
 
 COMMON = {
+    "should",
+    "what",
+    "have",
+    "with",
+    "when",
+    "which",
+    "does",
+    "there",
+    "this",
+    "that",
     "leaf",
     "leaves",
     "plant",
@@ -173,9 +183,7 @@ COMMON = {
     "crop",
     "fruit",
     "fruits",
-    "with",
     "from",
-    "have",
     "they",
     "field",
     "disease",
@@ -185,6 +193,19 @@ COMMON = {
 def search(text: str, crop: str | None = None) -> list[Doc]:
     text += " " + " ".join(word for name, word in LOCAL.items() if re.search(name, text, re.I))
     words = {word for word in geo.plain(text).split() if len(word) > 3}
+    words -= {
+        "should",
+        "what",
+        "have",
+        "with",
+        "when",
+        "which",
+        "does",
+        "there",
+        "this",
+        "that",
+        *geo.plain(crop or "").split(),
+    }
     rows = []
     for disease in DISEASES:
         blob = geo.plain(" ".join([disease["name"], *disease["symptoms"]]))

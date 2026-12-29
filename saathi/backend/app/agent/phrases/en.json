@@ -198,5 +198,6 @@
   "tr_to": "{count} shared trucks are going to {market}.",
   "tr_cost": "In the shared truck to {market} it would cost you about {part} rupees, alone {alone}.",
   "tr_first": "You are in the truck to {market}. It costs {part} rupees now, and your part gets smaller when more farmers join.",
-  "page_call": "the camera call"
+  "page_call": "the camera call",
+  "remind_what": "What should I remind you about?"
 }

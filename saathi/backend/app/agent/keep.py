@@ -105,7 +105,11 @@ async def pay_due(ctx: Context, who: str, amount: MaybeNumber = None) -> Result:
     due |= {"done": True} if paid >= left else {}
     shown = {"who": due["who"], "amount": round(left - paid), "way": due["way"], "paid": round(paid)}
     card = await _keep(ctx, "dues", found["key"], due, shown)
-    return Result(card, fact=f"{rupees(paid)} paid in the due with {due['who']}, {rupees(left - paid)} is left")
+    if due["way"] == "get":
+        told = f"{due['who']} gave you {rupees(paid)} back and still owes {rupees(left - paid)}"
+    else:
+        told = f"You gave {due['who']} {rupees(paid)} back and still owe {rupees(left - paid)}"
+    return Result(card, fact=told)
 
 
 @tool("{crop, quantity: quintals} how much of a crop is stored at home now")

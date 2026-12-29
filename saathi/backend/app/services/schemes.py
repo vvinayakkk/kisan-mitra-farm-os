@@ -105,6 +105,14 @@ def named(said: str) -> str:
     return key if best >= 6 and best > second else ""
 
 
+def called(said: str) -> str:
+    """The id of a scheme said by its own short name, such as KCC or PM Kisan, as whole words."""
+    plain = " ".join(re.findall(r"[a-z0-9]+", said.casefold()))
+    names = {scheme["id"]: re.sub(r"[-_]", " ", scheme["id"]) for scheme in SCHEMES}
+    found = [key for key, name in names.items() if re.search(rf"\b{name.replace(' ', ' ?')}\b", plain)]
+    return max(found, key=len, default="")
+
+
 def score(scheme: Doc, query: str) -> int:
     words = {word for word in re.split(r"[^\w\u0900-\u0D7F]+", query.casefold()) if len(word) > 2}
     title = re.sub(r"[^a-z0-9]", "", f"{scheme['id']}{scheme['name']}".casefold())
