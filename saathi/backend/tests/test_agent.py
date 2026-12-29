@@ -159,7 +159,7 @@ def test_reminders_stay_ahead_and_dates_keep_their_weekday() -> None:
     assert tools.upcoming(day, "07:00", at) == (tomorrow, "07:00")
     assert tools.upcoming(day, "18:00", at) == (day, "18:00")
     assert tools.upcoming(tomorrow, None, at) == (tomorrow, "07:00")
-    assert prompt.dated("weed 2026-12-26 07:00", day) == "weed tomorrow, Saturday 26 December 07:00"
+    assert prompt.dated("weed 2026-12-26 07:00", day) == "weed tomorrow, Saturday 26 December 7 in the morning"
 
 
 def test_spare_model_gets_one_system_message_and_one_question() -> None:

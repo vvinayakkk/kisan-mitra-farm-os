@@ -63,12 +63,201 @@ THINK = re.compile(
 )
 MEANING = re.compile(
     r"^\W*(?:please )?(?:what(?:'s| is| are)|define) (?!.*\b(?:the|my|our|price|rate|today|tomorrow|now|this|that)\b)|\bmeaning of\b|"
-    r"\bwhat (?:does|do) .+ mean|\b(?:kya|kise) (?:hota|hoti|hote|kehte|kahte)|\bmatlab kya|\bmhanje kay|\bwhy\b|"
+    r"\bwhat (?:does|do) .+ mean|\bwhat .+ means\b|\b(?:kya|kise) (?:hota|hoti|hote|kehte|kahte)|\bmatlab kya|\bmhanje kay|\bwhy\b|"
     r"क्या (?:होता|होती|होते)|मतलब|किसे कहते|क्यों|म्हणजे काय|म्हणजे नक्की|का असत|কাকে বলে|মানে কি|মানে কী|বলতে কি|বলতে কী|কেন|"
     r"என்றால் என்ன|ஏன்|అంటే ఏ|ఎందుకు|ಎಂದರೇನು|ಎಂದರೆ ಏ|ಅಂದ್ರೆ ಏ|ಅಂದರೆ ಏ|ಯಾಕೆ|ಏಕೆ|എന്നാൽ എന്ത|എന്തുകൊണ്ട്|એટલે શું|ਕੀ ਹੁੰਦ|ਕਿਉਂ|କାହାକୁ କୁହ|ମାନେ କ|କାହିଁକି",
     re.I,
 )
-HELPER = r"(?:\s+(?:देना|दीजिए|दो|दे|dena|do|de|dijiye|द्या|দিও|দেবেন|દેજો|ਦੇਣਾ|ଦିଅ))?"
+# "How much profit can it give": the thing meant is in the talk before, which only the model has.
+REFERS = re.compile(
+    r"\b(?:it|its|them|those|these|they|that one|which one|which of|the other|he|she|him|her)\b|(?:^|\s)(?:उस|उन|इन|इसमें|इससे|इसका|त्या|त्यात|यातल|ওটা|সেটা|এর |அதில்|அது|அதன்|అందులో|దాని|అది|ಅದರ|ಅದು|അതി|അത|તેમા|તેનો|એનો|ਉਸ|ਇਸ ਵਿ|ତାହା|ସେଥି)",
+    re.I,
+)
+LOOKS = {
+    "show_money",
+    "water_need",
+    "show_price",
+    "spray_time",
+    "show_crop",
+    "fertiliser_dose",
+    "sell_advice",
+    "what_to_grow",
+}
+PAID_BACK = re.compile(
+    r"\b(?:paid|gave|given|returned|pays)\b.*\bback\b|\breturned\b|\bpaid (?:me|him|her|them)\b|लौटा|लौटाए|वापस (?:किए|कर|दि|दे)|परत (?:के|दि|दे|मिळ)|ফেরত|திருப்பி|తిరిగి ఇచ్చ|ಹಿಂತಿರುಗಿ|ವಾಪಸ್|തിരികെ|"
+    r"તે? ?પાછા|પરત|ਵਾਪਸ|ਮੋੜ|ଫେରାଇ|ଫେରସ୍ତ",
+    re.I,
+)
+AHEAD = re.compile(
+    r"\bwill\b|going to|\bnext (?:week|month|year)\b|go(?:es)? up|go(?:es)? down|बढ़ेग|बढ़ेंगे|गिरेग|घटेग|होगा|अगले|वाढेल|उतरेल|होईल|बाढ़বে|বাড়বে|কমবে|ஏறுமா|குறையுமா|பெருகும்|పెరుగుతు|తగ్గుతు|ಹೆಚ್ಚುತ್ತ|ಏರುತ್ತ|ಕಡಿಮೆಯಾಗುತ್ತ|കൂടുമോ|കുറയുമോ|વધશે|ઘટશે|ਵਧੇਗ|ਘਟੇਗ|ବଢ଼ିବ|କମିବ",
+    re.I,
+)
+BEST = re.compile(
+    r"\b(?:best|highest|most|better)\b|सबसे (?:अच्छ|ज्यादा|ज़्यादा)|सगळ्यात|सर्वात|সবচেয়ে|அதிக|சிறந்த|ఎక్కువ|మంచి ధర|ಹೆಚ್ಚು|ഏറ്റവും|સૌથી|ਸਭ ਤੋਂ|ସବୁଠାରୁ",
+    re.I,
+)
+PAST = re.compile(
+    r"\b(?:did|have|has|was|were|had) (?:i|we)\b|\blast time\b|\bi (?:did|sprayed|gave)\b|(?:किया|डाला|दिया|छिड़का) था|कब (?:किया|डाला|दिया)|(?:केली|केलं|मारली|टाकल)|করেছিলাম|দিয়েছিলাম|செய்தேன்|அடித்தேன்|చేశాను|కొట్టాను|ಮಾಡಿದ್ದೆ|ಹೊಡೆದ|ചെയ്ത|અગાઉ|કર્યું હતું|ਕੀਤਾ ਸੀ|କରିଥିଲି",
+    re.I,
+)
+RECALL = re.compile(
+    r"\bremind me (?:what|which|when|of my|about my (?:work|tasks?|reminders?)\b)|"
+    # "Do I have anything to do tomorrow", said without the word work or reminder.
+    r"^(?:do|did|will|is|are|have|any).*\b(?:anything|something|nothing)\b(?! wrong| else to grow)(?: to do| planned| due| pending| left)?(?: (?:today|tomorrow|this week|on \w+day))?$|"
+    r"कुछ (?:काम |भी )?करना (?:है|होगा|पड़ेगा)|काही (?:काम )?(?:करायच|करायचं|करायचे)|(?:किছু|কিছু) করতে হবে|ஏதாவது (?:வேலை|செய்ய)|ఏదైనా పని|ఏమైనా (?:పని|చేయాల)|"
+    r"ಏನಾದರೂ (?:ಮಾಡಬೇಕ|ಕೆಲಸ)|എന്തെങ്കിലും (?:ചെയ്യണ|ജോലി)|(?:કંઈ|કાંઈ|કઈ) (?:કામ )?કરવાનું|ਕੁਝ (?:ਕੰਮ )?ਕਰਨਾ|କିଛି (?:କାମ )?କରିବାକୁ",
+    re.I,
+)
+# "Reminder" alone is the thing already saved; one is made only when the sentence says so.
+MAKING = re.compile(
+    r"\b(?:set|add|make|create|put|new|schedule|start|keep|lagao|laga|bana|daal|rakh\w*)\b|\breminder (?:to|for (?!today|tomorrow|this|next|my))\b|"
+    r"\bremind (?:me|us) (?!what|which|when|of my|about my)|\d\s*(?:am|pm|बजे|वाजता)|"
+    r"लगा|बना|डाल|जोड़|सेट|रख|दिला|लाव|ठेव|जोड|টা দাও|সেট|যোগ|লাগা|বসা|করিয়ে|வை|சேர்|அமை|போடு|పెట్ట|సెట్|జోడ|చేర్చ|ಇಡು|ಹಾಕ|ಸೆಟ್|ಸೇರಿಸ|വെക്ക|വയ്ക്ക|സെറ്റ്|ചേർ|"
+    r"મૂક|સેટ|ઉમેર|લગાવ|ਲਗਾ|ਲਾ ਦ|ਸੈੱਟ|ਜੋੜ|ਪਾ ਦ|ଲଗା|ସେଟ|ଯୋଡ|ରଖ",
+    re.I,
+)
+QUESTION_WORDS = set(
+    [
+        "what",
+        "which",
+        "who",
+        "whom",
+        "whose",
+        "why",
+        "how",
+        "when",
+        "where",
+        "huh",
+        "tell",
+        "show",
+        "read",
+        "say",
+        "give",
+        "me",
+        "about",
+        "my",
+        "mine",
+        "the",
+        "a",
+        "an",
+        "is",
+        "are",
+        "do",
+        "does",
+        "did",
+        "i",
+        "you",
+        "have",
+        "any",
+        "there",
+        "of",
+        "on",
+        "it",
+        "this",
+        "that",
+        "list",
+        "all",
+        "see",
+        "check",
+        "please",
+        "क्या",
+        "कौन",
+        "कौनसा",
+        "क्यों",
+        "कब",
+        "कहाँ",
+        "कहां",
+        "कैसे",
+        "कितना",
+        "बताओ",
+        "बताइए",
+        "दिखाओ",
+        "मेरे",
+        "मेरा",
+        "मेरी",
+        "के",
+        "बारे",
+        "में",
+        "है",
+        "हैं",
+        "काय",
+        "कोण",
+        "का",
+        "कधी",
+        "कुठे",
+        "कसे",
+        "किती",
+        "सांग",
+        "सांगा",
+        "दाखव",
+        "माझे",
+        "माझा",
+        "माझी",
+        "আমার",
+        "কী",
+        "কি",
+        "কে",
+        "কেন",
+        "কখন",
+        "বলো",
+        "দেখাও",
+        "என்ன",
+        "யார்",
+        "ஏன்",
+        "எப்போது",
+        "சொல்லு",
+        "என்",
+        "ఏమిటి",
+        "ఏంటి",
+        "ఎవరు",
+        "ఎందుకు",
+        "ఎప్పుడు",
+        "చెప్పు",
+        "నా",
+        "ಏನು",
+        "ಯಾರು",
+        "ಯಾಕೆ",
+        "ಯಾವಾಗ",
+        "ಹೇಳು",
+        "ನನ್ನ",
+        "എന്ത്",
+        "എന്താ",
+        "ആര്",
+        "എന്തുകൊണ്ട്",
+        "എപ്പോൾ",
+        "പറയൂ",
+        "എന്റെ",
+        "શું",
+        "કોણ",
+        "કેમ",
+        "ક્યારે",
+        "કહો",
+        "મારા",
+        "મારી",
+        "ਕੀ",
+        "ਕੌਣ",
+        "ਕਿਉਂ",
+        "ਕਦੋਂ",
+        "ਦੱਸੋ",
+        "ਮੇਰੇ",
+        "ਮੇਰੀ",
+        "କଣ",
+        "କିଏ",
+        "କାହିଁକି",
+        "କେବେ",
+        "କୁହ",
+        "ମୋର",
+    ]
+)
+
+
+def heard_question(title: str) -> bool:
+    """True for a title such as "Tell me about" or "What": words of a question, with no work in them."""
+    said = re.findall(rf"[{LETTER}]+", title.casefold())
+    return all(word in QUESTION_WORDS for word in said)
+
+
+HELPER = r"(?:\s+(?:देना|दीजिए|दो|दे|dena|do|de|dijiye|द्या|करा?|करून (?:दे|द्या)|দিও|দেবেন|દેજો|ਦੇਣਾ|ଦିଅ))?"
 TIME = re.compile(r"(?<!\d)(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)", re.I)
 
 
@@ -157,6 +346,10 @@ def _nth(words: str) -> int:
 def named_day(text: str) -> date | None:
     """The one day a sentence names, today and weekdays included."""
     return _day(clean(text), past=False)
+
+
+def dated_in(text: str) -> bool:
+    return _day(text, past=True) is not None
 
 
 def _day(text: str, past: bool) -> date | None:
@@ -316,6 +509,16 @@ def about_app(text: str) -> Doc | None:
 
 def understand(text: str) -> list[Doc] | None:
     """Actions for one plain clause, or None when it needs real thought."""
+    found = _understand(text)
+    if not found or not {action["type"] for action in found} <= LOOKS:
+        return found
+    if PAST.search(text) and found[0]["type"] in ("spray_time", "water_need", "show_weather", "fertiliser_dose"):
+        return None
+    dummy = has("weather", text) or has("rain", text)
+    return None if REFERS.search(text) and not crops.mentioned(text) and not dummy else found
+
+
+def _understand(text: str) -> list[Doc] | None:
     size = len(text.split())
     if not size or size > LONGEST or has("listing", text) and not has("page", text):
         return None
@@ -324,6 +527,21 @@ def understand(text: str) -> list[Doc] | None:
         return [asked]
     if has("whereami", text) and size <= 12:
         return [{"type": "where_am_i"}]
+    if (has("reminder", text) or RECALL.search(text)) and not (
+        MAKING.search(text)
+        or any(has(word, text) for word in ("unlock", "remove", "move", "share", "sample", "not"))
+        or re.search(r"what is an? |what happens|\bhow\b", text, re.I)
+    ):
+        when = _day(text, past=False)
+        look = {"type": "show_list", "what": "tasks", **({"day": when.isoformat()} if when else {})}
+        return [look] if size <= 10 else None
+    scheme = schemes.called(text) or ("pm-kisan" if pick(3, text) == ["income support"] and not numbers(text) else "")
+    if (
+        scheme
+        and size <= 12
+        and not any(has(word, text) for word in ("form", "mark", "open", "remove", "not", "move", "whatsapp", "remind"))
+    ):
+        return [{"type": "find_scheme", "query": scheme}]
     if MEANING.search(text):
         return None
     if THINK.search(text) and not has("price", text) and not has("weather", text):
@@ -350,12 +568,32 @@ def understand(text: str) -> list[Doc] | None:
         return None
     if has("remind", text) and amounts and has("spent", text):
         return None
-    if has("remind", text) and has("if", text):
+    if has("remind", text) and (has("if", text) or has("not", text) and not re.search(r"forget|भूल|विसर", text, re.I)):
         return None
+    if PAID_BACK.search(text) and amounts:
+        return None
+    if has("reminder", text) and not has("remind", text) and size <= 6:
+        noun = tables()[0]["reminder"].pattern
+        left = MAKING.sub(" ", re.sub(rf"(?:{noun})[{LETTER}]*", " ", _title(undated(text)), flags=re.I))
+        if len(re.sub(r"\W", "", left)) < 5:
+            when = _day(text, past=False)
+            return [{"type": "add_task", "title": "reminder", **({"day": when.isoformat()} if when else {})}]
     if has("remind", text):
         clock, rest = _clock(text)
         title = _title(undated(rest))
-        if len(title) < 3 or re.search(r"\d+\s*(?:days?|din|दिन|weeks?|hours?|minutes?|घंटे|मिनट)", text, re.I):
+        title = re.sub(
+            r"^(?:(?:set|add|make|create|put|give|new|a|an|one|to|for|that)\b\s*)*(?:about\b\s*)?",
+            "",
+            title,
+            flags=re.I,
+        ).strip()
+        title = title[:1].upper() + title[1:]
+        later = re.search(r"\d+\s*(?:days?|din|दिन|weeks?|hours?|minutes?|घंटे|मिनट)", text, re.I)
+        blank = len(title) < 3 or heard_question(title)
+        if blank and size <= 9 and not later:
+            when = _day(text, past=False)
+            return [{"type": "add_task", "title": "reminder", **({"day": when.isoformat()} if when else {})}]
+        if blank or later:
             return None
         when = _day(text, past=False) or today()
         repeat = {"repeat": "daily"} if has("daily", text) else {}
@@ -432,7 +670,9 @@ def understand(text: str) -> list[Doc] | None:
         return [{"type": "find_scheme", "query": needs[0] if needs else ""}] if len(needs) <= 1 and size <= 12 else None
     if amounts and not has("price", text) and (not has("sell", text) or has("ask", text)):
         return None
-    if has("helpline", text):
+    if has("helpline", text) and not re.search(
+        r"\bmy (?:phone|mobile|number|contact)|मेरा (?:नंबर|फोन|मोबाइल)|माझा (?:नंबर|फोन|मोबाईल)", text, re.I
+    ):
         return [{"type": "helpline", "topic": text[:80]}] if size <= 8 else None
     if has("price", text) and (has("weather", text) or has("rain", text)):
         return None
@@ -444,6 +684,8 @@ def understand(text: str) -> list[Doc] | None:
             goods = {"item": crops.BY_ID[one["crop"]]["name"].split(" (")[0], "quantity": quantity, "unit": unit}
             return [{"type": "post_listing", "kind": "sell", **goods, "price": price[0], "per": unit}]
         return None
+    if len(grown) == 1 and has("price", text) and (AHEAD.search(text) or BEST.search(text) and MANDI.search(text)):
+        return [{"type": "sell_advice", **one}]
     if has("price", text) and not has("if", text):
         if not grown or len(grown) > 4 or has("sell", text) and has("where", text):
             return [{"type": "sell_advice", **one}] if one else None

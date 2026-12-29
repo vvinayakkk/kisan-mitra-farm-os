@@ -96,6 +96,51 @@ TRUCK = re.compile(
 )
 
 
+PUZZLED = re.compile(
+    r"^\W*(?:(?:sorry|oh|ok(?:ay)?|wait|mitra)\W+)?(?:what|what what|huh|hm+ what|pardon|sorry|excuse me|come again|say what|what was that|what did you say|what do you mean|"
+    r"i (?:did ?n.?t|do ?n.?t|could ?n.?t) (?:get|understand|hear|follow)(?: (?:it|that|you|this))?|not clear|kya|kay|"
+    r"क्या|क्या बोला|क्या बोले|क्या कहा|समझ नहीं आया|समझा नहीं|नहीं समझा|मतलब|काय|काय म्हणालास|काय म्हणालात|समजलं नाही|समजले नाही|कळलं नाही|কী|কি|কী বললে|বুঝিনি|বুঝলাম না|"
+    r"என்ன|என்ன சொன்ன|புரியல|புரியவில்லை|ఏమిటి|ఏంటి|ఏమన్నావు|అర్థం కాలేదు|ಏನು|ಏನಂದೆ|ಅರ್ಥ ಆಗಲಿಲ್ಲ|ಅರ್ಥವಾಗಲಿಲ್ಲ|എന്ത്|എന്താ|മനസ്സിലായില്ല|શું|શું કહ્યું|સમજાયું નહીં|ਕੀ|ਕੀ ਕਿਹਾ|ਸਮਝ ਨਹੀਂ ਆਈ|କଣ|କ'ଣ|ବୁଝିଲି ନାହିଁ)\W*$",
+    re.I,
+)
+QUESTION = re.compile(
+    r"^\W*(?:(?:and|so|ok(?:ay)?|mitra|hey|please)\W+)*(?:what|which|who|whom|whose|why|how|where|when (?:is|are|do|does|did|will|should|can|was|am)|do i|did i|have i|am i|is|are|was|does|will|"
+    r"tell me (?:about|my|what|which|who|how|when|if)|show|read|any)\b|क्या |कौन|क्यों|कब |कितन|कहाँ|कहां|काय |कोण|किती|कधी|কি |কী |কোন|কত|কখন|என்ன|எப்ப|எத்தனை|எவ்வளவு|யார்|"
+    r"ఏమి|ఏం |ఎప్పు|ఎంత|ఎవరు|ಏನು|ಯಾವ|ಎಷ್ಟು|ಯಾರು|എന്ത|ഏത|എത്ര|ആര|શું|કયું|કેટલ|ક્યારે|કોણ|ਕੀ |ਕਿਹ|ਕਿੰਨ|ਕਦੋਂ|ਕੌਣ|କଣ|କେଉଁ|କେତେ|କେବେ",
+    re.I,
+)
+MIGHT = re.compile(
+    r"\b(?:if|suppose|after)\b.*\b(?:how|what|which|will i|would i|can i|should i)\b|\b(?:how|what|which|will i|would i|can i|should i)\b.*\bif\b|"
+    r"(?:अगर|यदि).*(?:कितन|क्या|कौन)|\bतो (?:कितन|क्या)|(?:तर|जर).*(?:किती|काय)|যদি.*(?:কত|কি)|(?:ால்|ல்) எவ்வளவு|(?:ితే|తే) ఎంత|ರೆ ಎಷ್ಟು|ാൽ എത്ര|તો કેટલ|ਤਾਂ ਕਿੰਨ|ତେବେ କେତେ",
+    re.I,
+)
+TELLS = ("remind", "spent", "sold", "got", "diary", "alert", "harvested", "sowed", "mark", "move")
+
+
+def puzzled(said: str) -> bool:
+    """ "What?" on its own: the farmer did not catch the last answer."""
+    return bool(PUZZLED.match(said.replace("’", "'")))
+
+
+def only_asks(said: str) -> bool:
+    """A question that tells nothing new, so nothing may be saved from it."""
+    if puzzled(said) or instant.heard_question(said):
+        return True
+    if MIGHT.search(said) and not has("remind", said) and not has("alert", said):
+        # "If I sell my onion today, how much will I get" sells nothing.
+        return True
+    return bool(QUESTION.search(said)) and not instant.several(said) and not any(has(word, said) for word in TELLS)
+
+
+CLAIM = re.compile(
+    r"\b(?:i(?:'ve| have)?|has been|have been|is|are) (?:now |just )?(?:saved|added|set|noted|recorded|updated|changed|removed|deleted|scheduled|written|created)\b|"
+    r"(?:सेव|दर्ज|नोट|सेट|अपडेट|जोड़|लिख|हटा|बदल) ?(?:कर)? ?(?:दिया|दी|लिया|ली|दिए)|(?:नोंदव|जोड|सेव्ह|काढ|बदल|लाव)\S* ?(?:केल|आहे|ला|ली|ले)|"
+    r"(?:সেভ|যোগ|নোট|লিখে|মুছে) (?:করেছি|করা হয়েছে|রেখেছি|দিয়েছি)|சேர்த்துவிட்டேன்|சேமித்த|பதிவு செய்த|చేర్చాను|జోడించాను|సేవ్ చేశా|నమోదు చేశా|ಸೇರಿಸಿದ|ಉಳಿಸಿದ|ದಾಖಲಿಸಿದ|ചേർത്തു|സേവ് ചെയ്|"
+    r"ઉમેર્યું|સેવ કર્ય|નોંધ્ય|ਜੋੜ ਦਿੱਤ|ਸੇਵ ਕਰ ਦਿੱਤ|ਲਿਖ ਦਿੱਤ|ଯୋଡ଼ି ଦେ|ସେଭ କ",
+    re.I,
+)
+
+
 def _word(name: str) -> str:
     return tables()[0][name].pattern
 

@@ -140,6 +140,20 @@ def explain(ctx: Context, shown: list[str], facts: str, talk: list[Doc]) -> list
     ]
 
 
+def simpler(ctx: Context, last: str) -> list[Doc]:
+    """The farmer did not catch the last answer, so it is said again in easier words."""
+    return [
+        {
+            "role": "system",
+            "content": f"You are Mitra, a farm assistant. Speak only {resolve(ctx.language).style}. The farmer did not understand your last answer. "
+            "Say only its main point again in one short sentence of everyday words, worded differently, with the same names and numbers. If it was a list, "
+            "give just the first thing. Never repeat it word for word, add nothing new, and never say anything was done. "
+            f"No lists, markdown or emoji.\n\nYour last answer: {last[:600]}",
+        },
+        {"role": "user", "content": ctx.said},
+    ]
+
+
 def lead(said: str, language: str, before: list[str]) -> list[Doc]:
     """Asks for the few words a person says while starting on a request."""
     return [

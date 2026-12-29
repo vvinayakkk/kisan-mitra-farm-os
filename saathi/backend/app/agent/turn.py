@@ -19,7 +19,7 @@ from app.core.clock import now
 from app.core.ids import new_id
 from app.domain import crops
 from app.providers.errors import ProviderNotConfigured, ProviderUnavailable
-from app.services import doctor, farm, weather
+from app.services import doctor, farm, schemes, weather
 from app.services.container import Container
 from app.store import Doc
 from app.voice.languages import resolve
@@ -53,10 +53,35 @@ TOLD = {
     "open_camera", "use_screen", "open_screen", "set_friend", "undo_last", "change_last", "never_mind", "speak_pace", "fill_form", "where_am_i", "go_back", "scroll", "compare_schemes",
     *KEEPS, *LIFE,
 }  # fmt: skip
-FROM_FACTS = {"list", "listings", "offers", "camera", "land", "profile", "form", "file", "contact", "here", "kept"}
+FROM_FACTS = {
+    "weather",
+    "crop",
+    "guide",
+    "ledger",
+    "schemes",
+    "spray",
+    "water",
+    "dose",
+    "grow",
+    "list",
+    "listings",
+    "offers",
+    "camera",
+    "land",
+    "profile",
+    "form",
+    "file",
+    "contact",
+    "here",
+    "kept",
+}
 CHANGE = re.compile(
     r"\bwhy\b|\b(?:changed?|trend|history|fall(?:ing)?|fell|drop(?:ped|ping)?|ris(?:e|ing)|rose|moved)\b|क्यों|बदला|बदली|गिर|बढ़|का कसा|"
     r"का (?:कमी|वाढ|उतर)|बदलला|কেন|বদল|ஏன்|மாறி|எப்படி மாற|ఎందుకు|మారి|ಯಾಕೆ|ಏಕೆ|ಬದಲಾ|എന്തുകൊണ്ട്|മാറി|કેમ|બદલા|ਕਿਉਂ|ਬਦਲ|କାହିଁକି|ବଦଳ",
+    re.I,
+)
+SCHEME_ASK = re.compile(
+    r"\b(?:papers?|documents?|apply|eligible|qualify)\b|कागज|काग़ज़|दस्तावेज|आवेदन कैसे|पात्र|कागदपत्र|अर्ज कसा|কাগজ|আবেদন|ஆவண|விண்ணப்ப|పత్రాల|దరఖాస్తు|ದಾಖಲೆ|ಅರ್ಜಿ|രേഖ|അപേക്ഷ|કાગળ|દસ્તાવેજ|અરજી|ਕਾਗਜ਼|ਦਸਤਾਵੇਜ਼|କାଗଜ|ଆବେଦନ",
     re.I,
 )
 BARE = {"type": "update_profile"}
@@ -266,8 +291,18 @@ class Turn:
             self.known = numbers(f"{text} {' '.join(self.data.shown)}")
             ctx.known = self.known
             aimed = bool(self.data.sight and self.data.frame and not self.data.step)
-            found = None if aimed and self.data.sight != "do" else self._quick(ctx, bool(waiting))
-            if self.data.shown and not self.data.step and not found and self._wants_more(text):
+            puzzled = replies and not self.data.step and not self.data.frame and heard.puzzled(text)
+            found = None if puzzled or aimed and self.data.sight != "do" else self._quick(ctx, bool(waiting))
+            if not found and not puzzled and not self.data.frame and (scheme := self._scheme_meant(text, latest)):
+                found = instant.Match("work", [{"type": "find_scheme", "query": scheme}])
+            if puzzled:
+                self.known |= numbers(replies[0])
+                async for event in self._told(scene.simpler(ctx, replies[0]), 0):
+                    yield event
+                if not self.spoken:
+                    async for event in self._say([replies[0]]):
+                        yield event
+            elif self.data.shown and not self.data.step and not found and self._wants_more(text):
                 async for event in self._explain(ctx, latest, sky):
                     yield event
             elif found and found.actions[:1] == [EXPLAIN]:
@@ -626,7 +661,9 @@ class Turn:
         plain = [
             r.card["status"] == "undone"
             if r.card
-            else (r.ui or {}).get("type") in ("back", "scroll") or bool((r.ui or {}).get("name"))
+            else r.fact.endswith("?")
+            or (r.ui or {}).get("type") in ("back", "scroll")
+            or bool((r.ui or {}).get("name"))
             for r in results
         ]
         if lines and all(plain):
@@ -662,7 +699,7 @@ class Turn:
         splitter, buffer = ReplySplitter(), SentenceBuffer()
         work: list[asyncio.Task[tools.Result]] = []
         shown = 0
-        speak_after = down = started = False
+        speak_after = down = started = claimed = False
         try:
             async for delta in self.c.groq.quick(payload):
                 self._mark("model")
@@ -676,7 +713,10 @@ class Turn:
                     if speak_after:
                         break
                 if chunk and not speak_after:
-                    async for event in self._say(buffer.feed(chunk)):
+                    lines = buffer.feed(chunk)
+                    if claimed := not work and not self.spoken and self._claims(ctx, lines):
+                        break
+                    async for event in self._say(lines):
                         yield event
                 while shown < len(work) and work[shown].done():
                     for event in self._shown(work[shown].result()):
@@ -689,13 +729,20 @@ class Turn:
                 splitter.feed(await self.c.groq.complete({**payload, "model": self.c.settings.llm_fallback_model}))
             except ProviderUnavailable:
                 down = True
-        if not work and not self.spoken and self._empty(ctx, splitter):
+        if (
+            not work
+            and not self.spoken
+            and (claimed or self._empty(ctx, splitter) or self._claims(ctx, [splitter.spoken]))
+        ):
+            buffer = SentenceBuffer()
             splitter = await self._second_try(payload) or splitter
             down = down or self._empty(ctx, splitter) and not has("ask", ctx.said)
             if down:
                 splitter = ReplySplitter()
         if not work and not self.spoken:
             tail = splitter.finish()
+            # Nothing was said yet, so the whole reply is still to be spoken.
+            buffer, tail = SentenceBuffer(), splitter.spoken or tail
             work, speak_after = self._start(ctx, splitter, known)
             if tail and not speak_after:
                 async for event in self._say(buffer.feed(tail)):
@@ -752,8 +799,24 @@ class Turn:
             if isinstance(rows, list)
             else set()
         )
-        asks = heard.looks_back(ctx.said) or has("not", ctx.said)
+        asks = heard.looks_back(ctx.said) or heard.only_asks(ctx.said) or has("not", ctx.said)
         return not ctx.step and not asks and kinds <= {"show_steps"} and any(has(w, ctx.said) for w in WORK_WORDS)
+
+    @staticmethod
+    def _scheme_meant(said: str, recent: list[Doc]) -> str:
+        """ "Which papers will I need": the scheme talked about last, so its real papers and steps are told."""
+        if not SCHEME_ASK.search(said) or len(said.split()) > 10 or not heard.only_asks(said) or crops.mentioned(said):
+            return ""
+        return next((name for row in recent[:4] if (name := schemes.called(row.get("text") or ""))), "")
+
+    @staticmethod
+    def _claims(ctx: tools.Context, lines: list[str]) -> bool:
+        """The reply says something was saved although it holds no action that saves."""
+        return (
+            not ctx.step
+            and not heard.only_asks(ctx.said)
+            and any(heard.CLAIM.search(line.replace("’", "'")) for line in lines)
+        )
 
     async def _second_try(self, payload: Doc) -> ReplySplitter | None:
         note = "Your last answer had no working action. Give the action that does what the farmer asked."
@@ -776,6 +839,25 @@ class Turn:
         actions = [heard.settle(ctx.said, ctx.page, self._right_amount(ctx, row)) for row in rows if row.get("type")][
             :MAX_ACTIONS
         ]
+        if heard.only_asks(ctx.said) and not ctx.step and not self.data.form:
+            actions = [row for row in actions if row["type"] not in SAVES | {"post_listing", "remember"}]
+        if ctx.said.isascii() and not self.data.shown:
+            # A medicine the farmer did not name is not looked up on their behalf.
+            actions = [
+                row
+                for row in actions
+                if row["type"] != "check_label"
+                or str(row.get("name") or "x").split()[0].casefold() in ctx.said.casefold()
+            ]
+        if not ctx.step and not self.data.form and not instant.numbers(instant.clean(ctx.said)):
+            # Money is never written from a sentence without an amount.
+            actions = [
+                row for row in actions if row["type"] not in ("add_money", "add_due", "add_harvest", "price_alert")
+            ]
+        actions = [
+            row for row in actions
+            if row["type"] != "add_task" or not instant.heard_question(str(row.get("title") or "")) or has("remind", ctx.said)
+        ]  # fmt: skip
         turned = {row["type"] for row in actions} - {str(row.get("type")) for row in rows}
         kinds = {row["type"] for row in actions}
         if kinds & (SAVES | HEAD) or ctx.screen not in OVER or not scene.HOW.search(ctx.said):
@@ -832,13 +914,20 @@ class Turn:
         ):
             unique = [life.slip(ctx.said, a) if a.get("type") == "add_money" else a for a in unique]
         names = {action.get("type") for action in unique}
+        if has("sell", ctx.said) and has("ask", ctx.said) and not instant.numbers(instant.clean(ctx.said)):
+            unique = [
+                {"type": "sell_advice", "crop": a.get("crop")} if a.get("type") == "show_price" else a for a in unique
+            ]
+            names = {action.get("type") for action in unique}
         forced = [action for action in instant.rescue(ctx.said) if action["type"] in FORCED]
+        if instant.REFERS.search(ctx.said) and not crops.mentioned(ctx.said) or instant.PAST.search(ctx.said):
+            forced = []
         if names & {"post_listing", "add_money", "price_alert", "remove", "whatsapp"}:
             forced = [action for action in forced if action["type"] != "show_price"]
         unique = [*unique, *(action for action in forced if action["type"] not in names)]
         if (
             has("sick", ctx.said)
-            and (crops.mentioned(ctx.said) or ctx.main_crop)
+            and (crops.mentioned(ctx.said) or ctx.main_crop and not heard.only_asks(ctx.said))
             and not names
             & {
                 "open_camera",
@@ -889,6 +978,15 @@ class Turn:
         if action.get("type") != "add_money":
             return action
         text = instant.clean(ctx.said)
+        if action.get("day") and instant.several(text):
+            # In "bought diesel for 800 and remind me on Friday" the Friday is not the day of the diesel.
+            own = [
+                part
+                for part in instant.CLAUSE.split(text)
+                if part and any(v == action.get("amount") for v, *_ in instant.numbers(part))
+            ]
+            if own and not any(instant.dated_in(part) for part in own):
+                action = {key: value for key, value in action.items() if key != "day"}
         entry = instant.money(text)
         if entry and entry["kind"] == action.get("kind"):
             return {**action, "amount": entry["amount"], **({"note": entry["note"]} if entry.get("note") else {})}

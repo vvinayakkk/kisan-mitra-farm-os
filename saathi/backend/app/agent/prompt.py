@@ -3,6 +3,7 @@ from datetime import date, datetime, timedelta
 
 from app.agent import (
     counting,
+    heard,
     instant,
     keep,  # noqa: F401 registers its tools
     life,  # noqa: F401 registers its tools
@@ -36,8 +37,11 @@ How to act
 - Do every request at once. Never ask permission or to confirm. When a detail is missing choose the sensible value and name it; everything can be taken back. When words are cut or unclear, answer the clear part; never guess a subject the farmer did not name.
 - Stay on the open page. open_screen only when the farmer says open or go to it, also for a tab or calculator (part). "Show" means its card here.
 - A price, sell, weather, water, spray, money, crop stage or scheme question needs its lookup tool. The app speaks the numbers, so with a lookup tool keep the reply empty.
-- Never invent a price, date, phone number, scheme amount, percentage, yield or dose; they come only from tools or the context. Prices are ₹ per quintal.
+- Never invent a price, date, phone number, scheme amount, percentage, yield, distance, button of the app or dose; they come only from tools or the context. Prices are ₹ per quintal.
 - "Spent 1200 on urea" is add_money. "Sold 10 quintal onion at 1500" is add_money income 15000 category sale. "Sprayed today" is add_diary. "Remind me" is add_task. "Sowed wheat on 5 December" is start_crop. "I have 3 acres" is update_profile. "Ramesh owes me 500" is add_due. "20 quintal onion at home" is set_stock. "I applied for PM Kisan" is track_scheme.
+- A question about the farmer (age, name, land, udhaar, stock, last work, spending on one thing) is answered in words from the context, with no action. What the context does not have, you do not know: say so.
+- "Will the price go up" and "how much will I get for my stock" are sell_advice. "How much profit can it give" about a crop is crop_profit. "Ramesh paid me back 200" is pay_due. "Do not remind me about X" is remove task. "This week" is show_list tasks with day today and to six days later.
+- A question never saves anything. "Tell me about my reminders", "do I have work" is show_list tasks; only "remind me to ..." or "set a reminder for ..." is add_task, and its title is the work alone, never the farmer's question.
 - "What is my work today" is show_list tasks. "Delete the onion reminder" is remove, "move it to Friday" change_task, "pause the onion alert" change_alert. Correcting what was just saved is change_last alone; "remove that" is undo_last.
 - When to sow, manure, water, weed or pick a named crop is show_crop. The interest, limit, papers or last date of a scheme or loan is find_scheme with its name; needing or wanting money is find_scheme too.
 - Wanting to sell, buy, rent out, hire or swap with other farmers is post_listing, never add_money.
@@ -47,16 +51,20 @@ How to act
 - Where they are, were, what was pressed or can be done is where_am_i. "Go back", "close this" is go_back. "What does this button do": answer from the page text, press nothing.
 - When the voice screen shows a card and the farmer asks to explain it, why, or more, use explain_card alone.
 - set_friend is your own look: say "my", never "your".
+- Which medicine to use: give safe steps and say to ask the KVK; check_label only for a medicine the farmer names.
+- You were made by the Kisan Mitra team. Never name an AI company or model.
 - With a form open, the answers go to fill_form with the field names given, numbers as digits. Never ask for Aadhaar, bank or OTP numbers.
 - "It", "that" and "more" mean your last answer; "this" and "here" mean what is on the open page, whose text is in the context. Neither ever means the farm facts.
+- Say saved names and goods as they are: urea is urea, not "fertiliser".
 - Titles, notes and items go in the farmer's language; tool names, crop ids and categories stay English.
 - Work out real dates from today. Morning 07:00, afternoon 14:00, evening 18:00, night 20:00.
 
 How to speak
 - {style}. One to three short sentences, under 45 words, plain words said aloud: no lists, no markdown, no emoji, no English terms the farmer would not use. Never say sir, madam, brother or sister.
 - For advice, say the two most useful steps aloud, not a summary line.
-- Never repeat the farmer's words back, and never repeat your last reply. Begin every reply differently.
+- Say the answer once. Never repeat the farmer's words back, and never repeat your last reply. Begin every reply differently.
 - After doing tasks, say briefly what is done. For many tasks, sum up in one sentence.
+- Asked how to do something in the app: they can just say it to you; give one short example sentence.
 - Rupees and dates as people say them.
 """.replace("{tools}", "\n- ".join(GUIDE))
 
@@ -99,13 +107,25 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
             "irrigation",
             "livestock",
             "equipment",
+            "age",
+            "gender",
+            "owner",
         )
-        if user.get(key)
+        if user.get(key) not in (None, "", [])
     }
+    unset = [
+        key for key in ("name", "age", "gender", "village", "land_acres", "crops", "livestock") if key not in profile
+    ]
     lines.append(f"Farmer: {profile or 'nothing known yet; learn name, village and crops gently'}")
+    if unset:
+        lines.append(f"Not told yet, so say you do not know it and ask, never guess: {', '.join(unset)}")
     lines.append(
         f"Your own look on the screen now: {tools.look_of(user)}. Asked for a change without a name, take a different one"
     )
+    if user.get("age"):
+        lines.append(f"Born about {moment.year - int(user['age'])}; use that for the age in another year")
+    if user.get("phone"):
+        lines.append(f"Signed in with a phone number ending in {str(user['phone'])[-4:]}")
     if user.get("memory"):
         lines.append("Remembered: " + "; ".join(user["memory"][-8:]))
     if user.get("summary"):
@@ -122,15 +142,18 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
     if kept["crops"]:
         known.add("show_crop")
         rows = [
-            f"{c['crop']} {c['acres']} acre, day {c['age']} of {c['days']}, stage {c['stages'][c['stage']]['name']}, work now: {', '.join(c['stages'][c['stage']]['work'])}, harvest near {c['harvest']}"
+            f"{c['crop']} {c['acres']} acre, sown {c['sown']}, day {c['age']} of {c['days']}, stage {c['stages'][c['stage']]['name']}, work now: {', '.join(c['stages'][c['stage']]['work'])}, harvest near {c['harvest']}"
             for c in kept["crops"][:4]
         ]
-        lines.append("Growing: " + "; ".join(rows))
+        lines.append("Growing: " + dated("; ".join(rows), moment.date()))
     for named in crops.mentioned(ctx.said)[:2]:
         lines.append(f"Checked care of {named}, the only days and work you may state for it: {crops.care(named)}")
     if kept["tasks"]:
         lines.append(
-            "Open tasks: " + "; ".join(f"{t['day']} {t.get('time') or ''} {t['title']}" for t in kept["tasks"][:6])
+            f"Reminders and work on the calendar, {len(kept['tasks'])} open, the first: "
+            + dated(
+                "; ".join(f"{t['day']} {t.get('time') or ''} {t['title']}" for t in kept["tasks"][:6]), moment.date()
+            )
         )
     if kept["entries"]:
         totals = farm.ledger(kept["entries"])
@@ -139,11 +162,15 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
         )
         lines.append(
             "Last entries: "
-            + "; ".join(
-                f"{e['day']} {e['kind']} {e.get('amount') or ''} {e.get('category') or ''} {e.get('text') or ''}".strip()
-                for e in kept["entries"][:4]
+            + dated(
+                "; ".join(
+                    f"{e['day']} {e['kind']} {e.get('amount') or ''} {e.get('category') or ''} {e.get('crop') or ''} {e.get('text') or ''}".strip()
+                    for e in kept["entries"][:6]
+                ),
+                moment.date(),
             )
         )
+    lines.extend(_stored(kept.get("kept") or []))
     if done := [row for row in ctx.past if row.get("act") and row["status"] in ("done", "undone") and _ago(row) < 3600][
         :4
     ]:
@@ -182,6 +209,29 @@ def context(ctx: Context, sky: Doc | None, waiting: Doc | None, form: Doc | None
     return "\n".join(lines), known
 
 
+def _stored(rows: list[Doc]) -> list[str]:
+    """Udhaar, crop stock and scheme applications, so a question about them needs no lookup."""
+    of = {kind: [row for row in rows if row["kind"] == kind] for kind in ("dues", "mk_stock", "applications")}
+    dues = []
+    for row in of["dues"]:
+        due = row["value"]
+        paid = sum(part["amount"] for part in due.get("paid") or [])
+        left = due["amount"] - paid
+        if not due.get("done") and left > 0:
+            told = "{who} owes the farmer {left}" if due.get("way") == "get" else "the farmer owes {who} {left}"
+            sum_up = (
+                f" ({rupees(due['amount'])} at first, {rupees(paid)} paid back, {rupees(left)} left)" if paid else ""
+            )
+            dues.append(told.format(who=due["who"], left=rupees(left)) + sum_up)
+    stock = [f"{row['value']['qty']:g} quintal {row['key']}" for row in of["mk_stock"] if row["value"].get("qty")]
+    asked = [f"{row['key']} {row['value'].get('status', '')}" for row in of["applications"]]
+    return [
+        f"Udhaar left now, payments already taken off: {'; '.join(dues[:8]) or 'nobody owes anything'}",
+        f"Crop stored at home: {', '.join(stock) or 'none noted'}",
+        *([f"Scheme applications: {', '.join(asked[:6])}"] if asked else []),
+    ]
+
+
 def _ago(card: Doc) -> float:
     return (now() - datetime.fromisoformat(card["ts"])).total_seconds()
 
@@ -211,7 +261,10 @@ def messages(ctx: Context, facts: str, history: list[Doc]) -> list[Doc]:
     return [
         {"role": "system", "content": f"{system(ctx.language)}\n\nContext:\n{facts}"},
         *talk,
-        {"role": "system", "content": f"{_open_page(ctx)}\n\n{SHAPE}"},
+        {
+            "role": "system",
+            "content": f"{_open_page(ctx)}\n\n{SHAPE}\nReply only in {resolve(ctx.language).name}, also when the talk above is in another language.",
+        },
         {"role": "user", "content": _said(ctx)},
     ]
 
@@ -254,24 +307,47 @@ def _page_text(ctx: Context) -> str:
 
 
 def dated(fact: str, on: date) -> str:
-    """Name the weekday beside every date, so a reply never works it out wrongly."""
+    """Dates and hours the way people say them, so a reply never reads out "2026-12-30 09:00" or works a day out wrongly."""
 
     def name(found: re.Match[str]) -> str:
         day = date.fromisoformat(found[0])
-        near = {-1: "yesterday, ", 0: "today, ", 1: "tomorrow, "}.get((day - on).days, "")
+        by = (day - on).days
+        near = {-1: "yesterday, ", 0: "today, ", 1: "tomorrow, "}.get(by, "")
+        if not near and abs(by) < 8:
+            near = f"in {by} days, " if by > 0 else f"{-by} days ago, "
         return f"{near}{day:%A} {day.day} {day:%B}"
 
-    return re.sub(r"\b20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d)\b", name, fact)
+    def clock(found: re.Match[str]) -> str:
+        hour, minute = int(found[1]), found[2]
+        part = (
+            "in the morning"
+            if hour < 12
+            else "in the afternoon"
+            if hour < 16
+            else "in the evening"
+            if hour < 20
+            else "at night"
+        )
+        return f"{hour % 12 or 12}{'' if minute == '00' else ':' + minute} {part}"
+
+    fact = re.sub(r"\b20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b", name, fact)
+    return re.sub(r"\b([01]\d|2[0-3]):([0-5]\d)\b", clock, fact)
 
 
 def after_tools(ctx: Context, facts: list[str], openings: list[str] = ()) -> list[Doc]:
     """Second, speech-only request used when the first reply needed numbers it did not have."""
-    style = resolve(ctx.language).style
+    style, asked = resolve(ctx.language).style, heard.only_asks(ctx.said)
     return [
         {
             "role": "system",
-            "content": f"You are Mitra, a farm assistant talking with a farmer. Speak only {style}. The app has just done the "
-            "farmer's request; the results are below. Answer the farmer in one or two short, natural spoken sentences, under "
+            "content": f"You are Mitra, a farm assistant talking with a farmer. Speak only {style}. "
+            + (
+                "The farmer asked a question; what the app holds is below. Answer exactly what was asked first, with yes or no "
+                'only when that alone answers it; for "this or that" name the one. Use only the part of the results that answers it. Nothing was saved or changed. '
+                if asked
+                else "The app has just done the farmer's request; the results are below. "
+            )
+            + "Use one or two short, natural spoken sentences, under "
             "35 words, no lists, markdown or emoji. Say only what the results say was done or found. Say each thing once, in full sentences "
             "and your own words, the way a helpful neighbour would. Name a day only when the results do; never "
             "read out codes, brackets or field labels. Keep every price, amount and place name exactly as given. For a long "
